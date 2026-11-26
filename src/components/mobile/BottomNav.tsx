@@ -1,5 +1,5 @@
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { LayoutGrid, BookOpen, Home, LayoutDashboard, Film, NotebookPen } from "lucide-react";
+import { LayoutGrid, BookOpen, Home, NotebookPen, User } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 
 const navItems = [
@@ -7,7 +7,7 @@ const navItems = [
   { icon: BookOpen, label: "My Class", path: "/my-courses", requiresAuth: true },
   { icon: Home, label: "Home", path: "/", isCenter: true, requiresAuth: false },
   { icon: NotebookPen, label: "My Notes", path: "/my-notes", requiresAuth: true },
-  { icon: Film, label: "Reels", path: "/reels", requiresAuth: true },
+  { icon: User, label: "Profile", path: "/profile", requiresAuth: true },
 ];
 
 export const BottomNav = () => {
