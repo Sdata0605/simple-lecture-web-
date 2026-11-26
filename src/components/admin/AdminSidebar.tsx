@@ -51,6 +51,8 @@ import { Badge } from "@/components/ui/badge";
 import { Headphones, RefreshCw } from "lucide-react";
 import { useBadReportCount } from "@/hooks/useAutoPipelineReports";
 import { useActivePipelineRunCount } from "@/hooks/useAllPipelineRuns";
+import { LimitedAdminSidebar } from "@/components/admin/LimitedAdminSidebar";
+import { isLimitedAdminEmail } from "@/lib/limitedAdmin";
 
 export const AdminSidebar = () => {
   const navigate = useNavigate();
@@ -62,6 +64,7 @@ export const AdminSidebar = () => {
   // Get current user email for access control
   const { user } = useAuth();
   const isRestrictedAdmin = user?.email === 'admin@simplelecture.com';
+  const isLimitedAdmin = isLimitedAdminEmail(user?.email);
 
   // Fetch escalated ticket count for badge
   const { data: escalatedCount = 0 } = useQuery({
@@ -89,6 +92,10 @@ export const AdminSidebar = () => {
     await signOutEverywhere();
     navigate("/");
   };
+
+  if (isLimitedAdmin) {
+    return <LimitedAdminSidebar onLogout={handleLogout} />;
+  }
 
   return (
     <aside className="w-64 bg-sidebar border-r border-sidebar-border min-h-screen flex flex-col">

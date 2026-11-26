@@ -1,11 +1,13 @@
-import { Navigate, Outlet } from "react-router-dom";
+import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { PageLoader } from "@/components/ui/page-loader";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { LIMITED_ADMIN_HOME, isLimitedAdminEmail, isLimitedAdminPathAllowed } from "@/lib/limitedAdmin";
 
 export const AdminProtectedRoute = () => {
   const { user, isLoading: authLoading } = useAuth();
+  const location = useLocation();
 
   // Check admin role - only runs when user is authenticated
   const { data: isAdmin, isLoading: roleLoading, isFetching, isError } = useQuery({
@@ -53,6 +55,11 @@ export const AdminProtectedRoute = () => {
   // Logged in but not admin - redirect to home
   if (isAdmin === false) {
     return <Navigate to="/" replace />;
+  }
+
+  // Limited admin accounts may only open the pages they are allowed (see lib/limitedAdmin.ts)
+  if (isLimitedAdminEmail(user.email) && !isLimitedAdminPathAllowed(location.pathname)) {
+    return <Navigate to={LIMITED_ADMIN_HOME} replace />;
   }
 
   // Admin - render the protected content

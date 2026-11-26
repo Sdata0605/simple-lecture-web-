@@ -50,6 +50,8 @@ import { SubjectAskAITab } from "@/components/admin/SubjectAskAITab";
 import { SubjectPYQTab } from "@/components/admin/SubjectPYQTab";
 import { useVideoGenerationJobs, useAutoSyncJobStatuses } from "@/hooks/useVideoGenerationJobs";
 import { useSubjectThumbnail, useUploadSubjectThumbnail, useDeleteSubjectThumbnail } from "@/hooks/useSubjectThumbnail";
+import { useAuth } from "@/contexts/AuthContext";
+import { isLimitedAdminEmail } from "@/lib/limitedAdmin";
 
 const formSchema = z.object({
   name: z.string().min(1, "Name is required").max(100),
@@ -67,6 +69,9 @@ export default function SubjectForm() {
   const navigate = useNavigate();
   const { id } = useParams();
   const isEdit = !!id;
+  const { user } = useAuth();
+  // Limited admin accounts cannot use the Video tab (see lib/limitedAdmin.ts)
+  const isVideoTabLocked = isLimitedAdminEmail(user?.email);
   const [activeTab, setActiveTab] = useState("basic");
 
   // Lightweight subject data for form (excludes large JSON fields)
@@ -276,7 +281,7 @@ export default function SubjectForm() {
               <ClipboardList className="h-3.5 w-3.5 md:h-4 md:w-4" />
               <span className="text-[9px] md:text-sm truncate">PYQ's</span>
             </TabsTrigger>
-            <TabsTrigger value="generate-video" disabled={!isEdit} className="gap-1 md:gap-2 px-1 md:px-3 py-2">
+            <TabsTrigger value="generate-video" disabled={!isEdit || isVideoTabLocked} className="gap-1 md:gap-2 px-1 md:px-3 py-2">
               <Video className="h-3.5 w-3.5 md:h-4 md:w-4" />
               <span className="text-[9px] md:text-sm truncate">Video</span>
             </TabsTrigger>
