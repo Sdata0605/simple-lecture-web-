@@ -133,6 +133,20 @@ export function V5Player({
   );
   const source = sources[sourceIndex] || '';
 
+  // Light, tiled watermark over the video so leaked copies can be traced.
+  // Uses only the first 8 characters of the account id (no name or email).
+  const [watermarkTag, setWatermarkTag] = useState('PREVIEW');
+  useEffect(() => {
+    let cancelled = false;
+    supabase.auth.getUser().then(({ data }) => {
+      const id = data.user?.id;
+      if (!cancelled && id) setWatermarkTag(`ID ${id.slice(0, 8)}`);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   // A server that never answers raises no error, so move on to the next source if no data
   // arrives within the timeout. Data arriving (progress) counts as the server responding.
   const sourceTimerRef = useRef<number | null>(null);
@@ -446,7 +460,10 @@ export function V5Player({
         <video
           autoPlay={!askAIOpen}
           className="v5-video"
+          controlsList="nodownload noremoteplayback"
+          disablePictureInPicture
           key={`${language}-${sourceIndex}`}
+          onContextMenu={(event) => event.preventDefault()}
           onDurationChange={(event) => setDuration(event.currentTarget.duration || 0)}
           onEnded={() => {
             setIsPlaying(false);
@@ -470,6 +487,40 @@ export function V5Player({
           ref={videoRef}
           src={source}
         />
+
+        <div
+          aria-hidden="true"
+          style={{
+            position: 'absolute',
+            inset: 0,
+            pointerEvents: 'none',
+            overflow: 'hidden',
+            display: 'flex',
+            flexWrap: 'wrap',
+            alignContent: 'space-evenly',
+            justifyContent: 'space-evenly',
+            zIndex: 1,
+          }}
+        >
+          {Array.from({ length: 12 }).map((_, index) => (
+            <span
+              key={index}
+              style={{
+                color: 'rgba(255,255,255,0.15)',
+                fontSize: 'clamp(12px, 1.6vw, 18px)',
+                fontWeight: 600,
+                letterSpacing: '0.08em',
+                textShadow: '0 1px 2px rgba(0,0,0,0.2)',
+                transform: 'rotate(-22deg)',
+                whiteSpace: 'nowrap',
+                padding: '28px 36px',
+                userSelect: 'none',
+              }}
+            >
+              SimpleLecture · {watermarkTag}
+            </span>
+          ))}
+        </div>
 
         <div className="v5-stage__shade" />
         <V5KeyPoints

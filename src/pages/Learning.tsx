@@ -159,6 +159,33 @@ export default function Learning({
     };
   }, []);
 
+  // Capture guard: blur the whole page while the tab is hidden or the window
+  // loses focus, so OS/window-based screenshots and recordings catch a blur
+  // instead of the lecture. Printing is blocked on this page too.
+  // Browsers cannot fully block screenshots; this is a deterrent only.
+  useEffect(() => {
+    const style = document.createElement('style');
+    style.textContent = `
+      html.capture-guard #root { filter: blur(30px) !important; }
+      @media print { body * { display: none !important; } }
+    `;
+    document.head.appendChild(style);
+    const setGuard = (on: boolean) => document.documentElement.classList.toggle('capture-guard', on);
+    const onVisibility = () => setGuard(document.visibilityState === 'hidden');
+    const onBlur = () => setGuard(true);
+    const onFocus = () => setGuard(false);
+    document.addEventListener('visibilitychange', onVisibility);
+    window.addEventListener('blur', onBlur);
+    window.addEventListener('focus', onFocus);
+    return () => {
+      document.removeEventListener('visibilitychange', onVisibility);
+      window.removeEventListener('blur', onBlur);
+      window.removeEventListener('focus', onFocus);
+      setGuard(false);
+      style.remove();
+    };
+  }, []);
+
   // TEMPORARILY DISABLED - content protection overlay
   // useEffect(() => {
   //   const handleVisibility = () => {
