@@ -1,10 +1,15 @@
 // Structured Data (JSON-LD) generators for SEO
 
+// Single source of truth for the Organization node. index.html carries the same
+// node (pre-rendered for non-JS crawlers) with the same @id, so crawlers merge them.
+export const ORGANIZATION_ID = "https://simplelecture.com/#org";
+
 export const generateOrganizationSchema = () => ({
   "@context": "https://schema.org",
   "@type": "EducationalOrganization",
+  "@id": ORGANIZATION_ID,
   "name": "SimpleLecture",
-  "description": "India's first AI-powered learning platform for board exams, entrance tests, and skill development",
+  "description": "India's first AI-powered learning platform for board exams, entrance tests, and skill development. Affordable per-course prices.",
   "url": "https://simplelecture.com",
   "logo": "https://simplelecture.com/logo.png",
   "foundingDate": "2024",
@@ -25,65 +30,78 @@ export const generateOrganizationSchema = () => ({
   "contactPoint": {
     "@type": "ContactPoint",
     "contactType": "Customer Service",
+    "telephone": "+917353021234",
+    "email": "contact@simplelecture.com",
     "availableLanguage": ["English", "Hindi", "Kannada"]
   }
 });
+
+// Maps the courses.available_languages values (lowercase names) to BCP 47 codes.
+const LANGUAGE_CODES: Record<string, string> = { english: "en", kannada: "kn", hindi: "hi" };
 
 export const generateCourseSchema = (course: {
   name: string;
   description: string;
   provider?: string;
+  /** Regular price in INR, GST-inclusive (courses.price_inr). */
   price?: number;
   originalPrice?: number;
   rating?: number;
   studentCount?: number;
+  /** Course length in months (courses.duration_months). */
   duration?: number;
+  /** Course language names from courses.available_languages, e.g. ["english", "kannada"]. */
+  languages?: string[];
   subjects?: string[];
-}) => ({
-  "@context": "https://schema.org",
-  "@type": "Course",
-  "name": course.name,
-  "description": course.description,
-  "provider": {
-    "@type": "Organization",
-    "name": course.provider || "SimpleLecture",
-    "sameAs": "https://simplelecture.com"
-  },
-  "inLanguage": "en",
-  "isAccessibleForFree": !course.price || course.price === 0,
-  ...(course.rating && course.studentCount && {
-    "aggregateRating": {
-      "@type": "AggregateRating",
-      "ratingValue": course.rating,
-      "bestRating": 5,
-      "ratingCount": course.studentCount
-    }
-  }),
-  ...(course.duration && {
+}) => {
+  const languageCodes = (course.languages ?? [])
+    .map(l => LANGUAGE_CODES[l.toLowerCase()])
+    .filter((code): code is string => Boolean(code));
+  const isPaid = typeof course.price === "number" && course.price > 0;
+
+  return {
+    "@context": "https://schema.org",
+    "@type": "Course",
+    "name": course.name,
+    "description": course.description,
+    "provider": {
+      "@type": "Organization",
+      ...(!course.provider && { "@id": ORGANIZATION_ID }),
+      "name": course.provider || "SimpleLecture",
+      "sameAs": "https://simplelecture.com"
+    },
+    "inLanguage": languageCodes.length > 0 ? languageCodes : ["en"],
+    "isAccessibleForFree": !isPaid,
+    ...(course.rating && course.studentCount && {
+      "aggregateRating": {
+        "@type": "AggregateRating",
+        "ratingValue": course.rating,
+        "bestRating": 5,
+        "ratingCount": course.studentCount
+      }
+    }),
     "hasCourseInstance": {
       "@type": "CourseInstance",
-      "courseMode": "online",
-      "duration": `P${course.duration}M`
-    }
-  }),
-  ...(course.subjects && course.subjects.length > 0 && {
-    "syllabusSections": course.subjects.map(s => ({
-      "@type": "Syllabus",
-      "name": s
-    }))
-  }),
-  ...(course.price && {
-    "offers": {
-      "@type": "Offer",
-      "price": course.price,
-      "priceCurrency": "INR",
-      "availability": "https://schema.org/InStock",
-      ...(course.originalPrice && course.originalPrice > course.price && {
-        "priceValidUntil": new Date(Date.now() + 90 * 24 * 60 * 60 * 1000).toISOString().split('T')[0]
-      })
-    }
-  })
-});
+      "courseMode": "Online",
+      ...(course.duration && { "duration": `P${course.duration}M` })
+    },
+    ...(course.subjects && course.subjects.length > 0 && {
+      "syllabusSections": course.subjects.map(s => ({
+        "@type": "Syllabus",
+        "name": s
+      }))
+    }),
+    ...(isPaid && {
+      "offers": {
+        "@type": "Offer",
+        "price": course.price,
+        "priceCurrency": "INR",
+        "category": "Paid",
+        "availability": "https://schema.org/InStock"
+      }
+    })
+  };
+};
 
 export const generateBreadcrumbSchema = (items: { name: string; url: string }[]) => ({
   "@context": "https://schema.org",
