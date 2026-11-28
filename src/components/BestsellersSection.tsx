@@ -189,6 +189,7 @@ export const BestsellersSection = ({ featuredCoursesData }: BestsellersSectionPr
                         <div className="pt-4 border-t space-y-2">
                           <div className="flex items-baseline justify-between">
                             <div className="flex items-baseline gap-2">
+                              {course.price > 0 && <span className="text-xs text-muted-foreground">from</span>}
                               <CardPrice price={course.price} originalPrice={course.originalPrice} offerLive={isOfferLive(course.offer)} offer={course.offer} />
                             </div>
                             <DiscountBadge price={course.price} originalPrice={course.originalPrice} />

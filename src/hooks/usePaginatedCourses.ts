@@ -87,6 +87,7 @@ export const usePaginatedCourses = ({
           `, { count: "exact" })
           .in("course_categories.category_id", categoryIds)
           .eq("is_active", true)
+          .or("is_coming_soon.is.null,is_coming_soon.eq.false")
           .order(sortColumn, { ascending: sortAscending, nullsFirst: false })
           .range(offset, offset + pageSize - 1);
 
@@ -122,7 +123,8 @@ export const usePaginatedCourses = ({
       let query = supabase
         .from("courses")
         .select(CARD_SELECT_FIELDS, { count: "exact" })
-        .eq("is_active", true);
+        .eq("is_active", true)
+        .or("is_coming_soon.is.null,is_coming_soon.eq.false");
 
       // Apply search filter if provided
       if (searchQuery && searchQuery.trim()) {
