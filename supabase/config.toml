@@ -379,3 +379,6 @@ verify_jwt = true
 
 [functions.razorpay-callback]
 verify_jwt = false
+
+[functions.site-chat]
+verify_jwt = false
