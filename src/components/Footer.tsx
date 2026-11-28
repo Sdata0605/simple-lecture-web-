@@ -143,6 +143,10 @@ export const Footer = () => {
             <Link to="/programs/" className="hover:text-primary">Browse all online courses</Link><span aria-hidden>·</span>
             <Link to="/how-it-works/" className="hover:text-primary">How SimpleLecture works</Link>
           </div>
+          <p className="mt-3 text-xs text-muted-foreground">
+            <span className="font-semibold">Free tools:</span>{" "}
+            <Link to="/tools/percentage-calculator/" className="hover:text-primary">Percentage calculator</Link>
+          </p>
         </nav>
 
 
