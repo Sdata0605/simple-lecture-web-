@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useMemo, useRef } from "react";
-import { useParams, useNavigate, useSearchParams } from "react-router-dom";
+import { useParams, useNavigate, useSearchParams, useLocation } from "react-router-dom";
 import { useAIAssistantJob } from "@/contexts/AIAssistantJobContext";
 import {
   AlertDialog,
@@ -113,6 +113,20 @@ const usePreviewLearningData = (courseId?: string, enabled?: boolean) =>
     },
   });
 
+// Tabs that can be selected from the URL. "pyqs" is served at the /pyq path segment.
+const URL_TABS = new Set([
+  "videos", "questions", "notes", "important-notes", "ai-assistant", "all-questions",
+  "solutions", "assignments", "dpp", "my-results", "doubts", "pyqs",
+]);
+const TAB_TO_URL_SEGMENT: Record<string, string> = { pyqs: "pyq" };
+const URL_SEGMENT_TO_TAB: Record<string, string> = { pyq: "pyqs" };
+
+function tabFromUrlSegment(segment?: string | null): string | null {
+  if (!segment) return null;
+  const tab = URL_SEGMENT_TO_TAB[segment] ?? segment;
+  return URL_TABS.has(tab) ? tab : null;
+}
+
 export default function Learning({
   previewMode = false,
   previewCourseId,
@@ -126,6 +140,7 @@ export default function Learning({
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [searchParams] = useSearchParams();
+  const location = useLocation();
 
   const { data: currentUser } = useCurrentUser();
   const { isAuthenticated } = useAuth();
@@ -191,12 +206,20 @@ export default function Learning({
   // }, []);
   // Lock layout on mount to prevent fullscreen/orientation changes from switching layouts
   const [isMobile] = useState(() => window.innerWidth < 768);
-  const [selectedSubjectId, setSelectedSubjectId] = useState<string | null>(null);
+  // URL shape: /learning/:courseId[/:subjectId[/:tab]]  (tab "pyqs" lives at ".../pyq").
+  // Legacy query params (?subject=&tab=) are still read so old links keep working.
+  const initialSubjectId = params.subjectId ?? searchParams.get('subject') ?? null;
+  const initialTab = tabFromUrlSegment(params.tab ?? searchParams.get('tab')) ?? 'videos';
+  const [selectedSubjectId, setSelectedSubjectId] = useState<string | null>(initialSubjectId);
   const [selectedTopic, setSelectedTopic] = useState<any>(null);
   const [selectedChapter, setSelectedChapter] = useState<any>(null);
   const [chapterTab, setChapterTab] = useState<string | null>(null);
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
-  const [activeTab, setActiveTab] = useState("videos");
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(initialTab === 'ai-assistant');
+  const [activeTab, setActiveTab] = useState<string>(initialTab);
+  // True until a ?topic= / ?chapter= deep link from the URL has been applied to state.
+  // The URL sync below waits for it so the deep link is not dropped on load.
+  const deepLinkPendingRef = useRef<boolean>(!!(searchParams.get('topic') || searchParams.get('chapter')));
+  const urlSyncEnabled = !previewMode && !!params.courseId;
   const [mobileStep, setMobileStep] = useState<'subjects' | 'chapters' | 'content'>('subjects');
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
 
@@ -278,70 +301,90 @@ export default function Learning({
   }, [rawChapters, previewMode, unlockedChapterIds]);
   
 
-  // Handle URL query params for subject and tab
+  // Initial mobile step for a deep-linked subject (subject/tab come from the URL on load).
+  const mobileStepInitRef = useRef(false);
   useEffect(() => {
-    const subjectParam = searchParams.get('subject');
-    const tabParam = searchParams.get('tab');
-    const topicParam = searchParams.get('topic');
-    const chapterParam = searchParams.get('chapter');
+    if (mobileStepInitRef.current || !isMobile || !learningData?.subjects?.length) return;
+    mobileStepInitRef.current = true;
+    if (!selectedSubjectId) return;
+    const hasDeepLink = !!(searchParams.get('topic') || searchParams.get('chapter'));
+    setMobileStep(activeTab === 'pyqs' || hasDeepLink ? 'content' : 'chapters');
+  }, [learningData?.subjects, selectedSubjectId, isMobile, activeTab, searchParams]);
 
-    if (subjectParam && learningData?.subjects?.some(s => s.id === subjectParam)) {
-      setSelectedSubjectId(subjectParam);
-      if (isMobile) setMobileStep(tabParam === 'pyqs' ? 'content' : (topicParam || chapterParam ? 'content' : 'chapters'));
-    }
-
-    if (tabParam) {
-      setActiveTab(tabParam);
-      if (tabParam === 'ai-assistant') {
-        setSidebarCollapsed(true);
-      }
-    }
-  }, [searchParams, learningData?.subjects, isMobile]);
-
-  // Set first subject as default when subjects load (only desktop, not mobile)
+  // Validate the subject from the URL once subjects load. Desktop falls back to the first subject.
   useEffect(() => {
-    if (learningData?.subjects?.length && !selectedSubjectId && !searchParams.get('subject') && !isMobile) {
-      setSelectedSubjectId(learningData.subjects[0].id);
+    if (!learningData?.subjects?.length) return;
+    if (selectedSubjectId && learningData.subjects.some(s => s.id === selectedSubjectId)) return;
+    if (selectedSubjectId) {
+      setSelectedSubjectId(isMobile ? null : learningData.subjects[0].id);
+      return;
     }
-  }, [learningData?.subjects, selectedSubjectId, searchParams, isMobile]);
+    if (!isMobile) setSelectedSubjectId(learningData.subjects[0].id);
+  }, [learningData?.subjects, selectedSubjectId, isMobile]);
 
-  // Auto-select chapter / topic from URL once chapter data is available (deep-link from timetable)
-  const deepLinkAppliedRef = useRef<string | null>(null);
+  // Auto-select chapter / topic from ?chapter= / ?topic= once chapter data is available (deep link).
   useEffect(() => {
     const topicParam = searchParams.get('topic');
     const chapterParam = searchParams.get('chapter');
-    const tabParam = searchParams.get('tab');
-    if (!topicParam && !chapterParam) return;
-    if (!chapters || !chapters.length) return;
-    const key = `${selectedSubjectId}|${chapterParam || ''}|${topicParam || ''}`;
-    if (deepLinkAppliedRef.current === key) return;
+    if (!topicParam && !chapterParam) {
+      deepLinkPendingRef.current = false;
+      return;
+    }
+    if (chaptersLoading) return;
+    if (!chapters || !(chapters as any[]).length) {
+      deepLinkPendingRef.current = false;
+      return;
+    }
 
     if (topicParam) {
       for (const ch of chapters as any[]) {
         const t = ch.topics?.find((x: any) => x.id === topicParam);
         if (t) {
-          setSelectedTopic(t);
-          setSelectedChapter(null);
-          setChapterTab(null);
-          if (!tabParam) setActiveTab('videos');
-          if (isMobile) setMobileStep('content');
-          deepLinkAppliedRef.current = key;
-          return;
+          if (selectedTopic?.id !== t.id) {
+            setSelectedTopic(t);
+            setSelectedChapter(null);
+            setChapterTab(null);
+            if (isMobile) setMobileStep('content');
+          }
+          break;
         }
       }
-    }
-    if (chapterParam) {
+    } else if (chapterParam) {
       const ch = (chapters as any[]).find((c: any) => c.id === chapterParam);
-      if (ch) {
+      if (ch && selectedChapter?.id !== ch.id) {
         setSelectedChapter(ch);
         setSelectedTopic(null);
         setChapterTab(null);
-        if (!tabParam) setActiveTab('videos');
         if (isMobile) setMobileStep('content');
-        deepLinkAppliedRef.current = key;
       }
     }
-  }, [chapters, searchParams, selectedSubjectId, isMobile]);
+    deepLinkPendingRef.current = false;
+  }, [chapters, chaptersLoading, searchParams, isMobile, selectedTopic, selectedChapter]);
+
+  // Reflect the selected subject, tab, chapter and topic in the URL (replace, so Back is not cluttered).
+  // Shape: /learning/:courseId/:subjectId/:tab?topic=<id>|chapter=<id>. Default tab "videos" is omitted.
+  useEffect(() => {
+    if (!urlSyncEnabled || courseLoading || !learningData || deepLinkPendingRef.current) return;
+    let path = `/learning/${params.courseId}`;
+    if (selectedSubjectId) {
+      path += `/${selectedSubjectId}`;
+      if (activeTab !== 'videos') path += `/${TAB_TO_URL_SEGMENT[activeTab] ?? activeTab}`;
+    }
+    const qs = new URLSearchParams(location.search);
+    ['subject', 'tab', 'topic', 'chapter'].forEach((k) => qs.delete(k));
+    if (selectedSubjectId) {
+      if (selectedTopic?.id) qs.set('topic', selectedTopic.id);
+      else if (selectedChapter?.id) qs.set('chapter', selectedChapter.id);
+    }
+    const search = qs.toString();
+    const target = search ? `${path}?${search}` : path;
+    if (target !== `${location.pathname}${location.search}`) {
+      navigate(target, { replace: true });
+    }
+  }, [
+    urlSyncEnabled, courseLoading, learningData, params.courseId, selectedSubjectId, activeTab,
+    selectedTopic?.id, selectedChapter?.id, location.pathname, location.search, navigate,
+  ]);
 
 
 
