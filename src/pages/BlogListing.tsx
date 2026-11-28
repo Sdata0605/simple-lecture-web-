@@ -1,5 +1,4 @@
 import { useQuery } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
 import { Link } from "react-router-dom";
 import { SEOHead } from "@/components/SEO/SEOHead";
 import { Header } from "@/components/Header";
@@ -7,34 +6,10 @@ import { Footer } from "@/components/Footer";
 import { Badge } from "@/components/ui/badge";
 import { Calendar, ArrowRight, BookOpen, Sparkles } from "lucide-react";
 import { format } from "date-fns";
-
-interface BlogPost {
-  id: string;
-  title: string;
-  slug: string;
-  meta_description: string;
-  keywords: string[];
-  featured_image_url: string | null;
-  published_at: string;
-  course_id: string | null;
-  courses?: { name: string; slug: string } | null;
-}
+import { publishedBlogPostsQuery, type BlogPostSummary as BlogPost } from "@/components/blog/RelatedPosts";
 
 const BlogListing = () => {
-  const { data: posts, isLoading } = useQuery({
-    queryKey: ["blog-posts"],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from("blog_posts")
-        .select("id, title, slug, meta_description, keywords, featured_image_url, published_at, course_id, courses(name, slug)")
-        .eq("status", "published")
-        .order("published_at", { ascending: false });
-      if (error) throw error;
-      return data as unknown as BlogPost[];
-    },
-    staleTime: 1000 * 60 * 5,
-    refetchOnWindowFocus: false,
-  });
+  const { data: posts, isLoading } = useQuery(publishedBlogPostsQuery);
 
   const structuredData = {
     "@context": "https://schema.org",

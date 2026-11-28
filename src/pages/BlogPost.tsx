@@ -1,15 +1,20 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { useParams, Link, useNavigate, Navigate } from "react-router-dom";
+import { useParams, Link, useNavigate, Navigate, useLocation } from "react-router-dom";
 import { goHome } from "@/lib/goHome";
 import { SEOHead } from "@/components/SEO/SEOHead";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { RelatedPosts } from "@/components/blog/RelatedPosts";
 import { Calendar, ArrowLeft, BookOpen, Share2, Link as LinkIcon, Clock, Hash } from "lucide-react";
 import { format } from "date-fns";
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
+
+const SITE_ORIGIN = "https://simplelecture.com";
+/** Posts above this many words get a table of contents. */
+const TOC_WORD_THRESHOLD = 1500;
 
 interface BlogSection {
   heading: string;
@@ -44,6 +49,7 @@ const SECTION_ICONS = ["📖", "🎯", "💡", "🚀", "📝", "✨"];
 const BlogPost = () => {
   const { slug } = useParams<{ slug: string }>();
   const navigate = useNavigate();
+  const location = useLocation();
   const [copied, setCopied] = useState(false);
 
   const { data: post, isLoading } = useQuery({
@@ -62,21 +68,43 @@ const BlogPost = () => {
   });
 
   // Must stay above the early returns below: hooks have to run on every render.
-  const structuredData = useMemo(() => (post ? {
-    "@context": "https://schema.org",
-    "@type": "BlogPosting",
-    "headline": post.title,
-    "description": post.meta_description,
-    "image": post.featured_image_url || undefined,
-    "datePublished": post.published_at,
-    "author": { "@type": "Organization", "name": "SimpleLecture" },
-    "publisher": { "@type": "Organization", "name": "SimpleLecture" },
-    "keywords": post.keywords?.join(", "),
-    "mainEntityOfPage": {
-      "@type": "WebPage",
-      "@id": `${typeof window !== 'undefined' ? window.location.origin : 'https://simplelecture.com'}/blog/${post.slug}`,
-    },
-  } : undefined), [post?.slug, post?.title, post?.published_at, post?.featured_image_url, post?.meta_description, post?.keywords]);
+  const structuredData = useMemo(() => {
+    if (!post) return undefined;
+    const org = { "@type": "Organization", "name": "SimpleLecture", "@id": `${SITE_ORIGIN}/#org` };
+    const article = {
+      "@context": "https://schema.org",
+      "@type": "BlogPosting",
+      "headline": post.title,
+      "description": post.meta_description,
+      "image": post.featured_image_url || undefined,
+      "datePublished": post.published_at,
+      "dateModified": post.published_at,
+      "author": org,
+      "publisher": org,
+      "keywords": post.keywords?.join(", "),
+      "mainEntityOfPage": {
+        "@type": "WebPage",
+        "@id": `${typeof window !== 'undefined' ? window.location.origin : SITE_ORIGIN}/blog/${post.slug}`,
+      },
+    };
+    const breadcrumb = {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Home", "item": `${SITE_ORIGIN}/` },
+        { "@type": "ListItem", "position": 2, "name": "Blog", "item": `${SITE_ORIGIN}/blog/` },
+        { "@type": "ListItem", "position": 3, "name": post.title, "item": `${SITE_ORIGIN}/blog/${post.slug}/` },
+      ],
+    };
+    return [article, breadcrumb];
+  }, [post?.slug, post?.title, post?.published_at, post?.featured_image_url, post?.meta_description, post?.keywords]);
+
+  // Deep links such as /blog/<slug>/#section-3 need a scroll once the sections have rendered.
+  useEffect(() => {
+    if (!post || !location.hash) return;
+    const id = decodeURIComponent(location.hash.slice(1));
+    document.getElementById(id)?.scrollIntoView();
+  }, [post, location.hash]);
 
   const handleCopyLink = () => {
     navigator.clipboard.writeText(window.location.href);
@@ -162,10 +190,12 @@ const BlogPost = () => {
                 {post.title}
               </h1>
               <div className="flex flex-wrap items-center gap-4 text-sm text-muted-foreground">
-                <span className="flex items-center gap-1.5">
-                  <Calendar className="h-4 w-4" />
-                  {format(new Date(post.published_at), "MMMM d, yyyy")}
-                </span>
+                {post.published_at && (
+                  <span className="flex items-center gap-1.5">
+                    <Calendar className="h-4 w-4" />
+                    Published {format(new Date(post.published_at), "MMMM d, yyyy")}
+                  </span>
+                )}
                 <span className="flex items-center gap-1.5">
                   <Clock className="h-4 w-4" />
                   {readingTime} min read
@@ -185,23 +215,24 @@ const BlogPost = () => {
 
         <article className="container mx-auto px-4 max-w-4xl pb-16">
           {/* Table of Contents */}
-          {sections.length > 2 && (
-            <div className="mb-12 p-6 rounded-xl border border-border/50 bg-card/50 backdrop-blur-sm">
+          {wordCount > TOC_WORD_THRESHOLD && sections.length > 0 && (
+            <nav aria-label="Table of contents" className="mb-12 p-6 rounded-xl border border-border/50 bg-card/50 backdrop-blur-sm">
               <h3 className="text-sm font-semibold text-foreground uppercase tracking-wider mb-3 flex items-center gap-2">
                 <Hash className="h-4 w-4 text-primary" /> In this article
               </h3>
-              <nav className="space-y-1.5">
+              <ol className="space-y-1.5">
                 {sections.map((section, i) => (
-                  <a
-                    key={i}
-                    href={`#section-${i}`}
-                    className="block text-sm text-muted-foreground hover:text-primary transition-colors py-1 pl-3 border-l-2 border-transparent hover:border-primary"
-                  >
-                    {section.heading}
-                  </a>
+                  <li key={i}>
+                    <a
+                      href={`#section-${i}`}
+                      className="block text-sm text-muted-foreground hover:text-primary transition-colors py-1 pl-3 border-l-2 border-transparent hover:border-primary"
+                    >
+                      {section.heading}
+                    </a>
+                  </li>
                 ))}
-              </nav>
-            </div>
+              </ol>
+            </nav>
           )}
 
           {/* Sections */}
@@ -312,6 +343,9 @@ const BlogPost = () => {
               </Button>
             </Link>
           </div>
+
+          {/* Related posts */}
+          <RelatedPosts currentSlug={post.slug} />
         </article>
       </main>
       <Footer />
