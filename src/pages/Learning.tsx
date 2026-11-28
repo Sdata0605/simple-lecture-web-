@@ -1,5 +1,14 @@
 import { useState, useEffect, useCallback, useMemo, useRef } from "react";
-import { useParams, useNavigate, useSearchParams, useLocation } from "react-router-dom";
+import { useParams, useNavigate, useSearchParams, useLocation, Link } from "react-router-dom";
+import { NoIndex } from "@/components/SEO/NoIndex";
+import {
+  FREE_PREVIEW_TABS,
+  NO_SUBJECT_SEGMENT,
+  buildLearningPath,
+  chapterSlug,
+  tabFromSlug,
+  topicSlug,
+} from "@/lib/learningUrls";
 import { useAIAssistantJob } from "@/contexts/AIAssistantJobContext";
 import {
   AlertDialog,
@@ -74,6 +83,48 @@ interface LearningProps {
   previewCourseName?: string;
   previewCourseComingSoon?: boolean;
   previewSeo?: PreviewSeoOverride;
+  /** Full (purchased) mode on the readable route: course id resolved from the slug. */
+  routeCourseId?: string;
+  /** Set on the readable /course/<slug>/<subject>/<tab>/ route: the URL is read and written as slugs. */
+  routeCourseSlug?: string;
+}
+
+const TAB_LABELS: Record<string, string> = {
+  videos: "Classes", notes: "Notes", "important-notes": "Important Notes", "ai-assistant": "AI",
+  "all-questions": "Questions", questions: "Questions", solutions: "Solutions", assignments: "Assignments",
+  dpp: "DPP", "my-results": "Results", doubts: "Doubts", pyqs: "PYQ's",
+};
+
+function LockedTabCard({ courseSlug, tabLabel, isAuthenticated, returnTo }: {
+  courseSlug: string;
+  tabLabel: string;
+  isAuthenticated: boolean;
+  returnTo: string;
+}) {
+  const coursePath = courseSlug ? `/course/${courseSlug}/` : "/programs/";
+  return (
+    <Card className="max-w-lg mx-auto mt-6">
+      <CardContent className="pt-6 text-center">
+        <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-primary/10">
+          <Lock className="h-6 w-6 text-primary" />
+        </div>
+        <h2 className="text-lg font-semibold mb-1">{tabLabel} is part of the full course</h2>
+        <p className="text-sm text-muted-foreground mb-4">
+          This is not included in the free preview. Buy the course to unlock every chapter and tab.
+        </p>
+        <div className="flex flex-wrap gap-2 justify-center">
+          <Button asChild>
+            <Link to={coursePath}>Buy course</Link>
+          </Button>
+          {!isAuthenticated && (
+            <Button asChild variant="outline">
+              <Link to={`/auth?tab=login&redirect=${encodeURIComponent(returnTo)}`}>Log in</Link>
+            </Button>
+          )}
+        </div>
+      </CardContent>
+    </Card>
+  );
 }
 
 // Lightweight preview-mode data fetch (mirrors useLearningCourse shape, no enrollment required)
@@ -134,9 +185,12 @@ export default function Learning({
   previewCourseName,
   previewCourseComingSoon = false,
   previewSeo,
+  routeCourseId,
+  routeCourseSlug,
 }: LearningProps = {}) {
   const params = useParams();
-  const courseId = previewCourseId || params.courseId;
+  const courseId = previewCourseId || routeCourseId || params.courseId;
+  const slugRoute = !!routeCourseSlug;
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [searchParams] = useSearchParams();
@@ -208,8 +262,15 @@ export default function Learning({
   const [isMobile] = useState(() => window.innerWidth < 768);
   // URL shape: /learning/:courseId[/:subjectId[/:tab]]  (tab "pyqs" lives at ".../pyq").
   // Legacy query params (?subject=&tab=) are still read so old links keep working.
-  const initialSubjectId = params.subjectId ?? searchParams.get('subject') ?? null;
-  const initialTab = tabFromUrlSegment(params.tab ?? searchParams.get('tab')) ?? 'videos';
+  // Readable shape: /course/:slug/:subjectSlug/:tabSlug ("learn" = no subject). The subject slug is
+  // resolved to an id once subjects load (urlSubjectSlug is cleared then).
+  const initialSubjectId = slugRoute ? null : (params.subjectId ?? searchParams.get('subject') ?? null);
+  const initialTab = (slugRoute
+    ? tabFromSlug(params.tabSlug)
+    : tabFromUrlSegment(params.tab ?? searchParams.get('tab'))) ?? 'videos';
+  const [urlSubjectSlug, setUrlSubjectSlug] = useState<string | null>(
+    slugRoute && params.subjectSlug && params.subjectSlug !== NO_SUBJECT_SEGMENT ? params.subjectSlug : null,
+  );
   const [selectedSubjectId, setSelectedSubjectId] = useState<string | null>(initialSubjectId);
   const [selectedTopic, setSelectedTopic] = useState<any>(null);
   const [selectedChapter, setSelectedChapter] = useState<any>(null);
@@ -219,7 +280,7 @@ export default function Learning({
   // True until a ?topic= / ?chapter= deep link from the URL has been applied to state.
   // The URL sync below waits for it so the deep link is not dropped on load.
   const deepLinkPendingRef = useRef<boolean>(!!(searchParams.get('topic') || searchParams.get('chapter')));
-  const urlSyncEnabled = !previewMode && !!params.courseId;
+  const urlSyncEnabled = slugRoute || (!previewMode && !!params.courseId);
   const [mobileStep, setMobileStep] = useState<'subjects' | 'chapters' | 'content'>('subjects');
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
 
@@ -311,16 +372,24 @@ export default function Learning({
   // Initial mobile step for a deep-linked subject (subject/tab come from the URL on load).
   const mobileStepInitRef = useRef(false);
   useEffect(() => {
-    if (mobileStepInitRef.current || !isMobile || !learningData?.subjects?.length) return;
+    if (mobileStepInitRef.current || !isMobile || !learningData?.subjects?.length || urlSubjectSlug) return;
     mobileStepInitRef.current = true;
     if (!selectedSubjectId) return;
     const hasDeepLink = !!(searchParams.get('topic') || searchParams.get('chapter'));
-    setMobileStep(activeTab === 'pyqs' || hasDeepLink ? 'content' : 'chapters');
-  }, [learningData?.subjects, selectedSubjectId, isMobile, activeTab, searchParams]);
+    const lockedTabLink = previewMode && !FREE_PREVIEW_TABS.has(activeTab);
+    setMobileStep(activeTab === 'pyqs' || hasDeepLink || lockedTabLink ? 'content' : 'chapters');
+  }, [learningData?.subjects, selectedSubjectId, isMobile, activeTab, searchParams, urlSubjectSlug, previewMode]);
 
   // Validate the subject from the URL once subjects load. Desktop falls back to the first subject.
   useEffect(() => {
     if (!learningData?.subjects?.length) return;
+    if (urlSubjectSlug) {
+      // Readable route: resolve popular_subjects.slug -> id within this course.
+      const match = learningData.subjects.find(s => s.slug === urlSubjectSlug);
+      setSelectedSubjectId(match ? match.id : (isMobile ? null : learningData.subjects[0].id));
+      setUrlSubjectSlug(null);
+      return;
+    }
     if (selectedSubjectId && learningData.subjects.some(s => s.id === selectedSubjectId)) return;
     if (selectedSubjectId) {
       setSelectedSubjectId(isMobile ? null : learningData.subjects[0].id);
@@ -337,15 +406,20 @@ export default function Learning({
       deepLinkPendingRef.current = false;
       return;
     }
-    if (chaptersLoading) return;
+    if (urlSubjectSlug || chaptersLoading) return;
     if (!chapters || !(chapters as any[]).length) {
       deepLinkPendingRef.current = false;
       return;
     }
 
+    // Accepts readable slugs (?chapter=<chapter-slug>&topic=<topic-slug>) and legacy ids.
+    const chapterMatches = (c: any) => !!chapterParam && (c.id === chapterParam || chapterSlug(c) === chapterParam);
     if (topicParam) {
-      for (const ch of chapters as any[]) {
-        const t = ch.topics?.find((x: any) => x.id === topicParam);
+      const scope = chapterParam && (chapters as any[]).some(chapterMatches)
+        ? (chapters as any[]).filter(chapterMatches)
+        : (chapters as any[]);
+      for (const ch of scope) {
+        const t = ch.topics?.find((x: any) => x.id === topicParam || topicSlug(x) === topicParam);
         if (t) {
           if (selectedTopic?.id !== t.id) {
             setSelectedTopic(t);
@@ -357,7 +431,7 @@ export default function Learning({
         }
       }
     } else if (chapterParam) {
-      const ch = (chapters as any[]).find((c: any) => c.id === chapterParam);
+      const ch = (chapters as any[]).find(chapterMatches);
       if (ch && selectedChapter?.id !== ch.id) {
         setSelectedChapter(ch);
         setSelectedTopic(null);
@@ -366,22 +440,40 @@ export default function Learning({
       }
     }
     deepLinkPendingRef.current = false;
-  }, [chapters, chaptersLoading, searchParams, isMobile, selectedTopic, selectedChapter]);
+  }, [chapters, chaptersLoading, searchParams, isMobile, selectedTopic, selectedChapter, urlSubjectSlug]);
 
   // Reflect the selected subject, tab, chapter and topic in the URL (replace, so Back is not cluttered).
   // Shape: /learning/:courseId/:subjectId/:tab?topic=<id>|chapter=<id>. Default tab "videos" is omitted.
   useEffect(() => {
-    if (!urlSyncEnabled || courseLoading || !learningData || deepLinkPendingRef.current) return;
-    let path = `/learning/${params.courseId}`;
-    if (selectedSubjectId) {
-      path += `/${selectedSubjectId}`;
-      if (activeTab !== 'videos') path += `/${TAB_TO_URL_SEGMENT[activeTab] ?? activeTab}`;
-    }
+    if (!urlSyncEnabled || courseLoading || !learningData || deepLinkPendingRef.current || urlSubjectSlug) return;
     const qs = new URLSearchParams(location.search);
     ['subject', 'tab', 'topic', 'chapter'].forEach((k) => qs.delete(k));
-    if (selectedSubjectId) {
-      if (selectedTopic?.id) qs.set('topic', selectedTopic.id);
-      else if (selectedChapter?.id) qs.set('chapter', selectedChapter.id);
+    let path: string;
+    if (routeCourseSlug) {
+      // Readable: /course/<course-slug>/<subject-slug>/<tab-slug>/?chapter=<slug>&topic=<slug>
+      const subjectSlug = learningData.subjects?.find((s: any) => s.id === selectedSubjectId)?.slug ?? null;
+      path = buildLearningPath(routeCourseSlug, subjectSlug, activeTab);
+      if (subjectSlug) {
+        const topicChapter = selectedTopic
+          ? (chapters as any[] | undefined)?.find((c) => c.id === selectedTopic.chapter_id)
+          : null;
+        if (selectedTopic && topicChapter) {
+          qs.set('chapter', chapterSlug(topicChapter));
+          qs.set('topic', topicSlug(selectedTopic));
+        } else if (selectedChapter) {
+          qs.set('chapter', chapterSlug(selectedChapter));
+        }
+      }
+    } else {
+      path = `/learning/${params.courseId}`;
+      if (selectedSubjectId) {
+        path += `/${selectedSubjectId}`;
+        if (activeTab !== 'videos') path += `/${TAB_TO_URL_SEGMENT[activeTab] ?? activeTab}`;
+      }
+      if (selectedSubjectId) {
+        if (selectedTopic?.id) qs.set('topic', selectedTopic.id);
+        else if (selectedChapter?.id) qs.set('chapter', selectedChapter.id);
+      }
     }
     const search = qs.toString();
     const target = search ? `${path}?${search}` : path;
@@ -390,8 +482,14 @@ export default function Learning({
     }
   }, [
     urlSyncEnabled, courseLoading, learningData, params.courseId, selectedSubjectId, activeTab,
-    selectedTopic?.id, selectedChapter?.id, location.pathname, location.search, navigate,
+    selectedTopic, selectedChapter, location.pathname, location.search, navigate,
+    routeCourseSlug, urlSubjectSlug, chapters,
   ]);
+
+  // Checkers: the "questions" URL slug means their questions list, not the student Q&A tab.
+  useEffect(() => {
+    if (isChecker && activeTab === 'all-questions') setActiveTab('questions');
+  }, [isChecker, activeTab]);
 
 
 
@@ -634,6 +732,52 @@ export default function Learning({
     /^math(s|ematics)?$/i.test(selectedSubject?.name?.trim() ?? '');
   const v5DefaultPlaybackRate = isSslcKarnatakaMaths ? 0.9 : undefined;
 
+  // Public gate (free preview only): a tab opens only for a subject with free chapters, a free-preview
+  // tab, and (when one is selected) a free chapter. Otherwise the content area shows the lock card.
+  const freeAccessLoaded = freeRows !== undefined;
+  const activeChapterId: string | null = selectedTopic?.chapter_id ?? selectedChapter?.id ?? null;
+  const tabLocked = previewMode && freeAccessLoaded && !!selectedSubjectId && (
+    !unlockedSubjectIds.has(selectedSubjectId) ||
+    !FREE_PREVIEW_TABS.has(activeTab) ||
+    (!!activeChapterId && !unlockedChapterIds.has(activeChapterId))
+  );
+  const lockedCard = (
+    <LockedTabCard
+      courseSlug={previewCourseSlug || (course as any)?.slug || ""}
+      tabLabel={TAB_LABELS[activeTab] ?? "This tab"}
+      isAuthenticated={isAuthenticated}
+      returnTo={`${location.pathname}${location.search}`}
+    />
+  );
+
+  // SEO: on the readable route only an open free-preview tab is indexable.
+  const courseDisplayName = (course as any)?.name || previewCourseName || "Learning";
+  const urlSubject = learningData?.subjects?.find((s: any) => s.id === selectedSubjectId);
+  let seoNode: React.ReactNode = null;
+  if (!previewSeo) {
+    if (slugRoute && routeCourseSlug) {
+      const indexable = previewMode && freeAccessLoaded && !tabLocked && !!urlSubject
+        && unlockedSubjectIds.has(urlSubject.id);
+      const tabLabel = TAB_LABELS[activeTab] ?? "Classes";
+      seoNode = indexable && urlSubject ? (
+        <SEOHead
+          title={`${urlSubject.name} ${tabLabel} | ${courseDisplayName}`}
+          description={`Free preview of ${courseDisplayName} ${urlSubject.name}: ${tabLabel.toLowerCase()} for the free chapters, with AI help and previous year questions on SimpleLecture.`}
+          canonicalUrl={`https://simplelecture.com${buildLearningPath(routeCourseSlug, urlSubject.slug, activeTab)}`}
+        />
+      ) : (
+        <>
+          <SEOHead title={`${courseDisplayName} | SimpleLecture`} description="Learn with AI-powered tools" />
+          <NoIndex />
+        </>
+      );
+    } else {
+      seoNode = (
+        <SEOHead title={`${courseDisplayName} | SimpleLecture`} description="Learn with AI-powered tools" />
+      );
+    }
+  }
+
   const handleSubjectChange = (subjectId: string) => {
     setSelectedSubjectId(subjectId);
     setSelectedTopic(null);
@@ -680,6 +824,7 @@ export default function Learning({
             )
           )}
 
+          {tabLocked ? lockedCard : (<>
           <TabsContent value="videos">
             <RecordedVideos 
               topicId={selectedTopic.id}
@@ -749,6 +894,7 @@ export default function Learning({
               <TabsContent value="pyqs"><PYQsStudentTab subjectId={selectedSubjectId} allowedChapterIds={previewPyqChapterIds} /></TabsContent>
             </>
           )}
+          </>)}
         </Tabs>
       );
     }
@@ -786,6 +932,7 @@ export default function Learning({
             )
           )}
 
+          {tabLocked ? lockedCard : (<>
           <TabsContent value="videos">
             <RecordedVideos 
               chapterId={selectedChapter.id}
@@ -851,10 +998,12 @@ export default function Learning({
               <TabsContent value="pyqs"><PYQsStudentTab subjectId={selectedSubjectId} allowedChapterIds={previewPyqChapterIds} /></TabsContent>
             </>
           )}
+          </>)}
         </Tabs>
       );
     }
 
+    if (tabLocked) return lockedCard;
     if (activeTab === 'pyqs' && selectedSubjectId) {
       return <PYQsStudentTab subjectId={selectedSubjectId} allowedChapterIds={previewPyqChapterIds} />;
     }
@@ -915,12 +1064,7 @@ export default function Learning({
             <p className="text-lg font-semibold text-foreground">Content Protected</p>
           </div>
         )}
-        {!previewSeo && (
-          <SEOHead
-            title={`${course?.name || "Learning"} | SimpleLecture`}
-            description="Learn with AI-powered tools"
-          />
-        )}
+        {seoNode}
         <div className="flex flex-col min-h-screen pb-20 bg-background" style={{ userSelect: 'none', WebkitUserSelect: 'none', WebkitTouchCallout: 'none' } as React.CSSProperties}>
           {/* Step 1: Subject Selection */}
           {mobileStep === 'subjects' && (
@@ -1179,12 +1323,7 @@ export default function Learning({
           <p className="text-lg font-semibold text-foreground">Content Protected</p>
         </div>
       )}
-      {!previewSeo && (
-        <SEOHead
-          title={`${course?.name || "Learning"} | SimpleLecture`}
-          description="Learn with AI-powered tools"
-        />
-      )}
+      {seoNode}
       <div className="flex flex-col h-screen" style={{ userSelect: 'none', WebkitUserSelect: 'none', WebkitTouchCallout: 'none' } as React.CSSProperties}>
         <SubjectNavigationBar 
           subjects={subjects.map(s => ({ name: s.name, slug: s.slug, id: s.id }))} 

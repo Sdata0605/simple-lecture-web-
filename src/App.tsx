@@ -119,7 +119,8 @@ const Profile = lazyWithRetry(() => import("./pages/Profile"));
 
 
 // Course & Learning pages
-const Learning = lazyWithRetry(() => import("./pages/Learning"));
+const LegacyLearningRedirect = lazyWithRetry(() => import("./pages/LegacyLearningRedirect"));
+const CourseLearningRoute = lazyWithRetry(() => import("./pages/CourseLearningRoute"));
 const CoursePreview = lazyWithRetry(() => import("./pages/CoursePreviewRoute"));
 const MyCourses = lazyWithRetry(() => import("./pages/MyCourses"));
 const Programs = lazyWithRetry(() => import("./pages/Programs"));
@@ -358,6 +359,9 @@ const App = () => (
                 {/* Course detail route - new SEO-friendly path */}
                 <Route path="/course/:slug" element={<ProgramDetail />} />
                 <Route path="/course/:slug/preview" element={<CoursePreview />} />
+                {/* Readable learning URLs: /course/<course>/<subject>/<tab>/ ("learn" = no subject yet) */}
+                <Route path="/course/:slug/:subjectSlug" element={<CourseLearningRoute />} />
+                <Route path="/course/:slug/:subjectSlug/:tabSlug" element={<CourseLearningRoute />} />
                 {/* SEO-friendly path-based routes for categories */}
                 <Route path="/programs" element={<Programs />} />
                 <Route path="/programs/:categorySlug/:subcategorySlug/:subsubcategorySlug" element={<Programs />} />
@@ -375,9 +379,10 @@ const App = () => (
                 <Route path="/payment-success" element={<PaymentSuccess />} />
                 <Route path="/payment-failed" element={<PaymentFailed />} />
                 <Route path="/payment-callback" element={<PaymentCallback />} />
-                <Route path="/learning/:courseId" element={<Learning />} />
-                <Route path="/learning/:courseId/:subjectId" element={<Learning />} />
-                <Route path="/learning/:courseId/:subjectId/:tab" element={<Learning />} />
+                {/* Old UUID learning URLs redirect to the readable /course/... URL */}
+                <Route path="/learning/:courseId" element={<LegacyLearningRedirect />} />
+                <Route path="/learning/:courseId/:subjectId" element={<LegacyLearningRedirect />} />
+                <Route path="/learning/:courseId/:subjectId/:tab" element={<LegacyLearningRedirect />} />
                 <Route path="/ai-tutorial/:topicId" element={<AITutorial />} />
                 <Route path="/language-topup/:courseId" element={<LanguageTopup />} />
                 <Route path="/live" element={<Live />} />

@@ -7,6 +7,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { SEOHead } from "@/components/SEO";
 import Learning from "./Learning";
+import { buildLearningPath } from "@/lib/learningUrls";
 import { courseEventPrefix, onceKey, trackEvent } from "@/lib/analytics";
 
 interface PreviewCourseMeta {
@@ -70,10 +71,10 @@ export default function CoursePreviewRoute() {
   const { data: enrollment } = useEnrollmentCheck(course?.id);
 
   useEffect(() => {
-    if (course?.id && enrollment?.enrolled) {
-      navigate(`/learning/${course.id}`, { replace: true });
+    if (course?.slug && enrollment?.enrolled) {
+      navigate(buildLearningPath(course.slug), { replace: true });
     }
-  }, [course?.id, enrollment?.enrolled, navigate]);
+  }, [course?.slug, enrollment?.enrolled, navigate]);
 
   // Free chapter preview view: once per course per session, only when the preview is shown
   // (enrolled students are redirected above and are not counted).
