@@ -41,7 +41,7 @@ export const CourseSubjectCard = ({ subject, courseId }: CourseSubjectCardProps)
                 <img 
                   src={subject.thumbnail_url} 
                   alt={subject.name}
-                  className="w-full h-full object-cover rounded-xl"
+                  className="w-full h-full object-cover rounded-xl" loading="lazy" decoding="async"
                 />
               ) : (
                 <BookOpen className="h-6 w-6 text-primary" />

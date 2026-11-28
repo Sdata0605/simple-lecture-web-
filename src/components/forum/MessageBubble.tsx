@@ -85,7 +85,7 @@ export function MessageBubble({ message, isSelf, onReply, onDelete }: MessageBub
             <img
               src={message.file_url}
               alt="GIF"
-              className="rounded-lg max-w-[250px] max-h-[250px] object-cover"
+              className="rounded-lg max-w-[250px] max-h-[250px] object-cover" loading="lazy" decoding="async"
             />
             <span 
               className={cn(
@@ -125,7 +125,7 @@ export function MessageBubble({ message, isSelf, onReply, onDelete }: MessageBub
                 <img
                   src={message.file_url}
                   alt="Shared image"
-                  className="rounded-lg max-w-[250px] max-h-[300px] object-cover"
+                  className="rounded-lg max-w-[250px] max-h-[300px] object-cover" loading="lazy" decoding="async"
                 />
               </div>
             )}
