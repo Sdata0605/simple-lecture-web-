@@ -132,9 +132,9 @@ export const Footer = () => {
           <h3 className="font-bold text-sm mb-3 text-muted-foreground uppercase tracking-wide">Popular Searches</h3>
           <div className="flex flex-wrap gap-x-3 gap-y-2 text-xs text-muted-foreground">
             <Link to="/programs/cbse/" className="hover:text-primary">CBSE online coaching</Link><span aria-hidden>·</span>
-            <Link to="/programs/cbse/cbsc-10th/" className="hover:text-primary">CBSE Class 10 online classes</Link><span aria-hidden>·</span>
-            <Link to="/programs/cbse/cbsc-11th/" className="hover:text-primary">CBSE Class 11 online classes</Link><span aria-hidden>·</span>
-            <Link to="/programs/cbse/cbsc-12th/" className="hover:text-primary">CBSE Class 12 online classes</Link><span aria-hidden>·</span>
+            <Link to="/programs/cbse/cbse-10th/" className="hover:text-primary">CBSE Class 10 online classes</Link><span aria-hidden>·</span>
+            <Link to="/programs/cbse/cbse-11th/" className="hover:text-primary">CBSE Class 11 online classes</Link><span aria-hidden>·</span>
+            <Link to="/programs/cbse/cbse-12th/" className="hover:text-primary">CBSE Class 12 online classes</Link><span aria-hidden>·</span>
             <Link to="/programs/puc/" className="hover:text-primary">PUC online classes</Link><span aria-hidden>·</span>
             <Link to="/programs/board-exams-sslc/" className="hover:text-primary">SSLC board exam coaching</Link><span aria-hidden>·</span>
             <Link to="/programs/board-exams-sslc/karnataka-sslc/" className="hover:text-primary">Karnataka SSLC online classes</Link><span aria-hidden>·</span>
