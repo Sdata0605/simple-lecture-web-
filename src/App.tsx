@@ -130,6 +130,7 @@ const Enroll = lazyWithRetry(() => import("./pages/Enroll"));
 const LanguageTopup = lazyWithRetry(() => import("./pages/LanguageTopup"));
 const AITutorial = lazyWithRetry(() => import("./pages/AITutorial"));
 const SeoLanding = lazyWithRetry(() => import("./pages/SeoLanding"));
+const SslcKarnatakaKn = lazyWithRetry(() => import("./pages/kn/SslcKarnatakaKn"));
 const MobileReels = lazyWithRetry(() => import("./pages/MobileReels"));
 
 // Payment pages
@@ -365,6 +366,7 @@ const App = () => (
                 <Route path="/explore/:goalSlug" element={<ExploreByGoal />} />
                 <Route path="/subject/:subjectSlug" element={<SubjectDetail />} />
                 <Route path="/learn/:slug" element={<SeoLanding />} />
+                <Route path="/kn/sslc-karnataka" element={<SslcKarnatakaKn />} />
                 <Route path="/enroll/:courseSlug" element={<Enroll />} />
                 <Route path="/cart" element={<Cart />} />
                 <Route path="/checkout" element={<Checkout />} />
