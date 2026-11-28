@@ -59,6 +59,11 @@ interface PYQsStudentTabProps {
   subjectId?: string | null;
   chapterId?: string;
   topicId?: string;
+  /**
+   * Free-preview gate. When provided, only PYQs from these chapter ids are shown.
+   * An empty array means nothing is unlocked for this subject.
+   */
+  allowedChapterIds?: string[];
 }
 
 const PYQ_TYPES = [
@@ -101,7 +106,8 @@ const getPageWindow = (current: number, total: number): (number | "ellipsis")[] 
   return result;
 };
 
-export const PYQsStudentTab = ({ subjectId, chapterId, topicId }: PYQsStudentTabProps) => {
+export const PYQsStudentTab = ({ subjectId, chapterId, topicId, allowedChapterIds }: PYQsStudentTabProps) => {
+  const isGateLocked = !!allowedChapterIds && allowedChapterIds.length === 0;
   const [activeType, setActiveType] = useState("consolidated");
   const [currentPage, setCurrentPage] = useState(1);
 
@@ -116,6 +122,7 @@ export const PYQsStudentTab = ({ subjectId, chapterId, topicId }: PYQsStudentTab
     chapterId,
     topicId,
     currentPage,
+    allowedChapterIds,
   );
 
   const questions = data?.questions ?? [];
@@ -129,6 +136,22 @@ export const PYQsStudentTab = ({ subjectId, chapterId, topicId }: PYQsStudentTab
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
   };
+
+  if (isGateLocked) {
+    return (
+      <div className="space-y-4">
+        <div className="flex items-center gap-2">
+          <FileText className="h-5 w-5 text-primary" />
+          <h3 className="font-semibold text-lg">PYQ's</h3>
+        </div>
+        <Card>
+          <CardContent className="py-12 text-center text-muted-foreground">
+            PYQ's for this subject are available with the full course.
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-4">
