@@ -20,8 +20,7 @@ export const PromotionalSection = () => {
 
           {/* Heading */}
           <h2 className="text-4xl md:text-6xl font-bold text-white leading-tight">
-            Complete Education at
-            <span className="block mt-2">Affordable Per Course</span>
+            <span className="block">Affordable per-course pricing</span>
           </h2>
 
           <p className="text-xl text-white/90 max-w-2xl mx-auto">
@@ -54,7 +53,7 @@ export const PromotionalSection = () => {
                 <TrendingUp className="w-7 h-7 text-white" />
               </div>
               <h3 className="text-xl font-bold text-white mb-2">Proven Results</h3>
-              <p className="text-white/80">50,000+ students, 95% report improved grades within 3 months</p>
+              <p className="text-white/80">50,000+ students learning with AI tutors and expert-led content</p>
             </div>
           </div>
 

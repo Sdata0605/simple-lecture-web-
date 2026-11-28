@@ -189,7 +189,6 @@ export function AITeacherShowcase({ onStart }: AITeacherShowcaseProps) {
               {PROMO_CTA}
               <ArrowRight className="ml-2 h-5 w-5" />
             </Button>
-            <span className="text-sm font-semibold text-[#7ce0c3]">Free with your own Gemini key</span>
           </div>
 
           <ul className="grid grid-cols-2 gap-3 lg:col-start-1 lg:row-start-2">

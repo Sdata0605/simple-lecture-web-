@@ -75,12 +75,16 @@ const normalizeHomepageData = (data: any): HomepageData => {
     );
   }
 
+  // Coming Soon courses are hidden from public homepage lists (data is not deleted)
+  const isLive = (item: { is_coming_soon?: boolean | null; courses?: { is_coming_soon?: boolean | null } | null }) =>
+    !(item.courses ? item.courses.is_coming_soon : item.is_coming_soon);
+
   return {
     categories: asArray(data.categories),
-    courses: asArray(data.courses),
-    bestsellers: asArray(data.bestsellers),
-    topCourses: asArray(data.topCourses),
-    mostPopular: asArray(data.mostPopular),
+    courses: asArray<Course>(data.courses).filter(isLive),
+    bestsellers: asArray<FeaturedCourse>(data.bestsellers).filter(isLive),
+    topCourses: asArray<FeaturedCourse>(data.topCourses).filter(isLive),
+    mostPopular: asArray<FeaturedCourse>(data.mostPopular).filter(isLive),
     exploreGoals: asArray(data.exploreGoals),
     heroVideoSettings: {
       enabled: Boolean(data.heroVideoSettings?.enabled),

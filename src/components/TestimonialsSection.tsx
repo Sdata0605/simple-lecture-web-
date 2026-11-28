@@ -141,12 +141,6 @@ export const TestimonialsSection = () => {
           </div>
           <div className="text-center">
             <div className="text-4xl font-bold bg-gradient-primary bg-clip-text text-transparent mb-2">
-              95%
-            </div>
-            <p className="text-muted-foreground">Success Rate</p>
-          </div>
-          <div className="text-center">
-            <div className="text-4xl font-bold bg-gradient-primary bg-clip-text text-transparent mb-2">
               24/7
             </div>
             <p className="text-muted-foreground">AI Support</p>

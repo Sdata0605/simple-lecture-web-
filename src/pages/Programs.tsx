@@ -465,6 +465,7 @@ const Programs = () => {
                         <div className="flex items-center gap-2">
                           {course.price_inr > 0 ? (
                             <>
+                              <span className="text-[10px] text-muted-foreground">from</span>
                               <span className="font-bold text-primary text-sm">
                                 {formatINR(offerDisplayPrice(course, course.price_inr))}
                               </span>
@@ -813,6 +814,7 @@ const Programs = () => {
                           <div>
                             {course.price_inr > 0 ? (
                               <div className="flex items-center gap-2">
+                                <span className="text-xs text-muted-foreground">from</span>
                                 <span className="text-lg font-bold">₹{offerDisplayPrice(course, course.price_inr).toLocaleString()}</span>
 <OfferGstNote course={course} total={course.price_inr || 0} />
                                 {course.original_price_inr && course.original_price_inr > course.price_inr && (

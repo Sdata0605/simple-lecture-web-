@@ -243,7 +243,7 @@ const ContactUs = () => {
                         <span className="text-xl font-bold">SimpleLecture</span>
                       </div>
                       <CardDescription>
-                        India's first AI-powered learning platform
+                        AI-powered learning platform
                       </CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-4">
