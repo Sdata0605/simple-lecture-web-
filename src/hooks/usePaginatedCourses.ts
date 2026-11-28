@@ -21,7 +21,7 @@ interface PaginatedResult {
 // Optimized fields for card display - excludes large text columns
 const CARD_SELECT_FIELDS = `
   id, name, slug, price_inr, original_price_inr, offer_active, offer_content, short_description,
-  duration_months, student_count, rating, instructor_name, thumbnail_url,
+  duration_months, student_count, rating, instructor_name, thumbnail_url, is_coming_soon,
   course_thumbnails(storage_url)
 `;
 
@@ -87,7 +87,6 @@ export const usePaginatedCourses = ({
           `, { count: "exact" })
           .in("course_categories.category_id", categoryIds)
           .eq("is_active", true)
-          .or("is_coming_soon.is.null,is_coming_soon.eq.false")
           .order(sortColumn, { ascending: sortAscending, nullsFirst: false })
           .range(offset, offset + pageSize - 1);
 
@@ -124,7 +123,7 @@ export const usePaginatedCourses = ({
         .from("courses")
         .select(CARD_SELECT_FIELDS, { count: "exact" })
         .eq("is_active", true)
-        .or("is_coming_soon.is.null,is_coming_soon.eq.false");
+;
 
       // Apply search filter if provided
       if (searchQuery && searchQuery.trim()) {

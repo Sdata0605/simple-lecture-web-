@@ -441,6 +441,11 @@ const Programs = () => {
                             ✓ Enrolled
                           </div>
                         )}
+                        {course.is_coming_soon && (
+                          <div className="absolute top-1 right-1 bg-amber-500 text-white px-1 py-0.5 rounded text-[8px] font-medium">
+                            Coming soon
+                          </div>
+                        )}
                         {!enrolledCourseIds?.has(course.id) && course.rating && (
                           <div className="absolute top-1 left-1 bg-black/60 text-white px-1 py-0.5 rounded text-[9px] font-medium flex items-center gap-0.5">
                             <Star className="h-2 w-2 fill-yellow-400 text-yellow-400" />
