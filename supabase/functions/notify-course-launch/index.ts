@@ -30,12 +30,17 @@ Deno.serve(async (req) => {
 
   const sb = createClient(supabaseUrl, supabaseServiceKey);
 
-  // Admin check, same as ai-teacher / ai-teacher-index.
-  const token = (req.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');
-  const { data: u } = await sb.auth.getUser(token);
-  if (!u?.user) return json({ error: 'Sign in as an admin.' }, 401);
-  const { data: isAdmin } = await sb.rpc('has_role', { _user_id: u.user.id, _role: 'admin' });
-  if (!isAdmin) return json({ error: 'Admins only' }, 403);
+  // Two ways in: the database trigger (shared secret header, set when a course goes live),
+  // or an admin signed in (same check as ai-teacher / ai-teacher-index).
+  const triggerSecret = Deno.env.get('NOTIFY_TRIGGER_SECRET') || '';
+  const fromTrigger = triggerSecret.length > 0 && req.headers.get('x-notify-secret') === triggerSecret;
+  if (!fromTrigger) {
+    const token = (req.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');
+    const { data: u } = await sb.auth.getUser(token);
+    if (!u?.user) return json({ error: 'Sign in as an admin.' }, 401);
+    const { data: isAdmin } = await sb.rpc('has_role', { _user_id: u.user.id, _role: 'admin' });
+    if (!isAdmin) return json({ error: 'Admins only' }, 403);
+  }
 
   try {
     const body = await req.json().catch(() => ({}));
