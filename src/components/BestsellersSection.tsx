@@ -96,7 +96,7 @@ export const BestsellersSection = ({ featuredCoursesData }: BestsellersSectionPr
             </h2>
             
             <p className="text-lg text-white/90 leading-relaxed">
-              Explore our top-rated courses, chosen by thousands of students who've enrolled and benefited.
+              Explore our most popular courses, chosen by students across India.
               These bestsellers reflect what's most in-demand and valuable across our platform.
             </p>
 

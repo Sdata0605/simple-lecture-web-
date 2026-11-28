@@ -167,7 +167,7 @@ export const generateHomepageFAQSchema = () => ({
       "name": "Can SimpleLecture help me score 90+ in board exams?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Absolutely. Our mastery-based approach ensures you don't move ahead until you've truly understood each concept. With unlimited practice, AI doubt clearing, and board-pattern mock tests, thousands of students have scored 90+ using SimpleLecture."
+        "text": "Absolutely. Our mastery-based approach ensures you don't move ahead until you've truly understood each concept. With unlimited practice, AI doubt clearing, and board-pattern mock tests, students use SimpleLecture to build exam confidence."
       }
     },
     {

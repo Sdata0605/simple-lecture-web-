@@ -652,7 +652,7 @@ const SubjectDetail = () => {
               <div className="max-w-3xl mx-auto space-y-4 md:space-y-6">
                 <h2 className="text-2xl md:text-4xl font-bold">Ready to Master {subject.name}?</h2>
                 <p className="text-base md:text-2xl opacity-90">
-                  Join thousands of students and unlock complete access to all chapters, topics, practice tests, and AI-powered learning tools
+                  Join students and unlock complete access to all chapters, topics, practice tests, and AI-powered learning tools
                 </p>
                 <div className="flex flex-col sm:flex-row gap-3 md:gap-4 justify-center pt-2 md:pt-4">
                   <Button size="lg" variant="secondary" asChild className="shadow-xl text-base md:text-lg px-6 md:px-8">

@@ -78,7 +78,7 @@ const HowItWorks = () => {
           <Sparkles className="w-10 h-10 text-primary mx-auto mb-4" />
           <h2 className="text-2xl md:text-3xl font-bold mb-3">Built for Indian students and parents</h2>
           <p className="text-muted-foreground mb-6">
-            Affordable annual plans, regional language support, parent-friendly progress reports and content prepared by experienced educators — that's why thousands of families trust SimpleLecture.
+            Affordable annual plans, regional language support, parent-friendly progress reports and content prepared by experienced educators — that's why families choose SimpleLecture.
           </p>
           <div className="flex flex-wrap gap-3 justify-center">
             <Button asChild size="lg"><Link to="/programs/">Explore Courses</Link></Button>

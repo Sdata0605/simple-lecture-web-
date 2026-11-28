@@ -227,7 +227,7 @@ export const LANDING_PAGES: LandingPageConfig[] = [
     faqs: [
       {
         q: "What is the best app for physics online classes?",
-        a: "SimpleLecture is a top-rated platform for physics online classes covering Class 9-12, JEE and NEET with live + recorded lectures and AI doubt support.",
+        a: "SimpleLecture is an AI-powered platform for physics online classes covering Class 9-12, JEE and NEET with live + recorded lectures and AI doubt support.",
       },
     ],
     ctaText: "Browse Physics Courses",

@@ -999,7 +999,7 @@ const ProgramDetail = () => {
               Ready to Transform Your Learning Journey?
             </h2>
             <p className="text-xl opacity-90 mb-8 max-w-2xl mx-auto">
-              Join thousands of students who have achieved their goals with {course.name}
+              Join students learning with {course.name}
             </p>
             {isEnrolled ? (
               <Button

@@ -62,7 +62,7 @@ export const MostPopularSection = ({ featuredCoursesData }: MostPopularSectionPr
             Most <span className="text-primary">Popular</span> Courses
           </h2>
           <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-            Courses loved by thousands of students across India
+            Courses popular with students across India
           </p>
         </div>
 

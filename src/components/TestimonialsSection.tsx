@@ -76,7 +76,7 @@ export const TestimonialsSection = () => {
             What Our <span className="bg-gradient-primary bg-clip-text text-transparent">Students Say</span>
           </h2>
           <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-            Join thousands of successful learners who transformed their academic journey
+            Join learners transforming their academic journey
           </p>
         </div>
 

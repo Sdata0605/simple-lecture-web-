@@ -173,7 +173,7 @@ const SeoLanding = () => {
               Ready to start your learning journey?
             </h2>
             <p className="text-muted-foreground mb-6">
-              Join thousands of students already learning on SimpleLecture.
+              Join students already learning on SimpleLecture.
             </p>
             <div className="flex flex-wrap gap-3 justify-center">
               {config.ctaCourseSlug ? (
