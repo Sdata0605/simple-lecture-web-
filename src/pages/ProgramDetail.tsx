@@ -149,6 +149,7 @@ const ProgramDetail = () => {
           duration: course.duration_months,
           price: course.price_inr,
           originalPrice: course.original_price_inr,
+          languages: Array.isArray(course.available_languages) ? course.available_languages : undefined,
           subjects: subjectNames,
         }),
         generateBreadcrumbSchema([
