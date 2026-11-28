@@ -165,6 +165,7 @@ const BlogPost = lazyWithRetry(() => import("./pages/BlogPost"));
 // Legal pages
 const AboutUs = lazyWithRetry(() => import("./pages/AboutUs"));
 const HowItWorks = lazyWithRetry(() => import("./pages/HowItWorks"));
+const AskAI = lazyWithRetry(() => import("./pages/AskAI"));
 const PercentageCalculator = lazyWithRetry(() => import("./pages/tools/PercentageCalculator"));
 const Educators = lazyWithRetry(() => import("./pages/Educators"));
 const TermsAndConditions = lazyWithRetry(() => import("./pages/TermsAndConditions"));
@@ -395,6 +396,7 @@ const App = () => (
                 <Route path="/forum/group/:groupId" element={<ForumGroupChat />} />
                 <Route path="/about" element={<AboutUs />} />
                 <Route path="/how-it-works" element={<HowItWorks />} />
+                <Route path="/ask-ai" element={<AskAI />} />
                 <Route path="/tools/percentage-calculator" element={<PercentageCalculator />} />
                 <Route path="/educators" element={<Educators />} />
                 <Route path="/support" element={<Support />} />
