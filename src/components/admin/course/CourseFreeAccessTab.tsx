@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -76,9 +76,13 @@ export function CourseFreeAccessTab({ courseId }: Props) {
   const [selected, setSelected] = useState<Record<string, Set<string>>>({});
   const [aiLimit, setAiLimit] = useState<number>(0);
   const [doubtsLimit, setDoubtsLimit] = useState<number>(0);
+  // True while the admin has unsaved checkbox edits. A background refetch of
+  // the saved rows must not overwrite them: otherwise picks made before Save
+  // are silently dropped and the save then deletes/skips them.
+  const dirtyRef = useRef(false);
 
   useEffect(() => {
-    if (!existing) return;
+    if (!existing || dirtyRef.current) return;
     const next: Record<string, Set<string>> = {};
     for (const row of existing) {
       if (!next[row.subject_id]) next[row.subject_id] = new Set();
@@ -94,6 +98,7 @@ export function CourseFreeAccessTab({ courseId }: Props) {
   }, [limits]);
 
   const toggle = (subjectId: string, chapterId: string, checked: boolean) => {
+    dirtyRef.current = true;
     setSelected((prev) => {
       const set = new Set(prev[subjectId] || []);
       if (checked) set.add(chapterId);
@@ -113,10 +118,18 @@ export function CourseFreeAccessTab({ courseId }: Props) {
     for (const [subjectId, set] of Object.entries(selected)) {
       for (const chapterId of set) flat.push({ subjectId, chapterId });
     }
-    save.mutate({
-      selections: flat,
-      limits: { ai: aiLimit, doubts: doubtsLimit },
-    });
+    save.mutate(
+      {
+        selections: flat,
+        limits: { ai: aiLimit, doubts: doubtsLimit },
+      },
+      {
+        onSuccess: () => {
+          // Saved state now matches the DB; let the refetch re-seed from it.
+          dirtyRef.current = false;
+        },
+      },
+    );
   };
 
   if (!courseId) {
