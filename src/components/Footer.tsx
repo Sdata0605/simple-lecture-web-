@@ -141,7 +141,8 @@ export const Footer = () => {
             <Link to="/programs/pharmacy-courses/" className="hover:text-primary">Pharmacy courses online</Link><span aria-hidden>·</span>
             <Link to="/programs/pharmacy-courses/dpharm-1st-year/" className="hover:text-primary">D.Pharm 1st year online</Link><span aria-hidden>·</span>
             <Link to="/programs/" className="hover:text-primary">Browse all online courses</Link><span aria-hidden>·</span>
-            <Link to="/how-it-works/" className="hover:text-primary">How SimpleLecture works</Link>
+            <Link to="/how-it-works/" className="hover:text-primary">How SimpleLecture works</Link><span aria-hidden>·</span>
+            <Link to="/educators/" className="hover:text-primary">Our AI teachers</Link>
           </div>
           <p className="mt-3 text-xs text-muted-foreground">
             <span className="font-semibold">Free tools:</span>{" "}

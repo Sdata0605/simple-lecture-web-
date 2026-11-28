@@ -6,22 +6,25 @@ const aiTeacher1 = new URL("@/assets/ai-teacher-1.webp", import.meta.url).href;
 const aiTeacher2 = new URL("@/assets/ai-teacher-2.webp", import.meta.url).href;
 const aiTeacher3 = new URL("@/assets/ai-teacher-3.webp", import.meta.url).href;
 
-const teachers = [
+export const aiTeachers = [
   {
     name: "Arjun Sharma",
     specialization: "All Subjects",
+    summary: "Expert in breaking down complex problems into simple steps.",
     bio: "Expert in breaking down complex problems into simple steps. Specializes in board exam preparation for Class 10 and PUC with a focus on conceptual clarity.",
     image: aiTeacher1,
   },
   {
     name: "Vikram Patel",
     specialization: "All Subjects",
+    summary: "Known for making abstract concepts tangible through real-world examples and visual explanations.",
     bio: "Master of NEET and JEE preparation. Known for making abstract concepts tangible through real-world examples and visual explanations.",
     image: aiTeacher2,
   },
   {
     name: "Rohit Mehta",
     specialization: "All Subjects",
+    summary: "Versatile AI educator covering every subject from Social Science to Biology.",
     bio: "Versatile AI educator covering every subject from Social Science to Biology. Provides personalized learning paths and 24/7 doubt resolution.",
     image: aiTeacher3,
   },
@@ -42,7 +45,7 @@ export const ExpertAITeachers = () => {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-8">
-          {teachers.map((teacher) => (
+          {aiTeachers.map((teacher) => (
             <Card
               key={teacher.name}
               className="group hover:shadow-hover transition-all duration-300 overflow-hidden text-center"

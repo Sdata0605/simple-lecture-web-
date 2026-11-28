@@ -8,7 +8,7 @@ import { Footer } from "@/components/Footer";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { RelatedPosts } from "@/components/blog/RelatedPosts";
-import { Calendar, ArrowLeft, BookOpen, Share2, Link as LinkIcon, Clock, Hash } from "lucide-react";
+import { Calendar, ArrowLeft, BookOpen, Share2, Link as LinkIcon, Clock, Hash, User } from "lucide-react";
 import { format } from "date-fns";
 import { useState, useMemo, useEffect } from "react";
 
@@ -79,7 +79,7 @@ const BlogPost = () => {
       "image": post.featured_image_url || undefined,
       "datePublished": post.published_at,
       "dateModified": post.published_at,
-      "author": org,
+      "author": { ...org, "url": `${SITE_ORIGIN}/` },
       "publisher": org,
       "keywords": post.keywords?.join(", "),
       "mainEntityOfPage": {
@@ -190,6 +190,10 @@ const BlogPost = () => {
                 {post.title}
               </h1>
               <div className="flex flex-wrap items-center gap-4 text-sm text-muted-foreground">
+                <span className="flex items-center gap-1.5">
+                  <User className="h-4 w-4" aria-hidden="true" />
+                  By <span className="font-medium text-foreground">SimpleLecture</span>
+                </span>
                 {post.published_at && (
                   <span className="flex items-center gap-1.5">
                     <Calendar className="h-4 w-4" />
