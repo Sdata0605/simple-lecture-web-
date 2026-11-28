@@ -1,3 +1,4 @@
+import { SHOW_COURSE_STATS } from "@/lib/courseStats";
 import { useState, useMemo } from "react";
 import { offerDisplayPrice } from "@/components/offers/OfferComponents";
 import { OfferGstNote } from "@/components/offers/OfferComponents";
@@ -299,7 +300,7 @@ export const ExploreProgramsSection = ({ categoriesData, coursesData }: ExploreP
                                 {course.duration_months} {course.duration_months === 1 ? 'month' : 'months'}
                               </div>
                             )}
-                            {course.student_count > 0 && (
+                            {SHOW_COURSE_STATS && course.student_count > 0 && (
                               <div className="flex items-center gap-1">
                                 <Users className="h-3 w-3" />
                                 {course.student_count.toLocaleString()} students

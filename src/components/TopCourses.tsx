@@ -1,3 +1,4 @@
+import { SHOW_COURSE_STATS } from "@/lib/courseStats";
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { CardPrice, DiscountBadge, OfferBadge } from "@/components/offers/OfferComponents";
 import { isOfferLive } from "@/lib/offers";
@@ -171,14 +172,14 @@ export const TopCourses = ({ featuredCoursesData }: TopCoursesProps) => {
 
                   <div className="flex items-center justify-between mb-4">
                     <div className="flex items-center gap-1">
-                      <Star className="w-4 h-4 fill-yellow-400 text-yellow-400" />
-                      {course.rating > 0 && <span className="font-bold">{course.rating}</span>}
-                      <span className="text-muted-foreground text-sm">({course.students.toLocaleString()})</span>
+                      {SHOW_COURSE_STATS && <Star className="w-4 h-4 fill-yellow-400 text-yellow-400" />}
+                      {SHOW_COURSE_STATS && course.rating > 0 && <span className="font-bold">{course.rating}</span>}
+                      {SHOW_COURSE_STATS && <span className="text-muted-foreground text-sm">({course.students.toLocaleString()})</span>}
                     </div>
-                    <div className="flex items-center gap-1 text-muted-foreground text-sm">
+                    {SHOW_COURSE_STATS && (<div className="flex items-center gap-1 text-muted-foreground text-sm">
                       <Users className="w-4 h-4" />
                       {course.students.toLocaleString()}
-                    </div>
+                    </div>)}
                   </div>
 
                   <div className="space-y-2">

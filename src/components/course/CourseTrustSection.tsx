@@ -1,3 +1,4 @@
+import { SHOW_COURSE_STATS } from "@/lib/courseStats";
 import { Shield, Users, Star, Award } from "lucide-react";
 
 interface CourseTrustSectionProps {
@@ -7,8 +8,8 @@ interface CourseTrustSectionProps {
 
 export const CourseTrustSection = ({ rating, studentCount }: CourseTrustSectionProps) => {
   const badges = [
-    ...(rating ? [{ icon: Star, label: `${rating}★ Rating` }] : []),
-    ...(studentCount ? [{ icon: Users, label: `${studentCount.toLocaleString()}+ Students` }] : []),
+    ...(SHOW_COURSE_STATS && rating ? [{ icon: Star, label: `${rating}★ Rating` }] : []),
+    ...(SHOW_COURSE_STATS && studentCount ? [{ icon: Users, label: `${studentCount.toLocaleString()}+ Students` }] : []),
     { icon: Shield, label: "AI-Powered" },
   ];
 

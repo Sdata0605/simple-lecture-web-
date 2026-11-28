@@ -1,3 +1,4 @@
+import { SHOW_COURSE_STATS } from "@/lib/courseStats";
 import { Button } from "@/components/ui/button";
 import { CardPrice, DiscountBadge, OfferBadge } from "@/components/offers/OfferComponents";
 import { isOfferLive } from "@/lib/offers";
@@ -166,17 +167,17 @@ export const BestsellersSection = ({ featuredCoursesData }: BestsellersSectionPr
                         {/* Rating & Students */}
                         <div className="flex items-center justify-between">
                           <div className="flex items-center gap-2">
-                            <div className="flex items-center gap-1">
+                            {SHOW_COURSE_STATS && (<div className="flex items-center gap-1">
                               {[...Array(5)].map((_, i) => (
                                 <Star key={i} className="w-4 h-4 fill-yellow-400 text-yellow-400" />
                               ))}
-                            </div>
-                            {course.rating > 0 && <span className="font-bold">{course.rating}</span>}
+                            </div>)}
+                            {SHOW_COURSE_STATS && course.rating > 0 && <span className="font-bold">{course.rating}</span>}
                           </div>
-                          <div className="flex items-center gap-1 text-muted-foreground text-sm">
+                          {SHOW_COURSE_STATS && (<div className="flex items-center gap-1 text-muted-foreground text-sm">
                             <Users className="w-4 h-4" />
                             {course.students.toLocaleString()}
-                          </div>
+                          </div>)}
                         </div>
 
                         {/* Duration */}

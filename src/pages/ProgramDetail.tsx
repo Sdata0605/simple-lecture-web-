@@ -1,3 +1,4 @@
+import { SHOW_COURSE_STATS } from "@/lib/courseStats";
 import { lazy, Suspense, useState, useMemo, useEffect } from "react";
 import { courseEventPrefix, onceKey, trackEvent } from "@/lib/analytics";
 import { Link, useParams, useNavigate } from "react-router-dom";
@@ -144,8 +145,8 @@ const ProgramDetail = () => {
         generateCourseSchema({
           name: course.name,
           description: course.short_description || course.detailed_description || `Learn ${course.name} with AI`,
-          rating: course.rating,
-          studentCount: course.student_count,
+          rating: SHOW_COURSE_STATS ? course.rating : null,
+          studentCount: SHOW_COURSE_STATS ? course.student_count : null,
           duration: course.duration_months,
           price: course.price_inr,
           originalPrice: course.original_price_inr,
@@ -295,7 +296,7 @@ const ProgramDetail = () => {
   const subjectListForMeta = subjects.slice(0, 3).map((s: any) => s.name).join(", ");
   const courseMetaDescription =
     course.short_description?.trim() ||
-    `${course.name} — online coaching with live classes, recorded video lectures, AI doubt solver & mock tests${subjectListForMeta ? ` covering ${subjectListForMeta}` : ''}${course.price_inr ? `. Starting at ₹${course.price_inr.toLocaleString()}` : ''}${course.student_count ? `. Joined by ${course.student_count.toLocaleString()}+ students.` : '.'} Enroll today.`;
+    `${course.name} — online coaching with live classes, recorded video lectures, AI doubt solver & mock tests${subjectListForMeta ? ` covering ${subjectListForMeta}` : ''}${course.price_inr ? `. Starting at ₹${course.price_inr.toLocaleString()}` : ''}${SHOW_COURSE_STATS && course.student_count ? `. Joined by ${course.student_count.toLocaleString()}+ students.` : '.'} Enroll today.`;
   const courseSeoTitle = `${course.name} | Online Coaching & Live Classes`;
   const courseKeywords = `${course.name}, ${course.name} online coaching, ${course.name} online classes, ${subjectListForMeta ? subjectListForMeta + ' online classes, ' : ''}online lectures, live classes, mock test series, AI doubt solver, video lectures, online learning India`;
 
@@ -389,13 +390,13 @@ const ProgramDetail = () => {
 
           {/* Stats row */}
           <div className="flex flex-wrap gap-2">
-            {course.rating > 0 && (
+            {SHOW_COURSE_STATS && course.rating > 0 && (
               <div className="flex items-center gap-1 bg-muted rounded-full px-2.5 py-1">
                 <Star className="h-3 w-3 fill-yellow-400 text-yellow-400" />
                 <span className="text-xs font-semibold">{course.rating}</span>
               </div>
             )}
-            {course.student_count > 0 && (
+            {SHOW_COURSE_STATS && course.student_count > 0 && (
               <div className="flex items-center gap-1 bg-muted rounded-full px-2.5 py-1">
                 <Users className="h-3 w-3 text-muted-foreground" />
                 <span className="text-xs font-semibold">{course.student_count.toLocaleString()}</span>
@@ -519,7 +520,7 @@ const ProgramDetail = () => {
                     <span className="text-xs font-semibold">{course.duration_months} {course.duration_months === 1 ? 'month' : 'months'}</span>
                   </div>
                 )}
-                {course.rating > 0 && (
+                {SHOW_COURSE_STATS && course.rating > 0 && (
                   <div className="flex items-center justify-between py-2">
                     <span className="text-xs text-muted-foreground">Rating</span>
                     <div className="flex items-center gap-1">
@@ -667,7 +668,7 @@ const ProgramDetail = () => {
                 )}
 
                 <div className="flex flex-wrap gap-4">
-                  {course.rating > 0 && course.review_count > 1000 && course.rating >= 4.5 && (
+                  {SHOW_COURSE_STATS && course.rating > 0 && course.review_count > 1000 && course.rating >= 4.5 && (
                     <div className="flex items-center gap-2">
                       <div className="flex items-center gap-1 bg-white/20 rounded-full px-2 py-0.5">
                         <Star className="h-4 w-4 fill-yellow-400 text-yellow-400" />
@@ -677,7 +678,7 @@ const ProgramDetail = () => {
                     </div>
                   )}
                   
-                  {course.student_count > 20000 && (
+                  {SHOW_COURSE_STATS && course.student_count > 20000 && (
                     <div className="flex items-center gap-2 bg-white/20 rounded-full px-2 py-0.5">
                       <Users className="h-4 w-4" />
                       <span className="text-sm font-semibold">{course.student_count.toLocaleString()} students</span>
@@ -949,11 +950,11 @@ const ProgramDetail = () => {
                       <span className="font-semibold text-lg">{course.duration_months} {course.duration_months === 1 ? 'month' : 'months'}</span>
                     </div>
                   )}
-                  <div className="flex items-center justify-between py-3 border-b">
+                  {SHOW_COURSE_STATS && (<div className="flex items-center justify-between py-3 border-b">
                     <span className="text-muted-foreground">Students</span>
                     <span className="font-semibold text-lg">{course.student_count?.toLocaleString() ?? 0}</span>
-                  </div>
-                  {course.rating > 0 && (
+                  </div>)}
+                  {SHOW_COURSE_STATS && course.rating > 0 && (
                     <div className="flex items-center justify-between py-3">
                       <span className="text-muted-foreground">Rating</span>
                       <div className="flex items-center gap-1">
