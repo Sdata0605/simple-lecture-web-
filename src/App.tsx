@@ -363,9 +363,12 @@ const App = () => (
                 {/* Course detail route - new SEO-friendly path */}
                 <Route path="/course/:slug" element={<ProgramDetail />} />
                 <Route path="/course/:slug/preview" element={<PreviewRedirect />} />
-                {/* Readable learning URLs: /course/<course>/<subject>/<tab>/ ("learn" = no subject yet) */}
+                {/* Readable learning URLs: /course/<course>/<subject>/<tab>/[<chapter>/[<topic>/]] ("learn" = no subject yet) */}
                 <Route path="/course/:slug/:subjectSlug" element={<CourseLearningRoute />} />
                 <Route path="/course/:slug/:subjectSlug/:tabSlug" element={<CourseLearningRoute />} />
+                {/* Chapter and topic as path segments (kept below so the static routes above match first) */}
+                <Route path="/course/:slug/:subjectSlug/:tabSlug/:chapterSlug" element={<CourseLearningRoute />} />
+                <Route path="/course/:slug/:subjectSlug/:tabSlug/:chapterSlug/:topicSlug" element={<CourseLearningRoute />} />
                 {/* SEO-friendly path-based routes for categories */}
                 <Route path="/programs" element={<Programs />} />
                 <Route path="/programs/:categorySlug/:subcategorySlug/:subsubcategorySlug" element={<Programs />} />

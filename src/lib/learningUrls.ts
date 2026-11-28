@@ -1,4 +1,5 @@
-// Readable learning URLs: /course/<course-slug>/<subject-slug>/<tab-slug>/?chapter=<slug>&topic=<slug>
+// Readable learning URLs: /course/<course-slug>/<subject-slug>/<tab-slug>/[<chapter-slug>/[<topic-slug>/]]
+// Old ?chapter=&topic= query URLs redirect to the path form.
 // See docs/briefs/readable-urls.md.
 
 /** Internal tab value -> URL tab slug. */
@@ -74,7 +75,14 @@ export function buildLearningPath(
   courseSlug: string,
   subjectSlug?: string | null,
   tab?: string | null,
+  chapter?: string | null,
+  topic?: string | null,
 ): string {
   if (!subjectSlug) return `/course/${courseSlug}/${NO_SUBJECT_SEGMENT}/`;
-  return `/course/${courseSlug}/${subjectSlug}/${tabToSlug(tab || "videos")}/`;
+  let path = `/course/${courseSlug}/${subjectSlug}/${tabToSlug(tab || "videos")}/`;
+  if (chapter) {
+    path += `${encodeURIComponent(chapter)}/`;
+    if (topic) path += `${encodeURIComponent(topic)}/`;
+  }
+  return path;
 }
