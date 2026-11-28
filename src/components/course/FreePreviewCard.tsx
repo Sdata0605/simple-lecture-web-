@@ -4,9 +4,11 @@ import { Sparkles, PlayCircle, ArrowRight } from "lucide-react";
 interface Props {
   courseSlug: string;
   chapterCount: number;
+  /** Optional translated copy; English by default. */
+  copy?: { eyebrow?: string; title?: string; body?: string; cta?: string };
 }
 
-export function FreePreviewCard({ courseSlug, chapterCount }: Props) {
+export function FreePreviewCard({ courseSlug, chapterCount, copy }: Props) {
   const navigate = useNavigate();
 
   if (chapterCount <= 0) return null;
@@ -31,18 +33,18 @@ export function FreePreviewCard({ courseSlug, chapterCount }: Props) {
             <div className="flex items-center gap-2 mb-1">
               <Sparkles className="h-4 w-4 text-primary" />
               <span className="text-xs font-semibold uppercase tracking-wider text-primary">
-                Free Preview Available
+                {copy?.eyebrow ?? "Free Preview Available"}
               </span>
             </div>
             <h3 className="text-lg md:text-xl font-bold">
-              Try {chapterCount} chapter{chapterCount > 1 ? "s" : ""} free
+              {copy?.title ?? `Try ${chapterCount} chapter${chapterCount > 1 ? "s" : ""} free`}
             </h3>
             <p className="text-sm text-muted-foreground mt-1">
-              Get a real feel of the course experience before you buy.
+              {copy?.body ?? "Get a real feel of the course experience before you buy."}
             </p>
           </div>
           <div className="flex items-center gap-2 font-semibold text-primary md:self-center">
-            Preview now
+            {copy?.cta ?? "Preview now"}
             <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
           </div>
         </div>

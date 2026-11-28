@@ -28,6 +28,25 @@ export function OfferGstNote(_props: { course: OfferFields | null | undefined; t
   return null;
 }
 
+/** Optional UI strings so other-language pages can reuse these components. English by default. */
+export interface OfferLabels {
+  liveNow?: string;
+  limitedTime?: string;
+  save?: string;
+  off?: string;
+  validity?: string;
+  keyFeature?: string;
+}
+
+const EN_LABELS: Required<OfferLabels> = {
+  liveNow: "Live now",
+  limitedTime: "Limited time",
+  save: "Save",
+  off: "OFF",
+  validity: "Course validity:",
+  keyFeature: "Key feature",
+};
+
 /** Savings maths shared by the banner and price blocks. Null when there is no real discount. */
 function getSavings(price: unknown, originalPrice: unknown) {
   const p = toNum(price);
@@ -37,9 +56,18 @@ function getSavings(price: unknown, originalPrice: unknown) {
 }
 
 /** Bold gold pill shown on course cards and headers while an offer is live. */
-export function OfferBadge({ course, className = "" }: { course: OfferFields | null | undefined; className?: string }) {
+export function OfferBadge({
+  course,
+  className = "",
+  label: labelOverride,
+}: {
+  course: OfferFields | null | undefined;
+  className?: string;
+  /** Overrides the badge text (e.g. a translated label). */
+  label?: string;
+}) {
   if (!isOfferLive(course)) return null;
-  const { label } = getOfferContent(course);
+  const label = labelOverride || getOfferContent(course).label;
   const positioned = /(^|\s)!?(absolute|fixed|sticky)(\s|$)/.test(className);
   return (
     <span
@@ -58,6 +86,8 @@ export function OfferBanner({
   className = "",
   price,
   originalPrice,
+  content: contentOverride,
+  labels,
 }: {
   course:
     | (OfferFields & {
@@ -74,9 +104,13 @@ export function OfferBanner({
   price?: number | null;
   /** Regular price. Falls back to course.original_price_inr. */
   originalPrice?: number | null;
+  /** Overrides the offer text (e.g. a translated page). */
+  content?: Partial<ReturnType<typeof getOfferContent>>;
+  labels?: OfferLabels;
 }) {
   if (!isOfferLive(course)) return null;
-  const content = getOfferContent(course);
+  const content = { ...getOfferContent(course), ...(contentOverride ?? {}) };
+  const t = { ...EN_LABELS, ...(labels ?? {}) };
   const href = to ?? (course?.slug ? `/course/${course.slug}/` : "/programs/");
   const savings = getSavings(price ?? course?.price_inr, originalPrice ?? course?.original_price_inr);
   return (
@@ -94,7 +128,7 @@ export function OfferBanner({
         </span>
         <span className="inline-flex items-center gap-1.5">
           <Clock className="h-3.5 w-3.5" aria-hidden="true" />
-          Limited time
+          {t.limitedTime}
         </span>
       </div>
 
@@ -105,7 +139,7 @@ export function OfferBanner({
               <span className="offer-ping absolute inline-flex h-full w-full rounded-full" />
               <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-red-500" />
             </span>
-            Live now
+            {t.liveNow}
           </span>
           <h2 className="break-words text-2xl font-black leading-tight tracking-tight sm:text-4xl">
             {content.banner_title}
@@ -123,8 +157,8 @@ export function OfferBanner({
                 <span className="text-base text-white/70 line-through">{inr(savings.original)}</span>
               </div>
               <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-xs font-bold">
-                <span className="offer-gold rounded-md px-2 py-0.5 uppercase">Save {inr(savings.save)}</span>
-                <span className="rounded-md bg-white/15 px-2 py-0.5 text-white">{savings.pct}% OFF</span>
+                <span className="offer-gold rounded-md px-2 py-0.5 uppercase">{t.save} {inr(savings.save)}</span>
+                <span className="rounded-md bg-white/15 px-2 py-0.5 text-white">{savings.pct}% {t.off}</span>
               </div>
               <div className="mt-1 text-white">
                 <OfferGstNote course={course} total={savings.price} />
@@ -157,6 +191,7 @@ export function OfferPrice({
   align = "start",
   className = "",
   course,
+  labels,
 }: {
   price: number | null | undefined;
   originalPrice?: number | null;
@@ -165,9 +200,11 @@ export function OfferPrice({
   className?: string;
   /** Course whose offer is live; adds the "base + GST" line. */
   course?: OfferFields | null;
+  labels?: OfferLabels;
 }) {
   const s = getSavings(price, originalPrice);
   if (!s) return null;
+  const t = { ...EN_LABELS, ...(labels ?? {}) };
   const center = align === "center";
   return (
     <div className={`space-y-1 ${center ? "text-center" : ""} ${className}`}>
@@ -180,9 +217,9 @@ export function OfferPrice({
         </span>
       </div>
       <div className={`flex flex-wrap items-center gap-1.5 text-xs font-bold ${center ? "justify-center" : ""}`}>
-        <span className="offer-gold rounded-md px-2 py-0.5 text-sm uppercase">Save {inr(s.save)}</span>
+        <span className="offer-gold rounded-md px-2 py-0.5 text-sm uppercase">{t.save} {inr(s.save)}</span>
         <span className={`rounded-md px-2 py-0.5 ${tone === "dark" ? "bg-white/15 text-white" : "bg-success text-white"}`}>
-          {s.pct}% OFF
+          {s.pct}% {t.off}
         </span>
       </div>
       <div className={`${tone === "dark" ? "text-white" : "text-foreground"} ${center ? "text-center" : ""}`}>
@@ -193,8 +230,9 @@ export function OfferPrice({
 }
 
 /** "About the Batch" section. Shown only when the course has batch info enabled. */
-export function AboutTheBatch({ batch }: { batch: BatchInfo | null | undefined }) {
+export function AboutTheBatch({ batch, labels }: { batch: BatchInfo | null | undefined; labels?: OfferLabels }) {
   if (!batch?.enabled) return null;
+  const t = { ...EN_LABELS, ...(labels ?? {}) };
   const features = batch.features ?? [];
   const subjects = batch.subjects ?? [];
   return (
@@ -205,7 +243,7 @@ export function AboutTheBatch({ batch }: { batch: BatchInfo | null | undefined }
         </h2>
         {batch.validity && (
           <p className="text-sm text-muted-foreground">
-            <span className="font-semibold text-foreground">Course validity:</span> {batch.validity}
+            <span className="font-semibold text-foreground">{t.validity}</span> {batch.validity}
           </p>
         )}
       </div>
@@ -237,7 +275,7 @@ export function AboutTheBatch({ batch }: { batch: BatchInfo | null | undefined }
                 <p className="font-semibold leading-snug">{f.title}</p>
                 {f.highlight && (
                   <p className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-primary">
-                    <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" /> Key feature
+                    <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" /> {t.keyFeature}
                   </p>
                 )}
               </div>
