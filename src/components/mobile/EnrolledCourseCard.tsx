@@ -33,7 +33,7 @@ export const EnrolledCourseCard = ({ course }: EnrolledCourseCardProps) => {
             <img 
               src={course.thumbnail_url} 
               alt={course.name}
-              className="h-12 w-12 rounded object-cover"
+              className="h-12 w-12 rounded object-cover" loading="lazy" decoding="async"
             />
           )}
           

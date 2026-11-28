@@ -116,7 +116,7 @@ export const DashboardHeader = ({ minimal = false }: { minimal?: boolean } = {})
                           className="w-full px-4 py-3 flex items-center gap-3 hover:bg-muted transition-colors text-left"
                         >
                           {course.thumbnail_url ? (
-                            <img src={course.thumbnail_url} alt={course.name} className="w-10 h-10 object-cover rounded" />
+                            <img src={course.thumbnail_url} alt={course.name} className="w-10 h-10 object-cover rounded" loading="lazy" decoding="async" />
                           ) : (
                             <div className="w-10 h-10 bg-primary/10 rounded flex items-center justify-center">
                               <Search className="w-4 h-4 text-primary" />

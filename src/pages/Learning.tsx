@@ -908,7 +908,7 @@ export default function Learning({
                     className="flex flex-col items-center gap-2 p-4 rounded-xl border bg-card shadow-sm hover:shadow-md transition-all active:scale-95"
                   >
                     {subject.thumbnail_url ? (
-                      <img src={subject.thumbnail_url} alt={subject.name} className="w-12 h-12 rounded-lg object-cover" />
+                      <img src={subject.thumbnail_url} alt={subject.name} className="w-12 h-12 rounded-lg object-cover" loading="lazy" decoding="async" />
                     ) : (
                       <div className="w-12 h-12 rounded-lg bg-primary/10 flex items-center justify-center">
                         <BookOpen className="h-6 w-6 text-primary" />

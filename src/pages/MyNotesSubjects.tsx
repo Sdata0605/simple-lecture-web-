@@ -162,7 +162,7 @@ const MyNotesSubjects = () => {
                   >
                     <div className="notes-card-image">
                       {subject.subject?.thumbnail_url ? (
-                        <img src={subject.subject.thumbnail_url} alt="" />
+                        <img src={subject.subject.thumbnail_url} alt="" loading="lazy" decoding="async" />
                       ) : (
                         <div className="notes-card-fallback">
                           <BookOpen size={48} />
