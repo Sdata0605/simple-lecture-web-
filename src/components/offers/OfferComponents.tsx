@@ -18,21 +18,14 @@ function toNum(v: unknown): number {
   return Number.isFinite(n) ? n : 0;
 }
 
-/** Price the big number shows: the base (pre-GST) price while a sale is live, otherwise the price as is. */
-export function offerDisplayPrice(course: OfferFields | null | undefined, total: number): number {
-  if (!isOfferLive(course) || total <= 0) return total;
-  return getOfferPricing(course, total).base;
+/** Price the big number shows: always the GST-inclusive price the student pays. */
+export function offerDisplayPrice(_course: OfferFields | null | undefined, total: number): number {
+  return total;
 }
 
-/** "₹999 + 18% GST" line shown under the offer price while an offer is live. */
-export function OfferGstNote({ course, total }: { course: OfferFields | null | undefined; total: number }) {
-  if (!isOfferLive(course) || total <= 0) return null;
-  const p = getOfferPricing(course, total);
-  return (
-    <span className="block text-xs font-semibold opacity-90">
-      {inr(p.base)} + {p.gst}% GST <span className="opacity-70">(incl. GST {inr(p.total)})</span>
-    </span>
-  );
+/** The "base + GST" breakdown line is removed: the price shown is already GST-inclusive. */
+export function OfferGstNote(_props: { course: OfferFields | null | undefined; total: number }) {
+  return null;
 }
 
 /** Savings maths shared by the banner and price blocks. Null when there is no real discount. */
