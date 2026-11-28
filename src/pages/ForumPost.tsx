@@ -80,7 +80,7 @@ const ForumPost = () => {
           </Link>
           <span className="text-muted-foreground">/</span>
           <Link
-            to={post?.category?.slug ? `/forum/category/${post.category.slug}` : '/forum'}
+            to={post?.category?.slug ? `/forum/category/${post.category.slug}/` : '/forum/'}
             className="inline-flex items-center text-sm text-muted-foreground hover:text-foreground"
           >
             {post?.category?.name || 'Forum'}

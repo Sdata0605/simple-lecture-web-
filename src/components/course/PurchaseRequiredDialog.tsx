@@ -34,7 +34,7 @@ export function PurchaseRequiredDialog({ open, onOpenChange, courseSlug }: Props
         </AlertDialogHeader>
         <AlertDialogFooter className="sm:justify-center gap-2">
           <AlertDialogCancel>Not now</AlertDialogCancel>
-          <AlertDialogAction onClick={() => navigate(`/course/${courseSlug}`)}>
+          <AlertDialogAction onClick={() => navigate(`/course/${courseSlug}/`)}>
             Purchase course
           </AlertDialogAction>
         </AlertDialogFooter>

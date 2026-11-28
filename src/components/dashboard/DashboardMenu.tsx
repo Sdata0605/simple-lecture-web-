@@ -17,16 +17,16 @@ type MenuItem =
 
 const items: MenuItem[] = [
   { label: "Dashboard", icon: LayoutDashboard, to: "/dashboard" },
-  { label: "Browse Courses", icon: Grid3X3, to: "/programs" },
+  { label: "Browse Courses", icon: Grid3X3, to: "/programs/" },
   { label: "My Courses", icon: BookOpen, to: "/my-courses" },
   { label: "Live Classes", icon: Video, to: "/live" },
   { label: "Time Table", icon: CalendarClock, to: "/timetable" },
   { label: "My Tests", icon: FileText, to: "/my-tests" },
   { label: "My Notes", icon: NotebookPen, to: "/my-notes" },
   { label: "My Rewards", icon: Trophy, to: "/my-rewards" },
-  { label: "Forum", icon: MessageSquare, to: "/forum" },
-  { label: "Blog", icon: Newspaper, to: "/blog" },
-  { label: "Support", icon: HelpCircle, to: "/support" },
+  { label: "Forum", icon: MessageSquare, to: "/forum/" },
+  { label: "Blog", icon: Newspaper, to: "/blog/" },
+  { label: "Support", icon: HelpCircle, to: "/support/" },
   { label: "Profile", icon: User, to: "/profile" },
 ];
 

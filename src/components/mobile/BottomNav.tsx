@@ -3,7 +3,7 @@ import { LayoutGrid, BookOpen, Home, NotebookPen, User } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 
 const navItems = [
-  { icon: LayoutGrid, label: "Browse", path: "/programs", requiresAuth: false },
+  { icon: LayoutGrid, label: "Browse", path: "/programs/", requiresAuth: false },
   { icon: BookOpen, label: "My Class", path: "/my-courses", requiresAuth: true },
   { icon: Home, label: "Home", path: "/", isCenter: true, requiresAuth: false },
   { icon: NotebookPen, label: "My Notes", path: "/my-notes", requiresAuth: true },

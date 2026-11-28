@@ -219,7 +219,7 @@ const TermsAndConditions = () => {
                       <p>
                         Your privacy is important to us. Our collection, use, and protection of your personal 
                         information is governed by our{" "}
-                        <a href="/privacy" className="text-primary hover:underline">Privacy Policy</a>, 
+                        <a href="/privacy/" className="text-primary hover:underline">Privacy Policy</a>, 
                         which is incorporated into these Terms by reference.
                       </p>
                       <p>

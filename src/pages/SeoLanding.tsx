@@ -87,17 +87,17 @@ const SeoLanding = () => {
               <div className="flex flex-wrap gap-3 justify-center">
                 {config.ctaCourseSlug ? (
                   <Button size="lg" asChild>
-                    <Link to={`/course/${config.ctaCourseSlug}`}>
+                    <Link to={`/course/${config.ctaCourseSlug}/`}>
                       {config.ctaText || "Start Learning"} <ArrowRight className="ml-2 w-4 h-4" />
                     </Link>
                   </Button>
                 ) : (
                   <Button size="lg" asChild>
-                    <Link to="/programs">{config.ctaText || "Browse Courses"} <ArrowRight className="ml-2 w-4 h-4" /></Link>
+                    <Link to="/programs/">{config.ctaText || "Browse Courses"} <ArrowRight className="ml-2 w-4 h-4" /></Link>
                   </Button>
                 )}
                 <Button size="lg" variant="outline" asChild>
-                  <Link to="/contact">Book Free Demo</Link>
+                  <Link to="/contact/">Book Free Demo</Link>
                 </Button>
               </div>
             </div>
@@ -178,13 +178,13 @@ const SeoLanding = () => {
             <div className="flex flex-wrap gap-3 justify-center">
               {config.ctaCourseSlug ? (
                 <Button size="lg" asChild>
-                  <Link to={`/course/${config.ctaCourseSlug}`}>
+                  <Link to={`/course/${config.ctaCourseSlug}/`}>
                     {config.ctaText || "Start Learning"}
                   </Link>
                 </Button>
               ) : (
                 <Button size="lg" asChild>
-                  <Link to="/programs">Browse All Courses</Link>
+                  <Link to="/programs/">Browse All Courses</Link>
                 </Button>
               )}
               <Button size="lg" variant="outline" asChild>

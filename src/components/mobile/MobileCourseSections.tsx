@@ -45,7 +45,7 @@ const CourseRow = forwardRef<HTMLDivElement, { courses?: FeaturedCourse[]; title
         <Button 
           variant="ghost" 
           className="text-primary text-xs p-0 h-auto hover:bg-transparent font-medium"
-          onClick={() => navigate("/programs")}
+          onClick={() => navigate("/programs/")}
         >
           View All
         </Button>
@@ -60,7 +60,7 @@ const CourseRow = forwardRef<HTMLDivElement, { courses?: FeaturedCourse[]; title
               <Card 
                 key={featured.id}
                 className="w-40 flex-shrink-0 overflow-hidden cursor-pointer hover:shadow-md transition-shadow active:scale-[0.98] border-0 shadow-sm"
-                onClick={() => navigate(`/course/${course.slug}`)}
+                onClick={() => navigate(`/course/${course.slug}/`)}
               >
                 <div className="relative h-24 w-full bg-muted">
                   <OfferBadge course={course} className="absolute left-2 top-2 z-10 !px-2 !py-0.5 !text-[10px]" />
@@ -92,7 +92,7 @@ const CourseRow = forwardRef<HTMLDivElement, { courses?: FeaturedCourse[]; title
           })}
           <div
             className="w-20 flex-shrink-0 h-[168px] flex items-center justify-center cursor-pointer active:scale-[0.95] transition-all"
-            onClick={() => navigate("/programs")}
+            onClick={() => navigate("/programs/")}
           >
             <div className="flex flex-col items-center gap-1">
               <div className="w-10 h-10 rounded-full bg-primary/10 dark:bg-primary/30 flex items-center justify-center">

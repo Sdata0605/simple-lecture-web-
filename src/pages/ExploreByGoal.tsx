@@ -118,7 +118,7 @@ const ExploreByGoal = () => {
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
                   {courses.map((course: any) => (
                     <Card key={course.id} className="overflow-hidden hover:shadow-lg transition-shadow">
-                      <Link to={`/course/${course.slug}`}>
+                      <Link to={`/course/${course.slug}/`}>
                         <div className="aspect-video overflow-hidden bg-gradient-to-br from-primary/20 to-accent/20 relative">
                           <OfferBadge course={course} className="absolute left-3 top-3 z-10" />
                           {(course.course_thumbnails?.storage_url || course.thumbnail_url) && (

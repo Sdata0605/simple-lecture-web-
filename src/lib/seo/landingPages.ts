@@ -71,9 +71,9 @@ export const LANDING_PAGES: LandingPageConfig[] = [
     ctaCourseSlug: "jee-main-2026-complete",
     ctaText: "Start JEE Main 2026 Preparation",
     relatedLinks: [
-      { label: "NEET 2026 Online Coaching", href: "/learn/neet-2026-online-coaching" },
-      { label: "Class 11 Physics Online Classes", href: "/learn/class-11-physics-online-classes" },
-      { label: "Physics Online Classes", href: "/learn/physics-online-classes" },
+      { label: "NEET 2026 Online Coaching", href: "/learn/neet-2026-online-coaching/" },
+      { label: "Class 11 Physics Online Classes", href: "/learn/class-11-physics-online-classes/" },
+      { label: "Physics Online Classes", href: "/learn/physics-online-classes/" },
     ],
   },
   {
@@ -120,8 +120,8 @@ export const LANDING_PAGES: LandingPageConfig[] = [
     ctaCourseSlug: "neet-2026-foundation",
     ctaText: "Start NEET 2026 Preparation",
     relatedLinks: [
-      { label: "JEE Main 2026 Online Coaching", href: "/learn/jee-main-2026-online-coaching" },
-      { label: "Class 12 Biology Online Classes", href: "/learn/class-12-biology-online-classes" },
+      { label: "JEE Main 2026 Online Coaching", href: "/learn/jee-main-2026-online-coaching/" },
+      { label: "Class 12 Biology Online Classes", href: "/learn/class-12-biology-online-classes/" },
     ],
   },
   {
@@ -162,9 +162,9 @@ export const LANDING_PAGES: LandingPageConfig[] = [
     ctaCourseSlug: "class-12-physics-mastery",
     ctaText: "Start Class 12 Physics",
     relatedLinks: [
-      { label: "Class 11 Physics Online Classes", href: "/learn/class-11-physics-online-classes" },
-      { label: "Physics Online Classes", href: "/learn/physics-online-classes" },
-      { label: "JEE Main 2026 Online Coaching", href: "/learn/jee-main-2026-online-coaching" },
+      { label: "Class 11 Physics Online Classes", href: "/learn/class-11-physics-online-classes/" },
+      { label: "Physics Online Classes", href: "/learn/physics-online-classes/" },
+      { label: "JEE Main 2026 Online Coaching", href: "/learn/jee-main-2026-online-coaching/" },
     ],
   },
   {
@@ -198,8 +198,8 @@ export const LANDING_PAGES: LandingPageConfig[] = [
     ],
     ctaText: "Browse Class 11 Courses",
     relatedLinks: [
-      { label: "Class 12 Physics Online Classes", href: "/learn/class-12-physics-online-classes" },
-      { label: "JEE Main 2026 Online Coaching", href: "/learn/jee-main-2026-online-coaching" },
+      { label: "Class 12 Physics Online Classes", href: "/learn/class-12-physics-online-classes/" },
+      { label: "JEE Main 2026 Online Coaching", href: "/learn/jee-main-2026-online-coaching/" },
     ],
   },
   {
@@ -232,9 +232,9 @@ export const LANDING_PAGES: LandingPageConfig[] = [
     ],
     ctaText: "Browse Physics Courses",
     relatedLinks: [
-      { label: "Class 12 Physics Online Classes", href: "/learn/class-12-physics-online-classes" },
-      { label: "Class 11 Physics Online Classes", href: "/learn/class-11-physics-online-classes" },
-      { label: "JEE Main 2026 Online Coaching", href: "/learn/jee-main-2026-online-coaching" },
+      { label: "Class 12 Physics Online Classes", href: "/learn/class-12-physics-online-classes/" },
+      { label: "Class 11 Physics Online Classes", href: "/learn/class-11-physics-online-classes/" },
+      { label: "JEE Main 2026 Online Coaching", href: "/learn/jee-main-2026-online-coaching/" },
     ],
   },
   {
@@ -269,9 +269,9 @@ export const LANDING_PAGES: LandingPageConfig[] = [
     ],
     ctaText: "Explore All Courses",
     relatedLinks: [
-      { label: "JEE Main 2026 Online Coaching", href: "/learn/jee-main-2026-online-coaching" },
-      { label: "NEET 2026 Online Coaching", href: "/learn/neet-2026-online-coaching" },
-      { label: "Physics Online Classes", href: "/learn/physics-online-classes" },
+      { label: "JEE Main 2026 Online Coaching", href: "/learn/jee-main-2026-online-coaching/" },
+      { label: "NEET 2026 Online Coaching", href: "/learn/neet-2026-online-coaching/" },
+      { label: "Physics Online Classes", href: "/learn/physics-online-classes/" },
     ],
   },
 ];

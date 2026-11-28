@@ -47,7 +47,7 @@ export const DashboardHeader = ({ minimal = false }: { minimal?: boolean } = {})
   const handleSearchSelect = (slug: string) => {
     setSearchQuery("");
     setIsSearchOpen(false);
-    navigate(`/programs/${slug}`);
+    navigate(`/programs/${slug}/`);
   };
 
   const handleSearchSubmit = (e: React.FormEvent) => {

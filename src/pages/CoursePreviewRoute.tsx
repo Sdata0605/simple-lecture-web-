@@ -103,7 +103,7 @@ export default function CoursePreviewRoute() {
         <Card className="max-w-md">
           <CardContent className="pt-6 text-center">
             <h2 className="text-xl font-semibold mb-2">Course not found</h2>
-            <Button onClick={() => navigate("/programs")}>Browse Programs</Button>
+            <Button onClick={() => navigate("/programs/")}>Browse Programs</Button>
           </CardContent>
         </Card>
       </div>

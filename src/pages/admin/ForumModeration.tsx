@@ -157,7 +157,7 @@ const ForumModeration = () => {
                           <Button
                             variant="outline"
                             size="sm"
-                            onClick={() => navigate(`/forum/post/${post.id}`)}
+                            onClick={() => navigate(`/forum/post/${post.id}/`)}
                           >
                             <Eye className="w-4 h-4" />
                           </Button>
@@ -242,7 +242,7 @@ const ForumModeration = () => {
                             <Button
                               variant="outline"
                               size="sm"
-                              onClick={() => navigate(`/forum/post/${flag.post_id}`)}
+                              onClick={() => navigate(`/forum/post/${flag.post_id}/`)}
                             >
                               <Eye className="w-4 h-4" />
                             </Button>
@@ -333,7 +333,7 @@ const ForumModeration = () => {
                           <Button
                             variant="outline"
                             size="sm"
-                            onClick={() => navigate(`/forum/post/${post.id}`)}
+                            onClick={() => navigate(`/forum/post/${post.id}/`)}
                           >
                             <Eye className="w-4 h-4" />
                           </Button>

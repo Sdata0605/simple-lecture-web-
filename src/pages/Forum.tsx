@@ -106,7 +106,7 @@ const Forum = () => {
                   <MessageSquare className="w-5 h-5" />
                   General Discussions
                 </h2>
-                <Link to={`/forum/category/${generalCategory.slug}`} className="block">
+                <Link to={`/forum/category/${generalCategory.slug}/`} className="block">
                 <Card
                   className="cursor-pointer hover:border-primary transition-colors"
                 >
@@ -152,7 +152,7 @@ const Forum = () => {
               ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                   {subjectCategories.map(category => (
-                    <Link key={category.id} to={`/forum/category/${category.slug}`} className="block">
+                    <Link key={category.id} to={`/forum/category/${category.slug}/`} className="block">
                     <Card
                       className="cursor-pointer hover:border-primary transition-colors"
                     >
@@ -218,7 +218,7 @@ const Forum = () => {
                     }`}
                     onClick={() => {
                       if (group.is_member) {
-                        navigate(`/forum/group/${group.id}`);
+                        navigate(`/forum/group/${group.id}/`);
                       }
                     }}
                   >

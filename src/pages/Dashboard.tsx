@@ -106,7 +106,7 @@ const Dashboard = () => {
                     <p className="text-sm text-muted-foreground">Get quick support for any issues.</p>
                   </div>
                   <Button asChild variant="outline" size="sm">
-                    <Link to="/support">Support</Link>
+                    <Link to="/support/">Support</Link>
                   </Button>
                 </div>
               </Card>
@@ -118,7 +118,7 @@ const Dashboard = () => {
                     <p className="text-sm text-muted-foreground">Ask & learn from the community.</p>
                   </div>
                   <Button asChild variant="outline" size="sm">
-                    <Link to="/forum">Forum</Link>
+                    <Link to="/forum/">Forum</Link>
                   </Button>
                 </div>
               </Card>
@@ -149,7 +149,7 @@ const Dashboard = () => {
                 <h3 className="text-lg font-semibold">Having a problem?</h3>
                 <p className="text-sm text-muted-foreground">We're here to help! Get quick support for account, payment, or technical issues.</p>
                 <Button asChild variant="outline">
-                  <Link to="/support">Support</Link>
+                  <Link to="/support/">Support</Link>
                 </Button>
               </div>
             </Card>
@@ -159,7 +159,7 @@ const Dashboard = () => {
                 <h3 className="text-lg font-semibold">Got a question?</h3>
                 <p className="text-sm text-muted-foreground">Join the discussion! Ask questions, share ideas, and learn from the community.</p>
                 <Button asChild variant="outline">
-                  <Link to="/forum">Forum</Link>
+                  <Link to="/forum/">Forum</Link>
                 </Button>
               </div>
             </Card>

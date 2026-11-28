@@ -36,7 +36,7 @@ export function QuotaExhaustedDialog({ open, onOpenChange, courseSlug, tab }: Pr
         </AlertDialogHeader>
         <AlertDialogFooter className="sm:justify-center gap-2">
           <AlertDialogCancel>Close</AlertDialogCancel>
-          <AlertDialogAction onClick={() => navigate(`/course/${courseSlug}`)}>
+          <AlertDialogAction onClick={() => navigate(`/course/${courseSlug}/`)}>
             Buy course
           </AlertDialogAction>
         </AlertDialogFooter>

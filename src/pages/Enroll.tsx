@@ -401,7 +401,7 @@ const Enroll = () => {
           <div className="text-center space-y-4">
             <h1 className="text-4xl font-bold">Course Not Found</h1>
             <Button asChild>
-              <Link to="/programs">Browse All Programs</Link>
+              <Link to="/programs/">Browse All Programs</Link>
             </Button>
           </div>
         </main>
@@ -420,7 +420,7 @@ const Enroll = () => {
             <h1 className="text-3xl font-bold">{course.name}</h1>
             <p className="text-muted-foreground">Enrollment for this course is not open yet.</p>
             <Button asChild>
-              <Link to="/programs">Browse All Programs</Link>
+              <Link to="/programs/">Browse All Programs</Link>
             </Button>
           </div>
         </main>
@@ -445,7 +445,7 @@ const Enroll = () => {
         <div className="container mx-auto px-4 py-6 md:py-8">
           {/* Back Button */}
           <Button variant="ghost" asChild className="mb-4 md:mb-6 -ml-2">
-            <Link to={`/programs/${courseSlug}`}>
+            <Link to={`/programs/${courseSlug}/`}>
               <ArrowLeft className="h-4 w-4 mr-2" />
               Back to Course
             </Link>

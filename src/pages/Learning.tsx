@@ -557,7 +557,7 @@ export default function Learning({
               <Button variant="outline" onClick={() => navigate("/my-courses")}>
                 My Courses
               </Button>
-              <Button onClick={() => navigate("/programs")}>
+              <Button onClick={() => navigate("/programs/")}>
                 Browse Programs
               </Button>
             </div>
@@ -830,7 +830,7 @@ export default function Learning({
     <div className="sticky top-0 z-50 bg-card border-b">
       <div className="flex items-center justify-between gap-2 px-3 py-2 sm:px-4">
         <button
-          onClick={() => safeNavigate(courseSlugForBuy ? `/course/${courseSlugForBuy}` : "/programs")}
+          onClick={() => safeNavigate(courseSlugForBuy ? `/course/${courseSlugForBuy}/` : "/programs/")}
           className="flex items-center gap-1.5 text-xs sm:text-sm font-medium text-primary"
         >
           <ArrowLeft className="h-4 w-4" /> Back
@@ -844,7 +844,7 @@ export default function Learning({
         {previewCourseComingSoon ? (
           <Badge className="shrink-0 bg-amber-500 text-white text-[10px] sm:text-xs">Coming Soon</Badge>
         ) : (
-          <Button size="sm" className="text-xs sm:text-sm h-8 shrink-0" onClick={() => safeNavigate(courseSlugForBuy ? `/course/${courseSlugForBuy}` : "/programs")}>
+          <Button size="sm" className="text-xs sm:text-sm h-8 shrink-0" onClick={() => safeNavigate(courseSlugForBuy ? `/course/${courseSlugForBuy}/` : "/programs/")}>
             Buy course
           </Button>
         )}

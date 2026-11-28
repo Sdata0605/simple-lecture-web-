@@ -331,7 +331,7 @@ const PrivacyPolicy = () => {
                       </div>
                       <p className="mt-4">
                         For more information about how we handle your data, please also review our{" "}
-                        <a href="/terms" className="text-primary hover:underline">Terms & Conditions</a>.
+                        <a href="/terms/" className="text-primary hover:underline">Terms & Conditions</a>.
                       </p>
                     </div>
                   </section>

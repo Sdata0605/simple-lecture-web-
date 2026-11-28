@@ -76,7 +76,7 @@ export const PromotionalSection = () => {
                   size="lg"
                   className="bg-white text-primary hover:bg-white/90 shadow-xl group whitespace-nowrap text-lg px-8"
                 >
-                  <Link to="/programs">
+                  <Link to="/programs/">
                     Start Learning Now
                     <ArrowRight className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform" />
                   </Link>

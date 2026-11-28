@@ -49,7 +49,7 @@ const ForumCategory = () => {
               <ArrowLeft className="w-4 h-4 mr-1.5" /> Home
             </Link>
             <span className="text-muted-foreground">/</span>
-            <Link to="/forum" className="inline-flex items-center text-sm text-muted-foreground hover:text-foreground">
+            <Link to="/forum/" className="inline-flex items-center text-sm text-muted-foreground hover:text-foreground">
               Forum
             </Link>
           </div>
@@ -102,7 +102,7 @@ const ForumCategory = () => {
               <Card 
                 key={post.id}
                 className="cursor-pointer hover:border-primary transition-colors"
-                onClick={() => navigate(`/forum/post/${post.id}`)}
+                onClick={() => navigate(`/forum/post/${post.id}/`)}
               >
                 <CardHeader>
                   <div className="flex items-start gap-4">

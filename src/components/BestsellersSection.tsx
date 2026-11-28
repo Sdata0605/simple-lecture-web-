@@ -102,7 +102,7 @@ export const BestsellersSection = ({ featuredCoursesData }: BestsellersSectionPr
             <Button 
               size="lg" 
               className="bg-white text-primary hover:bg-white/90 shadow-xl group"
-              onClick={() => navigate('/programs')}
+              onClick={() => navigate('/programs/')}
             >
               View More Courses
               <ChevronRight className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform" />
@@ -123,7 +123,7 @@ export const BestsellersSection = ({ featuredCoursesData }: BestsellersSectionPr
               >
                 {bestsellerCourses.map((course) => (
                   <div key={course.id} className="w-full flex-shrink-0 px-2">
-                    <Link to={`/course/${course.slug}`} className="block">
+                    <Link to={`/course/${course.slug}/`} className="block">
                     <Card
                       className={`bg-white hover:shadow-2xl transition-all duration-300 group overflow-hidden cursor-pointer ${isOfferLive(course.offer) ? "offer-card-ring" : ""}`}
                     >

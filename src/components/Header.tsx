@@ -67,7 +67,7 @@ export const Header = ({ minimal = false }: { minimal?: boolean } = {}) => {
   const handleSearchSelect = (slug: string) => {
     setSearchQuery("");
     setIsSearchOpen(false);
-    navigate(`/programs/${slug}`);
+    navigate(`/programs/${slug}/`);
   };
 
   const handleSearchSubmit = (e: React.FormEvent) => {
@@ -260,8 +260,8 @@ export const Header = ({ minimal = false }: { minimal?: boolean } = {}) => {
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end" className="bg-background">
                     <div className="p-2 space-y-1">
-                      <Link to="/how-it-works" className="block px-3 py-2 text-sm hover:bg-muted rounded-md">How it works</Link>
-                      <Link to="/contact" className="block px-3 py-2 text-sm hover:bg-muted rounded-md">Contact</Link>
+                      <Link to="/how-it-works/" className="block px-3 py-2 text-sm hover:bg-muted rounded-md">How it works</Link>
+                      <Link to="/contact/" className="block px-3 py-2 text-sm hover:bg-muted rounded-md">Contact</Link>
                     </div>
                   </DropdownMenuContent>
                 </DropdownMenu>
@@ -340,10 +340,10 @@ export const Header = ({ minimal = false }: { minimal?: boolean } = {}) => {
                 </>
               ) : (
                 <>
-                  <Link to="/how-it-works" className="text-sm font-medium hover:text-primary transition-colors" onClick={() => setIsMenuOpen(false)}>
+                  <Link to="/how-it-works/" className="text-sm font-medium hover:text-primary transition-colors" onClick={() => setIsMenuOpen(false)}>
                     How it works
                   </Link>
-                  <Link to="/contact" className="text-sm font-medium hover:text-primary transition-colors" onClick={() => setIsMenuOpen(false)}>
+                  <Link to="/contact/" className="text-sm font-medium hover:text-primary transition-colors" onClick={() => setIsMenuOpen(false)}>
                     Contact
                   </Link>
                   <div className="flex gap-2 pt-4">

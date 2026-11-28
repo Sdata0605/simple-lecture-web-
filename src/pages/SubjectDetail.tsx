@@ -51,7 +51,7 @@ const SiblingSubjectNav = ({ siblingData, currentSubjectId, courseSlug }: { sibl
         <div key={courseGroup.courseId}>
           <div className="flex items-center gap-2 mb-2">
             <GraduationCap className="h-3.5 w-3.5 text-muted-foreground" />
-            <Link to={`/course/${courseGroup.courseSlug}`} className="text-xs text-muted-foreground hover:text-primary transition-colors font-medium">
+            <Link to={`/course/${courseGroup.courseSlug}/`} className="text-xs text-muted-foreground hover:text-primary transition-colors font-medium">
               {courseGroup.courseName}
             </Link>
           </div>
@@ -96,7 +96,7 @@ const SubjectDetail = () => {
     ? `/enroll/${courseSlug}`
     : siblingData && siblingData.length > 0 && siblingData[0].courseSlug
       ? `/enroll/${siblingData[0].courseSlug}`
-      : "/programs";
+      : "/programs/";
 
   // Coming-soon courses cannot be enrolled in yet, so hide the Enroll buttons for them.
   const enrollTargetSlug = courseSlug ?? siblingData?.[0]?.courseSlug;
@@ -193,13 +193,13 @@ const SubjectDetail = () => {
       return (
         <div className="min-h-screen bg-background flex flex-col">
           <div className="flex items-center gap-3 px-4 py-3 border-b">
-            <button onClick={() => navigate("/programs")} className="p-1"><ArrowLeft className="h-5 w-5" /></button>
+            <button onClick={() => navigate("/programs/")} className="p-1"><ArrowLeft className="h-5 w-5" /></button>
             <span className="font-semibold">Not Found</span>
           </div>
           <div className="flex-1 flex items-center justify-center p-6 text-center">
             <div className="space-y-3">
               <h1 className="text-xl font-bold">Subject Not Found</h1>
-              <Button size="sm" onClick={() => navigate("/programs")}>Browse Programs</Button>
+              <Button size="sm" onClick={() => navigate("/programs/")}>Browse Programs</Button>
             </div>
           </div>
           <BottomNav />
@@ -236,7 +236,7 @@ const SubjectDetail = () => {
         <div className="sticky top-0 z-50 bg-background/95 backdrop-blur-md border-b">
           <div className="flex items-center gap-3 px-4 py-3">
             <button
-              onClick={() => navigate("/programs")}
+              onClick={() => navigate("/programs/")}
               className="p-1.5 rounded-full hover:bg-muted transition-colors"
             >
               <ArrowLeft className="h-5 w-5" />
@@ -390,7 +390,7 @@ const SubjectDetail = () => {
                 </div>
                 <div className="flex items-center gap-2">
                   <Button size="sm" variant="outline" asChild>
-                    <Link to={enrolledCourses.length > 0 ? `/course/${enrolledCourses[0].slug}` : "/programs"}>
+                    <Link to={enrolledCourses.length > 0 ? `/course/${enrolledCourses[0].slug}/` : "/programs/"}>
                       <Target className="h-3.5 w-3.5 mr-1.5" />
                       {enrolledCourses.length > 0 ? "Back to Course" : "Explore Courses"}
                     </Link>
@@ -441,7 +441,7 @@ const SubjectDetail = () => {
                 {enrolledCourses.map((course: any, index: number) => (
                   <div key={course.id} className="flex items-center gap-2">
                     <Button asChild variant="link" className="h-auto p-0 text-sm font-medium">
-                      <Link to={`/course/${course.slug}`} className="flex items-center gap-1 hover:text-primary">
+                      <Link to={`/course/${course.slug}/`} className="flex items-center gap-1 hover:text-primary">
                         <ArrowLeft className="h-3 w-3" />
                         {course.name}
                       </Link>
@@ -517,7 +517,7 @@ const SubjectDetail = () => {
                     </div>
                     <div className="flex gap-3">
                       <Button size="sm" variant="secondary" asChild className="shadow-xl">
-                        <Link to={enrolledCourses.length > 0 ? `/course/${enrolledCourses[0].slug}` : "/programs"}>
+                        <Link to={enrolledCourses.length > 0 ? `/course/${enrolledCourses[0].slug}/` : "/programs/"}>
                           <Target className="h-4 w-4 mr-2" />
                           {enrolledCourses.length > 0 ? "Back to Course" : "Explore Courses"}
                         </Link>
@@ -656,7 +656,7 @@ const SubjectDetail = () => {
                 </p>
                 <div className="flex flex-col sm:flex-row gap-3 md:gap-4 justify-center pt-2 md:pt-4">
                   <Button size="lg" variant="secondary" asChild className="shadow-xl text-base md:text-lg px-6 md:px-8">
-                    <Link to={enrolledCourses.length > 0 ? `/course/${enrolledCourses[0].slug}` : "/programs"}>
+                    <Link to={enrolledCourses.length > 0 ? `/course/${enrolledCourses[0].slug}/` : "/programs/"}>
                       <Target className="h-4 w-4 md:h-5 md:w-5 mr-2" />
                       {enrolledCourses.length > 0 ? "Back to Course" : "Explore Courses"}
                     </Link>

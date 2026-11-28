@@ -145,7 +145,7 @@ const Receipt = ({ receipt }: { receipt: PaymentReceipt }) => {
 
       <p className="text-xs text-muted-foreground text-center mb-6">
         SimpleLecture · Keep this receipt for your records. Need help?{' '}
-        <Link to="/support" className="text-primary underline print:no-underline">Contact support</Link>
+        <Link to="/support/" className="text-primary underline print:no-underline">Contact support</Link>
       </p>
 
       <div className="flex flex-col sm:flex-row gap-3 md:gap-4 print:hidden">

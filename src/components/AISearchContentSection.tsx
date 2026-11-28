@@ -12,7 +12,7 @@ const sections = [
       "Chapter-wise video lessons aligned with board syllabi",
       "Adaptive mock tests that match exam patterns",
     ],
-    link: { text: "Explore all courses →", href: "/programs" },
+    link: { text: "Explore all courses →", href: "/programs/" },
   },
   {
     icon: Target,
@@ -24,7 +24,7 @@ const sections = [
       "AI-generated practice papers matching board patterns",
       "Step-by-step doubt clearing available 24/7",
     ],
-    link: { text: "See how it works →", href: "/about" },
+    link: { text: "See how it works →", href: "/about/" },
   },
   {
     icon: Users,
@@ -36,7 +36,7 @@ const sections = [
       "NEET, JEE, Pharmacy & Nursing entrance aspirants",
       "Competitive exam candidates & skill learners",
     ],
-    link: { text: "Find your course →", href: "/programs" },
+    link: { text: "Find your course →", href: "/programs/" },
   },
   {
     icon: TrendingUp,

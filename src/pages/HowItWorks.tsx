@@ -81,8 +81,8 @@ const HowItWorks = () => {
             Affordable annual plans, regional language support, parent-friendly progress reports and content prepared by experienced educators — that's why thousands of families trust SimpleLecture.
           </p>
           <div className="flex flex-wrap gap-3 justify-center">
-            <Button asChild size="lg"><Link to="/programs">Explore Courses</Link></Button>
-            <Button asChild size="lg" variant="outline"><Link to="/success-stories">Read Success Stories</Link></Button>
+            <Button asChild size="lg"><Link to="/programs/">Explore Courses</Link></Button>
+            <Button asChild size="lg" variant="outline"><Link to="/success-stories/">Read Success Stories</Link></Button>
           </div>
         </div>
       </main>

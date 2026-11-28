@@ -147,7 +147,7 @@ const Cart = () => {
               <ShoppingBag className="h-16 w-16 mx-auto mb-4 text-muted-foreground" />
               <h2 className="text-2xl font-bold mb-2">Your cart is empty</h2>
               <p className="text-muted-foreground mb-6">Start exploring our programs</p>
-              <Link to="/programs">
+              <Link to="/programs/">
                 <Button size="lg">Explore Programs</Button>
               </Link>
             </Card>

@@ -55,7 +55,7 @@ export const EnrolledCoursesSection = () => {
             Start your learning journey by exploring our courses and enrolling in the ones that interest you.
           </p>
           <Button asChild size="lg" className="bg-gradient-to-r from-primary to-primary/80">
-            <Link to="/programs">
+            <Link to="/programs/">
               <Search className="h-5 w-5 mr-2" />
               Browse Courses
             </Link>
@@ -75,7 +75,7 @@ export const EnrolledCoursesSection = () => {
           My Courses
         </CardTitle>
         <Button asChild variant="outline" size="sm">
-          <Link to="/programs">
+          <Link to="/programs/">
             <Search className="h-4 w-4 mr-1" />
             Browse More
           </Link>

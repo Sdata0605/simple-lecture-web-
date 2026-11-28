@@ -72,7 +72,7 @@ export function GroupInfoSheet({
   const handleLeaveGroup = async () => {
     await leaveGroup.mutateAsync(groupId);
     onOpenChange(false);
-    navigate('/forum');
+    navigate('/forum/');
   };
 
   const handleRemoveMember = (userId: string, memberName: string) => {

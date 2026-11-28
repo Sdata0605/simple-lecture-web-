@@ -17,20 +17,20 @@ type MenuItem =
 
 const authenticatedMenuItems: MenuItem[] = [
   { icon: LayoutDashboard, label: "Dashboard", path: "/dashboard" },
-  { icon: Grid3X3, label: "Browse Courses", path: "/programs" },
+  { icon: Grid3X3, label: "Browse Courses", path: "/programs/" },
   { icon: BookOpen, label: "My Courses", path: "/my-courses" },
   { icon: Video, label: "Live Classes", path: "/live" },
   { icon: FileText, label: "My Tests", path: "/my-tests" },
-  { icon: MessageSquare, label: "Forum", path: "/forum" },
-  { icon: Newspaper, label: "Blog", path: "/blog" },
-  { icon: HelpCircle, label: "Support", path: "/support" },
+  { icon: MessageSquare, label: "Forum", path: "/forum/" },
+  { icon: Newspaper, label: "Blog", path: "/blog/" },
+  { icon: HelpCircle, label: "Support", path: "/support/" },
   { icon: User, label: "Profile", path: "/profile" },
 ];
 
 const guestMenuItems: MenuItem[] = [
   { icon: Home, label: "Home", path: "/" },
-  { icon: Grid3X3, label: "Browse Courses", path: "/programs" },
-  { icon: Newspaper, label: "Blog", path: "/blog" },
+  { icon: Grid3X3, label: "Browse Courses", path: "/programs/" },
+  { icon: Newspaper, label: "Blog", path: "/blog/" },
   { icon: HelpCircle, label: "Support", path: "/auth?tab=login" },
 ];
 

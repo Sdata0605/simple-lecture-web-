@@ -163,7 +163,7 @@ const MyCourses = () => {
                 <p className="text-sm text-muted-foreground mb-4">
                   {selectedCategory === 'all' ? "You haven't enrolled yet" : "No courses in this category"}
                 </p>
-                <Button onClick={() => navigate('/programs')} size="sm">Browse Programs</Button>
+                <Button onClick={() => navigate('/programs/')} size="sm">Browse Programs</Button>
               </div>
             )}
 
@@ -324,7 +324,7 @@ const MyCourses = () => {
                   : "No courses found in this category"
                 }
               </p>
-              <Button onClick={() => navigate('/programs')}>
+              <Button onClick={() => navigate('/programs/')}>
                 Browse Programs
               </Button>
             </Card>

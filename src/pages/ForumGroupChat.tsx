@@ -96,7 +96,7 @@ export default function ForumGroupChat() {
       <div className="flex flex-col items-center justify-center min-h-screen gap-4">
         <p className="text-muted-foreground">Group not found</p>
         <Button asChild>
-          <Link to="/forum">
+          <Link to="/forum/">
             <ArrowLeft className="mr-2 h-4 w-4" />
             Back to Forum
           </Link>
@@ -119,7 +119,7 @@ export default function ForumGroupChat() {
             }
           </p>
           <Button asChild>
-            <Link to="/forum">
+            <Link to="/forum/">
               <ArrowLeft className="mr-2 h-4 w-4" />
               Back to Forum
             </Link>
@@ -141,7 +141,7 @@ export default function ForumGroupChat() {
       {/* Header */}
       <GroupChatHeader
         group={group}
-        onBack={() => navigate('/forum')}
+        onBack={() => navigate('/forum/')}
         onInfoClick={() => setInfoOpen(true)}
       />
 

@@ -1191,7 +1191,7 @@ const Auth = () => {
                                   onCheckedChange={(checked) => setSignupData({ ...signupData, acceptTerms: checked as boolean })}
                                 />
                                 <Label htmlFor="terms" className="text-sm text-muted-foreground leading-relaxed cursor-pointer">
-                                  I accept the <Link to="/terms" className="text-primary hover:underline">Terms & Conditions</Link> and <Link to="/privacy" className="text-primary hover:underline">Privacy Policy</Link>
+                                  I accept the <Link to="/terms/" className="text-primary hover:underline">Terms & Conditions</Link> and <Link to="/privacy/" className="text-primary hover:underline">Privacy Policy</Link>
                                 </Label>
                               </div>
 
@@ -1280,7 +1280,7 @@ const Auth = () => {
                                   onCheckedChange={(checked) => setSignupData({ ...signupData, acceptTerms: checked as boolean })}
                                 />
                                 <Label htmlFor="terms-eotp" className="text-sm text-muted-foreground leading-relaxed cursor-pointer">
-                                  I accept the <Link to="/terms" className="text-primary hover:underline">Terms & Conditions</Link> and <Link to="/privacy" className="text-primary hover:underline">Privacy Policy</Link>
+                                  I accept the <Link to="/terms/" className="text-primary hover:underline">Terms & Conditions</Link> and <Link to="/privacy/" className="text-primary hover:underline">Privacy Policy</Link>
                                 </Label>
                               </div>
 
@@ -1364,7 +1364,7 @@ const Auth = () => {
                               onCheckedChange={(checked) => setSignupData({ ...signupData, acceptTerms: checked as boolean })}
                             />
                             <Label htmlFor="terms-email" className="text-sm text-muted-foreground leading-relaxed cursor-pointer">
-                              I accept the <Link to="/terms" className="text-primary hover:underline">Terms & Conditions</Link> and <Link to="/privacy" className="text-primary hover:underline">Privacy Policy</Link>
+                              I accept the <Link to="/terms/" className="text-primary hover:underline">Terms & Conditions</Link> and <Link to="/privacy/" className="text-primary hover:underline">Privacy Policy</Link>
                             </Label>
                           </div>
 

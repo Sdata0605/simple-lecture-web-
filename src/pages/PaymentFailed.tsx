@@ -17,7 +17,7 @@ const str = (v: unknown) => (typeof v === 'string' && v.trim() ? v.trim() : null
 
 const retryPath = (stateSlug: string | null, courses: ReceiptCourse[] = []) => {
   const slug = stateSlug ?? courses.find((c) => c.slug)?.slug ?? null;
-  return slug ? `/enroll/${encodeURIComponent(slug)}` : '/programs';
+  return slug ? `/enroll/${encodeURIComponent(slug)}` : '/programs/';
 };
 
 const FailedCard = ({
@@ -52,7 +52,7 @@ const FailedCard = ({
         <Link to={tryAgainTo}>Try again</Link>
       </Button>
       <Button asChild variant="outline" className="w-full">
-        <Link to="/support">Contact support</Link>
+        <Link to="/support/">Contact support</Link>
       </Button>
     </div>
   </Card>

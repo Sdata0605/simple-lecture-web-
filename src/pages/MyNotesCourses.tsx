@@ -89,7 +89,7 @@ const MyNotesCourses = () => {
                   Enroll in a course and your lecture notebooks will appear here
                   automatically.
                 </p>
-                <Button onClick={() => navigate('/programs')}>Browse courses</Button>
+                <Button onClick={() => navigate('/programs/')}>Browse courses</Button>
               </div>
             </section>
           )}

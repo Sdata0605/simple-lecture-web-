@@ -92,7 +92,7 @@ export const MostPopularSection = ({ featuredCoursesData }: MostPopularSectionPr
               <Card
                 key={`${course.id}-${idx}`}
                 className={`group hover:shadow-hover transition-all duration-300 overflow-hidden animate-fade-in cursor-pointer border-2 border-transparent hover:border-primary/20 ${isOfferLive(course.offer) ? "offer-card-ring" : ""}`}
-                onClick={() => navigate(`/course/${course.slug}`)}
+                onClick={() => navigate(`/course/${course.slug}/`)}
               >
                 <div className="relative h-48 overflow-hidden">
                   <OfferBadge course={course.offer} className="absolute bottom-4 right-4 z-10" />

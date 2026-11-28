@@ -89,8 +89,8 @@ export const MegaMenu = () => {
                             if (goal.link_type !== 'external') {
                               handleMobileNavigate(
                                 goal.link_type === 'courses'
-                                  ? `/explore/${goal.slug}`
-                                  : (goal.link_url || `/explore/${goal.slug}`)
+                                  ? `/explore/${goal.slug}/`
+                                  : (goal.link_url || `/explore/${goal.slug}/`)
                               );
                             }
                           }}
@@ -114,7 +114,7 @@ export const MegaMenu = () => {
                         <Collapsible key={category.id}>
                           <div className="flex items-center">
                             <button
-                              onClick={() => handleMobileNavigate(`/programs/${category.slug}`)}
+                              onClick={() => handleMobileNavigate(`/programs/${category.slug}/`)}
                               className="flex-1 flex items-center gap-3 py-2.5 px-3 rounded-lg text-sm font-medium hover:bg-accent transition-colors text-left"
                             >
                               <CategoryIcon icon={category.icon} size="sm" />
@@ -135,7 +135,7 @@ export const MegaMenu = () => {
                                 {category.subcategories.map((sub) => (
                                   <div key={sub.id}>
                                     <button
-                                      onClick={() => handleMobileNavigate(`/programs/${category.slug}/${sub.slug}`)}
+                                      onClick={() => handleMobileNavigate(`/programs/${category.slug}/${sub.slug}/`)}
                                       className="w-full flex items-center gap-2 py-2 px-3 rounded-lg text-sm text-muted-foreground hover:text-foreground hover:bg-accent transition-colors text-left"
                                     >
                                       {sub.name}
@@ -146,7 +146,7 @@ export const MegaMenu = () => {
                                         {sub.subcategories.map((subsub) => (
                                           <button
                                             key={subsub.id}
-                                            onClick={() => handleMobileNavigate(`/programs/${category.slug}/${sub.slug}`)}
+                                            onClick={() => handleMobileNavigate(`/programs/${category.slug}/${sub.slug}/`)}
                                             className="w-full flex items-center gap-2 py-1.5 px-3 rounded-lg text-xs text-muted-foreground hover:text-foreground hover:bg-accent transition-colors text-left"
                                           >
                                             {subsub.name}
@@ -192,7 +192,7 @@ export const MegaMenu = () => {
                     {goals?.map((goal: any) => (
                       <li key={goal.id}>
                         <Link
-                          to={goal.link_type === 'courses' ? `/explore/${goal.slug}` : (goal.link_url || `/explore/${goal.slug}`)}
+                          to={goal.link_type === 'courses' ? `/explore/${goal.slug}/` : (goal.link_url || `/explore/${goal.slug}/`)}
                           className="text-sm text-muted-foreground hover:text-primary transition-colors block py-1"
                           onClick={(e) => handleGoalClick(goal, e)}
                         >
@@ -211,7 +211,7 @@ export const MegaMenu = () => {
                     {categories?.slice(0, Math.ceil((categories?.length || 0) / 2)).map((category) => (
                       <li key={category.id}>
                         <Link
-                          to={`/programs/${category.slug}`}
+                          to={`/programs/${category.slug}/`}
                           onClick={closeMenu} className="text-sm font-medium text-foreground hover:text-primary transition-colors block"
                         >
                           <CategoryIcon icon={category.icon} className="mr-2" size="sm" />
@@ -221,7 +221,7 @@ export const MegaMenu = () => {
                           {category.subcategories.map((sub) => (
                             <li key={sub.id}>
                               <Link
-                                to={`/programs/${category.slug}/${sub.slug}`}
+                                to={`/programs/${category.slug}/${sub.slug}/`}
                                 onClick={closeMenu} className="text-xs text-muted-foreground hover:text-primary transition-colors block"
                               >
                                 {sub.name}
@@ -242,7 +242,7 @@ export const MegaMenu = () => {
                     {categories?.slice(Math.ceil((categories?.length || 0) / 2)).map((category) => (
                       <li key={category.id}>
                         <Link
-                          to={`/programs/${category.slug}`}
+                          to={`/programs/${category.slug}/`}
                           onClick={closeMenu} className="text-sm font-medium text-foreground hover:text-primary transition-colors block"
                         >
                           <CategoryIcon icon={category.icon} className="mr-2" size="sm" />
@@ -252,7 +252,7 @@ export const MegaMenu = () => {
                           {category.subcategories.map((sub) => (
                             <li key={sub.id}>
                               <Link
-                                to={`/programs/${category.slug}/${sub.slug}`}
+                                to={`/programs/${category.slug}/${sub.slug}/`}
                                 onClick={closeMenu} className="text-xs text-muted-foreground hover:text-primary transition-colors block"
                               >
                                 {sub.name}

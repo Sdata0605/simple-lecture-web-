@@ -267,7 +267,7 @@ export const ExploreProgramsSection = ({ categoriesData, coursesData }: ExploreP
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
                   {paginatedCourses.map((course) => (
                     <Card key={course.id} className="overflow-hidden hover:shadow-lg transition-shadow group">
-                      <Link to={`/course/${course.slug}`} className="block">
+                      <Link to={`/course/${course.slug}/`} className="block">
                         <div className="relative h-48 overflow-hidden bg-gradient-to-br from-primary/10 to-secondary/10">
                           <OfferBadge course={course} className="absolute top-3 left-3 z-10" />
                           <CourseThumbnail
@@ -379,7 +379,7 @@ export const ExploreProgramsSection = ({ categoriesData, coursesData }: ExploreP
 
                 <div className="flex justify-center">
                   <Button asChild variant="outline" size="lg">
-                    <Link to="/programs">View All Courses</Link>
+                    <Link to="/programs/">View All Courses</Link>
                   </Button>
                 </div>
               </>
@@ -387,7 +387,7 @@ export const ExploreProgramsSection = ({ categoriesData, coursesData }: ExploreP
               <Card className="p-12 text-center">
                 <p className="text-muted-foreground mb-4">No courses available in this category</p>
                 <Button asChild variant="outline">
-                  <Link to="/programs">Browse All Courses</Link>
+                  <Link to="/programs/">Browse All Courses</Link>
                 </Button>
               </Card>
             )}

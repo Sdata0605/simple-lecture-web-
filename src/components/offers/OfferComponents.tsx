@@ -84,7 +84,7 @@ export function OfferBanner({
 }) {
   if (!isOfferLive(course)) return null;
   const content = getOfferContent(course);
-  const href = to ?? (course?.slug ? `/course/${course.slug}` : "/programs");
+  const href = to ?? (course?.slug ? `/course/${course.slug}/` : "/programs/");
   const savings = getSavings(price ?? course?.price_inr, originalPrice ?? course?.original_price_inr);
   return (
     <section

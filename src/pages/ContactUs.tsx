@@ -268,28 +268,28 @@ const ContactUs = () => {
                     <CardContent>
                       <div className="grid grid-cols-2 gap-3">
                         <a 
-                          href="/support" 
+                          href="/support/" 
                           className="flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors"
                         >
                           <HelpCircle className="w-4 h-4" />
                           Help Center
                         </a>
                         <a 
-                          href="/support" 
+                          href="/support/" 
                           className="flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors"
                         >
                           <MessageSquare className="w-4 h-4" />
                           FAQs
                         </a>
                         <a 
-                          href="/terms" 
+                          href="/terms/" 
                           className="flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors"
                         >
                           <FileText className="w-4 h-4" />
                           Terms & Conditions
                         </a>
                         <a 
-                          href="/privacy" 
+                          href="/privacy/" 
                           className="flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors"
                         >
                           <Shield className="w-4 h-4" />

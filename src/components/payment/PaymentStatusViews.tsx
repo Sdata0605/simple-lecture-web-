@@ -74,7 +74,7 @@ export const PaymentTimeoutCard = ({
     </p>
     <OrderIdLine orderId={orderId} />
     <p className="text-sm text-muted-foreground mb-6">
-      Please <Link to="/support" className="text-primary underline">contact support</Link> with
+      Please <Link to="/support/" className="text-primary underline">contact support</Link> with
       this order ID if you were charged.
     </p>
     <div className="space-y-3">
@@ -99,7 +99,7 @@ export const OrderNotFoundCard = ({ orderId }: { orderId?: string | null }) => (
         <Link to="/my-courses">Go to My Courses</Link>
       </Button>
       <Button asChild variant="outline" className="w-full">
-        <Link to="/support">Contact support</Link>
+        <Link to="/support/">Contact support</Link>
       </Button>
     </div>
     {orderId ? <p className="text-xs text-muted-foreground mt-4 break-all">Reference: {orderId}</p> : null}
@@ -119,7 +119,7 @@ export const PaymentLookupErrorCard = ({ orderId }: { orderId: string }) => (
         Reload
       </Button>
       <Button asChild variant="outline" className="w-full">
-        <Link to="/support">Contact support</Link>
+        <Link to="/support/">Contact support</Link>
       </Button>
     </div>
   </Card>

@@ -152,7 +152,7 @@ export function AskAIAssistant(props: AskAIAssistantProps) {
         icon={<Lock size={16} />}
         title="Enroll in a course to start"
         text="Your personal AI teacher is included with your course. Add your own free Google Gemini keys to use it."
-        action={{ label: "Browse courses", onClick: () => navigate("/programs") }}
+        action={{ label: "Browse courses", onClick: () => navigate("/programs/") }}
       />
     );
   } else if (keysLoading && !hasKeys) {
