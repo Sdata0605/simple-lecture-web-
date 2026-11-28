@@ -1,7 +1,7 @@
 # UI Brief: Percentage Calculator
 
 - Route: `/tools/percentage-calculator/` (public, no login)
-- Title: `Percentage Calculator for SSLC, PUC & CBSE Marks | SimpleLecture`
+- Title: `Percentage Calculator | SimpleLecture`
 - Meta description: "Free marks percentage calculator for SSLC, PUC and CBSE students. Enter marks for up to 6 subjects to see your total, overall percentage and score band instantly."
 - Canonical: `https://simplelecture.com/tools/percentage-calculator/`
 - Schema: one `WebApplication` object (name, url, applicationCategory `EducationalApplication`, operatingSystem `Any`, `offers` price 0 INR). No ratings, no reviews.
@@ -13,8 +13,7 @@ A student types marks obtained and maximum marks for up to 6 subjects and immedi
 Page shell: `min-h-screen bg-background text-foreground`, shared `Header` on top, `Footer` at the bottom, `main` uses `container mx-auto px-4 py-10 md:py-16 max-w-3xl`.
 
 1. Hero (centered)
-   - `Badge`: "Free tool"
-   - `h1` (`text-3xl md:text-4xl font-bold`): "Percentage Calculator for SSLC, PUC & CBSE Marks"
+   - `h1` (`text-3xl md:text-4xl font-bold`): "Percentage Calculator"
    - Intro (`text-muted-foreground`): "Enter the marks you scored and the maximum marks for each subject. Your total and percentage update as you type."
 2. Subjects card (`Card`)
    - Card title: "Your marks"

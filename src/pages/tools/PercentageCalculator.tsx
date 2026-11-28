@@ -4,7 +4,6 @@ import { Plus, X } from "lucide-react";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { SEOHead } from "@/components/SEO/SEOHead";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -20,14 +19,14 @@ interface Row {
 }
 
 const CANONICAL = "https://simplelecture.com/tools/percentage-calculator/";
-const TITLE = "Percentage Calculator for SSLC, PUC & CBSE Marks | SimpleLecture";
+const TITLE = "Percentage Calculator | SimpleLecture";
 const DESCRIPTION =
   "Free marks percentage calculator for SSLC, PUC and CBSE students. Enter marks for up to 6 subjects to see your total, overall percentage and score band instantly.";
 
 const STRUCTURED_DATA = {
   "@context": "https://schema.org",
   "@type": "WebApplication",
-  name: "Percentage Calculator for SSLC, PUC & CBSE Marks",
+  name: "Percentage Calculator",
   url: CANONICAL,
   applicationCategory: "EducationalApplication",
   operatingSystem: "Any",
@@ -62,8 +61,7 @@ const PercentageCalculator = () => {
       <Header />
       <main className="container mx-auto px-4 py-10 md:py-16 max-w-3xl">
         <div className="text-center mb-8">
-          <Badge className="mb-4">Free tool</Badge>
-          <h1 className="text-3xl md:text-4xl font-bold mb-3">Percentage Calculator for SSLC, PUC &amp; CBSE Marks</h1>
+          <h1 className="text-3xl md:text-4xl font-bold mb-3">Percentage Calculator</h1>
           <p className="text-muted-foreground">
             Enter the marks you scored and the maximum marks for each subject. Your total and percentage update as you type.
           </p>
