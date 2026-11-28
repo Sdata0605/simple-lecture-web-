@@ -64,6 +64,14 @@ export const MostPopularSection = ({ featuredCoursesData }: MostPopularSectionPr
           <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
             Courses popular with students across India
           </p>
+          <Button
+            variant="outline"
+            className="mt-6 group"
+            onClick={() => navigate("/programs/")}
+          >
+            View all courses
+            <ArrowRight className="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform" />
+          </Button>
         </div>
 
         <div className="relative">
