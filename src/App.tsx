@@ -377,6 +377,7 @@ const App = () => (
                 <Route path="/payment-callback" element={<PaymentCallback />} />
                 <Route path="/learning/:courseId" element={<Learning />} />
                 <Route path="/learning/:courseId/:subjectId" element={<Learning />} />
+                <Route path="/learning/:courseId/:subjectId/:tab" element={<Learning />} />
                 <Route path="/ai-tutorial/:topicId" element={<AITutorial />} />
                 <Route path="/language-topup/:courseId" element={<LanguageTopup />} />
                 <Route path="/live" element={<Live />} />
