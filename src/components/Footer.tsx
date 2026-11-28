@@ -20,8 +20,8 @@ export const Footer = () => {
             </div>
             
             <p className="text-muted-foreground leading-relaxed max-w-md">
-              India's first AI-powered learning platform offering mastery-based education 
-              for board exams, entrance tests, and skill development at 99% less cost.
+              An AI-powered learning platform offering mastery-based education 
+              for board exams, entrance tests, and skill development at affordable per-course prices.
             </p>
 
             <div className="space-y-3 pt-4">

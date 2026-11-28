@@ -110,7 +110,7 @@ export const Hero = (_props: HeroProps) => {
                   className="relative overflow-hidden bg-white/95 backdrop-blur-sm text-primary hover:bg-white shadow-2xl shadow-purple-500/30 border border-white/50 text-base md:text-lg px-6 py-5 h-auto rounded-xl group transition-all duration-300 hover:shadow-purple-500/40 hover:scale-[1.02] whitespace-normal text-left"
                   asChild
                 >
-                  <Link to="/programs">
+                  <Link to="/programs/">
                     <span className="relative z-10 flex items-center gap-2 font-semibold">
                       {heroContent.cta}
                       <ArrowRight className="w-5 h-5 group-hover:translate-x-1.5 transition-transform duration-300" />

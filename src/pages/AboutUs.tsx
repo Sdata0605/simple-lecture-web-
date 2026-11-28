@@ -2,13 +2,12 @@ import { SEOHead } from "@/components/SEO/SEOHead";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { GraduationCap, Brain, IndianRupee, Target, Mail, Phone, MapPin, BookOpen, Users, Sparkles } from "lucide-react";
-import { generateOrganizationSchema, generateBreadcrumbSchema } from "@/lib/seo/structuredData";
+import { generateBreadcrumbSchema } from "@/lib/seo/structuredData";
 
 const AboutUs = () => {
   const structuredData = {
     "@context": "https://schema.org",
     "@graph": [
-      generateOrganizationSchema(),
       generateBreadcrumbSchema([
         { name: "Home", url: "https://simplelecture.com" },
         { name: "About Us", url: "https://simplelecture.com/about" },

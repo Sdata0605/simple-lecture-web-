@@ -548,7 +548,7 @@ const Programs = () => {
               </Link>
               <ChevronRightIcon className="h-4 w-4" />
               {selectedParentCategory ? (
-                <Link to="/programs" className="hover:text-primary transition-colors">
+                <Link to="/programs/" className="hover:text-primary transition-colors">
                   Programs
                 </Link>
               ) : (

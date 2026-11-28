@@ -9,7 +9,7 @@ export const generateOrganizationSchema = () => ({
   "@type": "EducationalOrganization",
   "@id": ORGANIZATION_ID,
   "name": "SimpleLecture",
-  "description": "India's first AI-powered learning platform for board exams, entrance tests, and skill development. Affordable per-course prices.",
+  "description": "AI-powered learning platform for board exams, entrance tests, and skill development. Affordable per-course prices.",
   "url": "https://simplelecture.com",
   "logo": "https://simplelecture.com/logo.png",
   "foundingDate": "2024",

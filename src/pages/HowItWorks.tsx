@@ -56,7 +56,7 @@ const HowItWorks = () => {
             A simpler way to <span className="bg-gradient-primary bg-clip-text text-transparent">prepare and score</span>
           </h1>
           <p className="text-lg text-muted-foreground">
-            SimpleLecture combines AI-powered lectures, instant doubt solving, and mastery-based practice so every student can learn at their own pace at 99% lower cost than traditional coaching.
+            SimpleLecture combines AI-powered lectures, instant doubt solving, and mastery-based practice so every student can learn at their own pace at affordable per-course prices.
           </p>
         </div>
 

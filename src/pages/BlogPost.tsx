@@ -180,7 +180,7 @@ const BlogPost = () => {
             <nav className="flex items-center gap-2 text-sm text-muted-foreground mb-5">
               <Link to="/" onClick={(e) => { e.preventDefault(); goHome(navigate); }} className="hover:text-foreground transition-colors">Home</Link>
               <span className="opacity-40">/</span>
-              <Link to="/blog" className="hover:text-foreground transition-colors">Blog</Link>
+              <Link to="/blog/" className="hover:text-foreground transition-colors">Blog</Link>
               <span className="opacity-40">/</span>
               <span className="text-foreground/70 line-clamp-1">{post.title}</span>
             </nav>
@@ -337,7 +337,7 @@ const BlogPost = () => {
 
           {/* Back */}
           <div className="mt-12">
-            <Link to="/blog">
+            <Link to="/blog/">
               <Button variant="ghost" className="text-muted-foreground hover:text-foreground">
                 <ArrowLeft className="mr-2 h-4 w-4" /> All Blog Posts
               </Button>

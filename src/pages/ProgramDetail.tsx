@@ -255,7 +255,7 @@ const ProgramDetail = () => {
             <h1 className="text-4xl font-bold">Program Not Found</h1>
             <p className="text-muted-foreground text-lg">The program you're looking for doesn't exist.</p>
             <Button asChild size="lg">
-              <Link to="/programs">Browse All Programs</Link>
+              <Link to="/programs/">Browse All Programs</Link>
             </Button>
           </div>
         </main>
@@ -335,7 +335,7 @@ const ProgramDetail = () => {
           <ol className="flex items-center gap-1 flex-wrap">
             <li><Link to="/" onClick={(e) => { e.preventDefault(); goHome(navigate); }} className="hover:text-foreground">Home</Link></li>
             <li><ChevronRight className="h-3 w-3 inline" /></li>
-            <li><Link to="/programs" className="hover:text-foreground">Programs</Link></li>
+            <li><Link to="/programs/" className="hover:text-foreground">Programs</Link></li>
             <li><ChevronRight className="h-3 w-3 inline" /></li>
             <li className="text-foreground font-medium truncate max-w-[200px]">{course.name}</li>
           </ol>
@@ -619,7 +619,7 @@ const ProgramDetail = () => {
           <ol className="flex items-center gap-1.5">
             <li><Link to="/" onClick={(e) => { e.preventDefault(); goHome(navigate); }} className="hover:text-foreground transition-colors">Home</Link></li>
             <li><ChevronRight className="h-3.5 w-3.5 inline" /></li>
-            <li><Link to="/programs" className="hover:text-foreground transition-colors">Programs</Link></li>
+            <li><Link to="/programs/" className="hover:text-foreground transition-colors">Programs</Link></li>
             <li><ChevronRight className="h-3.5 w-3.5 inline" /></li>
             <li className="text-foreground font-medium">{course.name}</li>
           </ol>

@@ -2,7 +2,7 @@ import { Suspense, useMemo, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { SEOHead } from "@/components/SEO";
-import { generateOrganizationSchema, generateWebsiteSchema, generateHomepageFAQSchema } from "@/lib/seo/structuredData";
+import { generateWebsiteSchema, generateHomepageFAQSchema } from "@/lib/seo/structuredData";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { MobileHomeContent } from "@/components/mobile/MobileHomeContent";
 import { BottomNav } from "@/components/mobile/BottomNav";
@@ -64,7 +64,6 @@ const Index = () => {
   const structuredData = useMemo(() => ({
     "@context": "https://schema.org",
     "@graph": [
-      generateOrganizationSchema(),
       generateWebsiteSchema(),
       generateHomepageFAQSchema()
     ]
