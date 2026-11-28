@@ -4,6 +4,7 @@ import { offerDisplayPrice } from "@/components/offers/OfferComponents";
 import { OfferGstNote } from "@/components/offers/OfferComponents";
 import { OfferBadge } from "@/components/offers/OfferComponents";
 import { useNavigate } from "react-router-dom";
+import { NotifyMeButton } from "@/components/course/NotifyMeButton";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Star, ArrowRight } from "lucide-react";
@@ -87,6 +88,15 @@ const CourseRow = forwardRef<HTMLDivElement, { courses?: FeaturedCourse[]; title
                     {formatINR(offerDisplayPrice(course, course.price_inr || 0))}
                   </p>
                   <OfferGstNote course={course} total={course.price_inr || 0} />
+                  {course.is_coming_soon && (
+                    <NotifyMeButton
+                      courseId={course.id}
+                      courseName={course.name}
+                      size="sm"
+                      variant="outline"
+                      className="mt-1.5 h-7 w-full px-2 text-[11px]"
+                    />
+                  )}
                 </CardContent>
               </Card>
             );

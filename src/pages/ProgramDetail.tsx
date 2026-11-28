@@ -34,6 +34,7 @@ import { stripMarkdown } from "@/lib/stripMarkdown";
 import { SmartHeader } from "@/components/SmartHeader";
 import { Footer } from "@/components/Footer";
 import { FreePreviewCard } from "@/components/course/FreePreviewCard";
+import { NotifyMeButton } from "@/components/course/NotifyMeButton";
 import { useCourseFreeAccess } from "@/hooks/useCourseFreeAccess";
 import { lazyWithRetry } from "@/lib/lazyWithRetry";
 
@@ -576,6 +577,7 @@ const ProgramDetail = () => {
                   ) : course?.is_coming_soon ? (
                      <div className="flex flex-col items-center gap-2">
                        <Badge className="bg-amber-500 text-white py-2 px-4 text-sm font-semibold">Coming Soon</Badge>
+                       <NotifyMeButton courseId={course.id} courseName={course.name} size="sm" variant="outline" className="text-xs" />
                        <Button size="sm" variant="outline" className="text-xs" asChild>
                          <Link to="/course/class-10-sslc-karnataka">Explore SSLC Program →</Link>
                        </Button>
@@ -731,7 +733,10 @@ const ProgramDetail = () => {
                       Continue Learning
                     </Button>
                   ) : course?.is_coming_soon ? (
-                    <Badge className="bg-amber-500 text-white py-2 px-6 text-lg font-semibold">Coming Soon</Badge>
+                    <div className="flex flex-wrap items-center gap-3">
+                      <Badge className="bg-amber-500 text-white py-2 px-6 text-lg font-semibold">Coming Soon</Badge>
+                      <NotifyMeButton courseId={course.id} courseName={course.name} variant="secondary" className="shadow-xl" />
+                    </div>
                   ) : (
                     <Button size="sm" variant="secondary" className="px-6 shadow-xl hover:shadow-2xl" asChild>
                       <Link to={`/enroll/${course.slug}`}>
@@ -919,7 +924,10 @@ const ProgramDetail = () => {
                       Continue Learning
                     </Button>
                   ) : course?.is_coming_soon ? (
-                    <Badge className="bg-amber-500 text-white py-3 px-6 text-lg font-semibold w-full text-center">Coming Soon</Badge>
+                    <div className="space-y-3">
+                      <Badge className="bg-amber-500 text-white py-3 px-6 text-lg font-semibold w-full text-center">Coming Soon</Badge>
+                      <NotifyMeButton courseId={course.id} courseName={course.name} size="lg" className="w-full text-lg shadow-lg" />
+                    </div>
                   ) : (
                     <>
                       <Button size="lg" className="w-full text-lg shadow-lg" asChild>
@@ -1012,7 +1020,10 @@ const ProgramDetail = () => {
                 Continue Learning
               </Button>
             ) : course.is_coming_soon ? (
-              <Badge className="bg-amber-500 text-white py-3 px-6 text-lg font-semibold">Coming Soon</Badge>
+              <div className="flex flex-wrap items-center justify-center gap-3">
+                <Badge className="bg-amber-500 text-white py-3 px-6 text-lg font-semibold">Coming Soon</Badge>
+                <NotifyMeButton courseId={course.id} courseName={course.name} size="lg" variant="secondary" className="text-lg px-8 shadow-xl" />
+              </div>
             ) : (
               <Button size="lg" variant="secondary" className="text-lg px-8 shadow-xl" asChild>
                 <Link to={`/enroll/${course.slug}`}>
