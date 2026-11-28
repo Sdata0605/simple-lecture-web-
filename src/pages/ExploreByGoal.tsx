@@ -4,6 +4,7 @@ import { offerDisplayPrice } from "@/components/offers/OfferComponents";
 import { OfferGstNote } from "@/components/offers/OfferComponents";
 import { OfferBadge } from "@/components/offers/OfferComponents";
 import { useParams, Link, useNavigate } from "react-router-dom";
+import { NotifyMeButton } from "@/components/course/NotifyMeButton";
 import { goHome } from "@/lib/goHome";
 import { SmartHeader } from "@/components/SmartHeader";
 import { Footer } from "@/components/Footer";
@@ -190,6 +191,11 @@ const ExploreByGoal = () => {
                           </div>
                         </CardContent>
                       </Link>
+                      {course.is_coming_soon && (
+                        <div className="px-4 pb-4 md:px-6 md:pb-6 -mt-1">
+                          <NotifyMeButton courseId={course.id} courseName={course.name} size="sm" variant="outline" className="w-full" />
+                        </div>
+                      )}
                     </Card>
                   ))}
                 </div>

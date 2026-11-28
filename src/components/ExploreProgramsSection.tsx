@@ -10,6 +10,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Link } from "react-router-dom";
+import { NotifyMeButton } from "@/components/course/NotifyMeButton";
 import { ChevronLeft, ChevronRight, Users, Clock, AlertCircle, RefreshCw } from "lucide-react";
 import { CategoryIcon } from "@/components/CategoryIcon";
 import { CourseThumbnail } from "@/components/ui/course-thumbnail";
@@ -327,6 +328,11 @@ export const ExploreProgramsSection = ({ categoriesData, coursesData }: ExploreP
                           </div>
                         </CardContent>
                       </Link>
+                      {course.is_coming_soon && (
+                        <div className="px-4 pb-4 -mt-1">
+                          <NotifyMeButton courseId={course.id} courseName={course.name} size="sm" variant="outline" className="w-full" />
+                        </div>
+                      )}
                     </Card>
                   ))}
                 </div>

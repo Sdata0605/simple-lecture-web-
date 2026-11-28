@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { OfferBadge } from "@/components/offers/OfferComponents";
 import { isOfferLive, type BatchInfo } from "@/lib/offers";
 import { useParams, useNavigate, Link } from 'react-router-dom';
+import { NotifyMeButton } from '@/components/course/NotifyMeButton';
 import { SUPABASE_URL } from '@/lib/supabaseUrl';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -419,9 +420,12 @@ const Enroll = () => {
           <div className="text-center space-y-4 max-w-md">
             <h1 className="text-3xl font-bold">{course.name}</h1>
             <p className="text-muted-foreground">Enrollment for this course is not open yet.</p>
-            <Button asChild>
-              <Link to="/programs/">Browse All Programs</Link>
-            </Button>
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
+              <NotifyMeButton courseId={course.id} courseName={course.name} />
+              <Button asChild variant="outline">
+                <Link to="/programs/">Browse All Programs</Link>
+              </Button>
+            </div>
           </div>
         </main>
         {!isMobile && <Footer />}
