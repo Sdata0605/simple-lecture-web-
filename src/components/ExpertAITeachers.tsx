@@ -8,24 +8,24 @@ const aiTeacher3 = new URL("@/assets/ai-teacher-3.webp", import.meta.url).href;
 
 export const aiTeachers = [
   {
-    name: "Arjun Sharma",
-    specialization: "All Subjects",
-    summary: "Expert in breaking down complex problems into simple steps.",
-    bio: "Expert in breaking down complex problems into simple steps. Specializes in board exam preparation for Class 10 and PUC with a focus on conceptual clarity.",
+    name: "Science AI Teacher",
+    specialization: "Science",
+    summary: "Explains Science step by step, with examples and visual explanations.",
+    bio: "Explains Science step by step, with examples and visual explanations.",
     image: aiTeacher1,
   },
   {
-    name: "Vikram Patel",
-    specialization: "All Subjects",
-    summary: "Known for making abstract concepts tangible through real-world examples and visual explanations.",
-    bio: "Master of NEET and JEE preparation. Known for making abstract concepts tangible through real-world examples and visual explanations.",
+    name: "Social Science AI Teacher",
+    specialization: "Social Science",
+    summary: "Explains Social Science topics step by step, with clear summaries.",
+    bio: "Explains Social Science topics step by step, with clear summaries.",
     image: aiTeacher2,
   },
   {
-    name: "Rohit Mehta",
-    specialization: "All Subjects",
-    summary: "Versatile AI educator covering every subject from Social Science to Biology.",
-    bio: "Versatile AI educator covering every subject from Social Science to Biology. Provides personalized learning paths and 24/7 doubt resolution.",
+    name: "Mathematics AI Teacher",
+    specialization: "Mathematics",
+    summary: "Explains Mathematics step by step, with worked examples.",
+    bio: "Explains Mathematics step by step, with worked examples.",
     image: aiTeacher3,
   },
 ];

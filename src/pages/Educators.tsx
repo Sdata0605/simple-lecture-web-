@@ -11,7 +11,7 @@ import { aiTeachers } from "@/components/ExpertAITeachers";
 const CANONICAL = "https://simplelecture.com/educators/";
 const TITLE = "Our AI Teachers | SimpleLecture";
 const DESCRIPTION =
-  "Meet SimpleLecture's three AI teachers: Arjun Sharma, Vikram Patel and Rohit Mehta. AI-powered teachers available 24/7 to explain every subject step by step.";
+  "Meet SimpleLecture's three AI teachers: a Science AI teacher, a Social Science AI teacher and a Mathematics AI teacher. Available 24/7 to explain each subject step by step.";
 
 const STRUCTURED_DATA = {
   "@context": "https://schema.org",
@@ -35,7 +35,7 @@ const Educators = () => {
             <Badge className="mb-4">AI-Powered Teaching</Badge>
             <h1 className="text-3xl md:text-5xl font-bold mb-4">Our AI Teachers</h1>
             <p className="text-muted-foreground max-w-2xl mx-auto">
-              Arjun, Vikram and Rohit are AI-powered teachers built by SimpleLecture. They are not human staff. They
+              Our three AI teachers are built by SimpleLecture. They are not human staff. They
               are available 24/7 to explain lessons and answer your doubts in every subject.
             </p>
           </header>
