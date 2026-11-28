@@ -144,7 +144,6 @@ export const Footer = () => {
             <Link to="/programs/board-exams-sslc" className="hover:text-primary">SSLC board exam coaching</Link><span aria-hidden>·</span>
             <Link to="/programs/board-exams-sslc/karnataka-sslc" className="hover:text-primary">Karnataka SSLC online classes</Link><span aria-hidden>·</span>
             <Link to="/programs/pharmacy-courses" className="hover:text-primary">Pharmacy courses online</Link><span aria-hidden>·</span>
-            <Link to="/programs/pharmacy-courses/bpharm" className="hover:text-primary">B.Pharm online classes</Link><span aria-hidden>·</span>
             <Link to="/programs/pharmacy-courses/dpharm-1st-year" className="hover:text-primary">D.Pharm 1st year online</Link><span aria-hidden>·</span>
             <Link to="/programs" className="hover:text-primary">Browse all online courses</Link><span aria-hidden>·</span>
             <Link to="/success-stories" className="hover:text-primary">Student success stories</Link><span aria-hidden>·</span>

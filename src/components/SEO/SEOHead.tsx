@@ -59,7 +59,6 @@ export const SEOHead = ({
       <title>{fullTitle}</title>
       <meta name="title" content={fullTitle} />
       <meta name="description" content={description} />
-      {keywords && <meta name="keywords" content={keywords} />}
 
       {/* Canonical URL */}
       {canonical && <link rel="canonical" href={canonical} />}

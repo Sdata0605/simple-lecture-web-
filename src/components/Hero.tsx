@@ -92,8 +92,9 @@ export const Hero = (_props: HeroProps) => {
                 width={1920}
                 height={1080}
                 className="w-full h-full object-cover scale-105"
-                {...({ fetchpriority: index === 0 ? 'high' : 'low' } as any)}
-                loading={index === 0 ? "eager" : "lazy"}
+                {...({ fetchpriority: 'high' } as any)}
+                loading="eager"
+                decoding="async"
               />
             )}
             {/* Multi-layer gradient for depth */}

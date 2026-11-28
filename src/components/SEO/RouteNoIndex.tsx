@@ -29,7 +29,8 @@ const PRIVATE_PATH_PREFIXES = [
   "/live",
   "/timetable",
   "/enroll",
-  "/forum/group",
+  "/forum",
+  "/explore",
   "/implementation",
 ];
 
@@ -38,7 +39,15 @@ const isPrivatePath = (pathname: string) =>
 
 export const RouteNoIndex = () => {
   const { pathname } = useLocation();
-  if (!isPrivatePath(pathname)) return null;
+  // Always render robots: react-helmet-async removes a data-rh tag that no Helmet block replaces,
+  // so public pages need an explicit index,follow and private pages noindex,nofollow.
+  if (!isPrivatePath(pathname)) {
+    return (
+      <Helmet>
+        <meta name="robots" content="index, follow" />
+      </Helmet>
+    );
+  }
   return (
     <Helmet>
       <meta name="robots" content="noindex, nofollow" />

@@ -2,7 +2,7 @@
 
 export const generateOrganizationSchema = () => ({
   "@context": "https://schema.org",
-  "@type": ["EducationalOrganization", "LocalBusiness"],
+  "@type": "EducationalOrganization",
   "name": "SimpleLecture",
   "description": "India's first AI-powered learning platform for board exams, entrance tests, and skill development",
   "url": "https://simplelecture.com",
@@ -16,12 +16,6 @@ export const generateOrganizationSchema = () => ({
     "addressLocality": "Koramangala, Bangalore",
     "addressRegion": "Karnataka",
     "addressCountry": "IN"
-  },
-  "aggregateRating": {
-    "@type": "AggregateRating",
-    "ratingValue": "4.9",
-    "bestRating": "5",
-    "ratingCount": "50000"
   },
   "sameAs": [
     "https://www.facebook.com/profile.php?id=61588319520885",
