@@ -1,5 +1,5 @@
 // Admin-triggered: tells everyone on a course's "Notify me" waitlist that the
-// course is now live (one email + one SMS each), then stamps notified_at.
+// course is now live (one email each), then stamps notified_at. Email only: no SMS.
 //
 // POST { course_id: string, dry_run?: boolean, limit?: number }
 // Authorization: Bearer <admin user JWT>
@@ -9,7 +9,7 @@
 
 import { corsHeaders } from '../_shared/cors.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
-import { sendEmail, sendSms, cleanIndianPhone } from '../_shared/notifySenders.ts';
+import { sendEmail } from '../_shared/notifySenders.ts';
 
 const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
 const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -78,16 +78,14 @@ Deno.serve(async (req) => {
 
     const courseName = course.name as string;
     const courseUrl = `${SITE_URL}/course/${course.slug}/`;
-    const smsTemplateId = Deno.env.get('NETTYFISH_COURSE_LAUNCH_TEMPLATE_ID') || '';
 
     let notified = 0;
-    const failures: Array<{ id: string; email?: string; sms?: string }> = [];
+    const failures: Array<{ id: string; email?: string }> = [];
 
     for (const row of rows) {
       const profile = profileById.get(row.user_id);
       const name = (profile?.full_name || 'Student').trim();
       const email = (row.email || profile?.email || '').trim();
-      const phone = cleanIndianPhone(row.phone || profile?.phone_number);
 
       let emailRes: { ok: boolean; error?: string } = { ok: false, error: 'No email on file' };
       if (email) {
@@ -110,14 +108,7 @@ Deno.serve(async (req) => {
         );
       }
 
-      let smsRes: { ok: boolean; error?: string } = { ok: false, error: 'No phone on file' };
-      if (phone) {
-        // Must match the DLT template registered as NETTYFISH_COURSE_LAUNCH_TEMPLATE_ID.
-        const smsText = `Hello ${name}, ${courseName} is now live on Simple Lecture. Enroll here: ${courseUrl}`;
-        smsRes = await sendSms(phone, smsText, smsTemplateId);
-      }
-
-      if (emailRes.ok || smsRes.ok) {
+      if (emailRes.ok) {
         const { error: updErr } = await sb
           .from('course_waitlist')
           .update({ notified_at: new Date().toISOString() })
@@ -125,12 +116,8 @@ Deno.serve(async (req) => {
         if (updErr) console.error('notified_at update failed', row.id, updErr.message);
         else notified++;
       }
-      if (!emailRes.ok || !smsRes.ok) {
-        failures.push({
-          id: row.id,
-          ...(emailRes.ok ? {} : { email: emailRes.error }),
-          ...(smsRes.ok ? {} : { sms: smsRes.error }),
-        });
+      if (!emailRes.ok) {
+        failures.push({ id: row.id, email: emailRes.error });
       }
     }
 

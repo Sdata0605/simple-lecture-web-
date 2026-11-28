@@ -68,9 +68,6 @@ export function NotifyMeButton({
   const [status, setStatus] = useState<Status>("loading");
   const [open, setOpen] = useState(false);
   const [profileEmail, setProfileEmail] = useState<string | null>(null);
-  const [profilePhone, setProfilePhone] = useState<string | null>(null);
-  const [phoneInput, setPhoneInput] = useState("");
-  const [phoneError, setPhoneError] = useState<string | null>(null);
 
   // Is this user already on the list?
   useEffect(() => {
@@ -111,55 +108,31 @@ export function NotifyMeButton({
 
     const { data: profile } = await supabase
       .from("profiles")
-      .select("email, phone_number")
+      .select("email")
       .eq("id", user.id)
       .maybeSingle();
     setProfileEmail(profile?.email ?? null);
-    setProfilePhone(profile?.phone_number ?? null);
-    setPhoneInput("");
-    setPhoneError(null);
     setOpen(true);
   };
 
   const handleConfirm = async () => {
     if (!user) return;
 
-    let phone = profilePhone;
-    if (!phone) {
-      const digits = phoneInput.replace(/\D/g, "");
-      if (digits.length !== 10) {
-        setPhoneError("Enter a 10-digit mobile number.");
-        return;
-      }
-      phone = digits;
-    }
-
     setStatus("saving");
 
-    // Save a newly entered phone to the profile once. profiles.phone_number is
-    // unique, so this can fail if another account uses it; the waitlist row
-    // still carries the phone, so don't block the user.
-    if (!profilePhone && phone) {
-      const { error: profErr } = await supabase
-        .from("profiles")
-        .update({ phone_number: phone })
-        .eq("id", user.id);
-      if (!profErr) setProfilePhone(phone);
-      else console.warn("NotifyMe: could not save phone to profile", profErr.message);
-    }
-
+    // Email only: the alert goes to the account email.
     const { error } = await waitlist().insert({
       user_id: user.id,
       course_id: courseId,
       email,
-      phone,
+      phone: null,
     });
 
     if (!error) {
       setStatus("saved");
       setOpen(false);
       toast.success("You're on the list", {
-        description: `We'll email and text you when ${label} launches.`,
+        description: `We'll email you when ${label} launches.`,
       });
       return;
     }
@@ -204,7 +177,7 @@ export function NotifyMeButton({
           <DialogHeader>
             <DialogTitle>Get notified when {label} launches</DialogTitle>
             <DialogDescription>
-              We'll send one email and one SMS when this course opens for enrollment. No spam.
+              We'll send one email to your account address when this course opens for enrollment. No spam.
             </DialogDescription>
           </DialogHeader>
 
@@ -213,36 +186,6 @@ export function NotifyMeButton({
               <span className="text-muted-foreground">Email</span>
               <span className="font-medium break-all text-right">{email || "not available"}</span>
             </div>
-            {profilePhone ? (
-              <div className="flex justify-between gap-3">
-                <span className="text-muted-foreground">Phone</span>
-                <span className="font-medium">+91 {profilePhone}</span>
-              </div>
-            ) : (
-              <div className="space-y-1.5">
-                <Label htmlFor={`notify-phone-${courseId}`}>Mobile number for SMS</Label>
-                <Input
-                  id={`notify-phone-${courseId}`}
-                  type="tel"
-                  inputMode="numeric"
-                  maxLength={10}
-                  placeholder="10-digit mobile number"
-                  value={phoneInput}
-                  aria-invalid={!!phoneError}
-                  onChange={(e) => {
-                    setPhoneInput(e.target.value.replace(/\D/g, "").slice(0, 10));
-                    setPhoneError(null);
-                  }}
-                />
-                {phoneError ? (
-                  <p className="text-xs text-destructive">{phoneError}</p>
-                ) : (
-                  <p className="text-xs text-muted-foreground">
-                    10-digit Indian mobile number. We'll save it to your profile.
-                  </p>
-                )}
-              </div>
-            )}
           </div>
 
           <DialogFooter className="gap-2 sm:gap-0">
