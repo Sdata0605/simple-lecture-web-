@@ -111,7 +111,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
 
     // courses has no updated_at column (only created_at), so its lastmod is omitted.
     // popular_subjects and explore_by_goal have updated_at, which is used for lastmod.
-    // blog_posts has no updated_at column (only published_at and created_at), so its lastmod is omitted.
+    // blog_posts has no updated_at column, so lastmod uses published_at (the post's publish date).
     const [courses, subjects, posts, goals] = await Promise.all([
       fetchAll((from, to) =>
         supabase
@@ -133,7 +133,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
       fetchAll((from, to) =>
         supabase
           .from("blog_posts")
-          .select("slug")
+          .select("slug, published_at")
           .eq("status", "published")
           .order("slug", { ascending: true })
           .range(from, to)
@@ -168,7 +168,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
 
     const blogUrls = posts
       .filter((p) => p.slug)
-      .map((p) => url(`${BASE_URL}/blog/${p.slug}`, null, "monthly", "0.6"))
+      .map((p) => url(`${BASE_URL}/blog/${p.slug}`, dateOnly(p.published_at), "monthly", "0.6"))
       .join("\n");
 
     const goalUrls = goals

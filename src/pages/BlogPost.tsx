@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { useParams, Link, useNavigate } from "react-router-dom";
+import { useParams, Link, useNavigate, Navigate } from "react-router-dom";
 import { goHome } from "@/lib/goHome";
 import { SEOHead } from "@/components/SEO/SEOHead";
 import { Header } from "@/components/Header";
@@ -107,24 +107,9 @@ const BlogPost = () => {
     );
   }
 
+  // Removed or unpublished post: send the reader to the blog list, which shows the remaining posts.
   if (!post) {
-    return (
-      <>
-        <Header />
-        <main className="min-h-screen bg-background flex items-center justify-center">
-          <div className="text-center space-y-4">
-            <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-muted mb-2">
-              <BookOpen className="h-8 w-8 text-muted-foreground" />
-            </div>
-            <h1 className="text-2xl font-bold text-foreground">Post not found</h1>
-            <Link to="/blog">
-              <Button variant="outline"><ArrowLeft className="mr-2 h-4 w-4" /> Back to Blog</Button>
-            </Link>
-          </div>
-        </main>
-        <Footer />
-      </>
-    );
+    return <Navigate to="/blog" replace />;
   }
 
   const sections = (Array.isArray(post.sections) ? post.sections : []) as BlogSection[];
