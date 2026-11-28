@@ -103,7 +103,7 @@ const ROUTES = [
     keywords: DEFAULT_KEYWORDS,
     h1: "AI Learning for Board & Entrance Exams",
     lead:
-      "India's first AI-powered learning platform for SSLC, PUC, NEET, JEE and skill development. 24/7 AI tutors, mastery-based learning, ₹2,950/year.",
+      "AI-powered learning platform for SSLC, PUC, NEET, JEE and skill development. 24/7 AI tutors, mastery-based learning, ₹2,950/year.",
     jsonLd: [
       {
         "@context": "https://schema.org",
@@ -112,7 +112,7 @@ const ROUTES = [
         url: SITE_URL,
         logo: `${SITE_URL}/logo.png`,
         description:
-          "India's first AI-powered learning platform for board exams, entrance tests, and skill development. Courses starting at ₹2,950/year.",
+          "AI-powered learning platform for board exams, entrance tests, and skill development. Courses starting at ₹2,950/year.",
         foundingDate: "2024",
         areaServed: "IN",
         telephone: "+917353021234",
