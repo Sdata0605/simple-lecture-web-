@@ -9,21 +9,29 @@ const corsHeaders = {
 
 const BASE_URL = "https://simplelecture.com";
 
-// Public, non-auth-gated routes from src/App.tsx. Static pages get no lastmod
-// because they have no stable modification date.
+// Public URL that serves this function through the Apache proxy (public/.htaccess).
+// Sitemap index entries point here so Google reads every part from our own domain.
+const SITEMAP_URL = `${BASE_URL}/sitemap.xml`;
+
+// GET without ?part= returns a <sitemapindex>. GET with ?part=<name> returns that <urlset>.
+// /forum and /explore are noindex (src/components/SEO/RouteNoIndex.tsx), so they are not listed.
+const PARTS = ["pages", "courses", "subjects", "blog"] as const;
+type Part = (typeof PARTS)[number];
+
+// Public, non-auth-gated routes from src/App.tsx.
 // Auth-gated paths must not be added here (/reels is gated inside MobileReels, so it is excluded).
+// /forum is excluded because it is noindex.
 const STATIC_PAGES = [
-  { path: "/", changefreq: "daily", priority: "1.0" },
-  { path: "/programs", changefreq: "weekly", priority: "0.9" },
-  { path: "/forum", changefreq: "daily", priority: "0.7" },
-  { path: "/about", changefreq: "monthly", priority: "0.7" },
-  { path: "/contact", changefreq: "monthly", priority: "0.6" },
-  { path: "/support", changefreq: "monthly", priority: "0.6" },
-  { path: "/privacy", changefreq: "monthly", priority: "0.4" },
-  { path: "/terms", changefreq: "monthly", priority: "0.4" },
-  { path: "/blog", changefreq: "weekly", priority: "0.7" },
-  { path: "/how-it-works", changefreq: "monthly", priority: "0.6" },
-  { path: "/success-stories", changefreq: "monthly", priority: "0.6" },
+  "/",
+  "/programs",
+  "/about",
+  "/contact",
+  "/support",
+  "/privacy",
+  "/terms",
+  "/blog",
+  "/how-it-works",
+  "/success-stories",
 ];
 
 // Programmatic SEO landing pages (/learn/:slug).
@@ -73,17 +81,23 @@ function dateOnly(value: string | null | undefined): string | null {
   return value ? String(value).split("T")[0] : null;
 }
 
-function url(
-  loc: string,
-  lastmod: string | null,
-  changefreq: string,
-  priority: string
-): string {
+// One <url> entry. changefreq and priority are intentionally not emitted (Google ignores them).
+function url(loc: string, lastmod: string | null): string {
   // Apache redirects folder URLs without the slash, so every page location must end with "/"
   // (the homepage already does). Keep in sync with src/lib/seo/canonical.ts.
   const pageLoc = loc.endsWith("/") || /\.(png|jpe?g|gif|webp|avif|svg|ico|xml|txt|json|js|css|pdf|webmanifest)$/i.test(loc) ? loc : loc + "/";
   const lastmodTag = lastmod ? `\n    <lastmod>${escapeXml(lastmod)}</lastmod>` : "";
-  return `  <url>\n    <loc>${escapeXml(pageLoc)}</loc>${lastmodTag}\n    <changefreq>${changefreq}</changefreq>\n    <priority>${priority}</priority>\n  </url>`;
+  return `  <url>\n    <loc>${escapeXml(pageLoc)}</loc>${lastmodTag}\n  </url>`;
+}
+
+function xmlResponse(body: string): Response {
+  return new Response(body, {
+    headers: {
+      ...corsHeaders,
+      "Content-Type": "application/xml; charset=utf-8",
+      "Cache-Control": "public, max-age=3600",
+    },
+  });
 }
 
 function unavailable(): Response {
@@ -98,9 +112,107 @@ function unavailable(): Response {
   });
 }
 
+function notFound(): Response {
+  return new Response("Unknown sitemap part.", {
+    status: 404,
+    headers: {
+      ...corsHeaders,
+      "Content-Type": "text/plain; charset=utf-8",
+      "Cache-Control": "no-store",
+    },
+  });
+}
+
+// The index needs no database access; it only lists the parts.
+function sitemapIndex(): string {
+  const entries = PARTS.map(
+    (part) => `  <sitemap>\n    <loc>${escapeXml(`${SITEMAP_URL}?part=${part}`)}</loc>\n  </sitemap>`
+  ).join("\n");
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${entries}
+</sitemapindex>`;
+}
+
+// Builds one <urlset>. Only the requested part's query runs.
+async function buildUrlset(supabase: ReturnType<typeof createClient>, part: Part): Promise<string> {
+  let urls: string[];
+
+  switch (part) {
+    case "pages": {
+      urls = [
+        ...STATIC_PAGES.map((path) => url(`${BASE_URL}${path}`, null)),
+        ...LANDING_SLUGS.map((slug) => url(`${BASE_URL}/learn/${slug}`, null)),
+      ];
+      break;
+    }
+    case "courses": {
+      const courses = await fetchAll((from, to) =>
+        supabase
+          .from("courses")
+          .select("slug, is_coming_soon")
+          .eq("is_active", true)
+          .order("sequence_order", { ascending: true })
+          .order("id", { ascending: true })
+          .range(from, to)
+      );
+      // courses has no updated_at column (only created_at), so lastmod is omitted.
+      // Coming Soon courses (is_coming_soon = true) have no public course page to index.
+      urls = courses
+        .filter((c) => c.slug && !c.is_coming_soon)
+        .map((c) => url(`${BASE_URL}/course/${c.slug}`, null));
+      break;
+    }
+    case "subjects": {
+      const subjects = await fetchAll((from, to) =>
+        supabase
+          .from("popular_subjects")
+          .select("slug, updated_at")
+          .eq("is_active", true)
+          .order("slug", { ascending: true })
+          .range(from, to)
+      );
+      urls = subjects
+        .filter((s) => s.slug)
+        .map((s) => url(`${BASE_URL}/subject/${s.slug}`, dateOnly(s.updated_at)));
+      break;
+    }
+    case "blog": {
+      // blog_posts has no updated_at column, so lastmod uses published_at (the post's publish date).
+      const posts = await fetchAll((from, to) =>
+        supabase
+          .from("blog_posts")
+          .select("slug, published_at")
+          .eq("status", "published")
+          .order("slug", { ascending: true })
+          .range(from, to)
+      );
+      urls = posts
+        .filter((p) => p.slug)
+        .map((p) => url(`${BASE_URL}/blog/${p.slug}`, dateOnly(p.published_at)));
+      break;
+    }
+  }
+
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${urls.join("\n")}
+</urlset>`;
+}
+
 Deno.serve(async (req: Request): Promise<Response> => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
+  }
+
+  const part = new URL(req.url).searchParams.get("part");
+
+  if (part === null) {
+    return xmlResponse(sitemapIndex());
+  }
+
+  if (!(PARTS as readonly string[]).includes(part)) {
+    return notFound();
   }
 
   try {
@@ -109,90 +221,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
       Deno.env.get("SUPABASE_ANON_KEY")!
     );
 
-    // courses has no updated_at column (only created_at), so its lastmod is omitted.
-    // popular_subjects and explore_by_goal have updated_at, which is used for lastmod.
-    // blog_posts has no updated_at column, so lastmod uses published_at (the post's publish date).
-    const [courses, subjects, posts, goals] = await Promise.all([
-      fetchAll((from, to) =>
-        supabase
-          .from("courses")
-          .select("slug")
-          .eq("is_active", true)
-          .order("sequence_order", { ascending: true })
-          .order("id", { ascending: true })
-          .range(from, to)
-      ),
-      fetchAll((from, to) =>
-        supabase
-          .from("popular_subjects")
-          .select("slug, updated_at")
-          .eq("is_active", true)
-          .order("slug", { ascending: true })
-          .range(from, to)
-      ),
-      fetchAll((from, to) =>
-        supabase
-          .from("blog_posts")
-          .select("slug, published_at")
-          .eq("status", "published")
-          .order("slug", { ascending: true })
-          .range(from, to)
-      ),
-      fetchAll((from, to) =>
-        supabase
-          .from("explore_by_goal")
-          .select("slug, updated_at")
-          .eq("is_active", true)
-          .order("slug", { ascending: true })
-          .range(from, to)
-      ),
-    ]);
-
-    const staticUrls = STATIC_PAGES.map((p) =>
-      url(`${BASE_URL}${p.path}`, null, p.changefreq, p.priority)
-    ).join("\n");
-
-    const landingUrls = LANDING_SLUGS.map((slug) =>
-      url(`${BASE_URL}/learn/${slug}`, null, "weekly", "0.85")
-    ).join("\n");
-
-    const courseUrls = courses
-      .filter((c) => c.slug)
-      .map((c) => url(`${BASE_URL}/course/${c.slug}`, null, "weekly", "0.8"))
-      .join("\n");
-
-    const subjectUrls = subjects
-      .filter((s) => s.slug)
-      .map((s) => url(`${BASE_URL}/subject/${s.slug}`, dateOnly(s.updated_at), "weekly", "0.75"))
-      .join("\n");
-
-    const blogUrls = posts
-      .filter((p) => p.slug)
-      .map((p) => url(`${BASE_URL}/blog/${p.slug}`, dateOnly(p.published_at), "monthly", "0.6"))
-      .join("\n");
-
-    const goalUrls = goals
-      .filter((g) => g.slug)
-      .map((g) => url(`${BASE_URL}/explore/${g.slug}`, dateOnly(g.updated_at), "weekly", "0.7"))
-      .join("\n");
-
-    const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${staticUrls}
-${landingUrls}
-${courseUrls}
-${subjectUrls}
-${goalUrls}
-${blogUrls}
-</urlset>`;
-
-    return new Response(sitemap, {
-      headers: {
-        ...corsHeaders,
-        "Content-Type": "application/xml; charset=utf-8",
-        "Cache-Control": "public, max-age=3600",
-      },
-    });
+    return xmlResponse(await buildUrlset(supabase, part as Part));
   } catch (err) {
     console.error("Sitemap generation error:", err);
     return unavailable();
