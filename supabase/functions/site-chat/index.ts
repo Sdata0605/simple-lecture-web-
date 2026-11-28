@@ -5,8 +5,12 @@
 // POST { action, ... }
 //   ask     { question, sessionId, history? } -> { answer, model, sources, remaining, limit }
 //   usage   { sessionId }                     -> { remaining, limit }   (does not count a question)
-//   reindex (admin only)                      -> rebuilds site_chat_chunks from courses, subjects,
-//                                                 blog posts and pages.json (static page copy)
+//   reindex (admin JWT, or the service-role key) -> rebuilds site_chat_chunks (~800-char chunks) from
+//                                                 active courses (+ subjects, FAQs, offers, languages,
+//                                                 free preview), subjects, blog posts (incl. sections),
+//                                                 support FAQs and pages.json (static page copy, built
+//                                                 by scripts/build-site-chat-pages.mjs). Re-runnable:
+//                                                 upserts, then deletes rows from earlier runs.
 //
 // The OpenRouter key is read from ai_settings.ai_api_config.openrouter_api_key (set in Admin > Settings),
 // the same lookup the AI teacher uses. Models are tried in the order given in ./models.ts.
@@ -40,7 +44,7 @@ const REFUSAL = "Sorry, I can only answer questions about SimpleLecture, its cou
 const SYSTEM_PROMPT = `You are "SimpleLecture AI", the help assistant on the SimpleLecture website (simplelecture.com), an Indian online learning platform with AI lectures, AI doubt solving, tests and courses for boards and entrance exams.
 
 Rules:
-1. Only answer questions about SimpleLecture: its website, courses, subjects, prices, offers, enrolment, payments, account, features, blog articles, policies and how the site works.
+1. Only answer questions about SimpleLecture: its website, courses, subjects, prices, offers, enrolment, free preview, payments, features, blog articles, policies and how each page of the site works. You are not an account or technical-support bot: for account, login or technical problems, point to the Support page (${SITE}/support/).
 2. For anything else (general knowledge, homework or subject questions, coding, news, other companies, personal advice), reply with exactly this one line and nothing more: "${REFUSAL}"
 3. Use ONLY the facts in the WEBSITE CONTEXT below. Never invent courses, prices, dates, discounts, phone numbers or emails. If the context does not contain the answer, say you are not sure and suggest the Contact page (${SITE}/contact/) or the Support page (${SITE}/support/).
 4. Prices are in Indian rupees (₹). Quote them exactly as given in the context.
@@ -102,7 +106,11 @@ async function takeQuestion(b: { primary: string; ip: string | null }): Promise<
   if (b.ip && (await usedToday(b.ip)) >= IP_DAILY_LIMIT) {
     throw new ChatError(429, "DAILY_LIMIT", "Daily question limit reached. Please come back tomorrow.");
   }
-  const { data, error } = await sb.rpc("site_chat_take", { p_bucket: b.primary, p_limit: DAILY_LIMIT });
+  let { data, error } = await sb.rpc("site_chat_take", { p_bucket: b.primary, p_limit: DAILY_LIMIT });
+  if (error) {
+    console.warn("[site-chat] rate limit rpc failed, retrying", error.message);
+    ({ data, error } = await sb.rpc("site_chat_take", { p_bucket: b.primary, p_limit: DAILY_LIMIT }));
+  }
   if (error) throw new Error("rate limit: " + error.message);
   const n = data as number;
   if (n < 0) throw new ChatError(429, "DAILY_LIMIT", "Daily question limit reached. Please come back tomorrow.");
@@ -142,16 +150,17 @@ async function retrieve(key: string, question: string): Promise<Hit[]> {
   } catch (e) {
     console.warn("[site-chat] embed failed, keyword-only search", String(e).slice(0, 200));
   }
-  const { data, error } = await sb.rpc("search_site_chat_chunks", {
-    p_query_text: question,
-    p_query_embedding: emb,
-    p_match_count: 6,
-  });
-  if (error) {
-    console.error("[site-chat] search error", error.message);
-    return [];
+  // One retry: a transient PostgREST/DB hiccup otherwise leaves the model with no context at all.
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    const { data, error } = await sb.rpc("search_site_chat_chunks", {
+      p_query_text: question,
+      p_query_embedding: emb,
+      p_match_count: 6,
+    });
+    if (!error) return (data || []) as Hit[];
+    console.error(`[site-chat] search error (attempt ${attempt})`, error.message);
   }
-  return (data || []) as Hit[];
+  return [];
 }
 
 // ---------------------------------------------------------------- model chain
@@ -248,69 +257,168 @@ async function usage(req: Request, body: any) {
 // ---------------------------------------------------------------- indexing
 interface Doc { source_type: "course" | "subject" | "blog" | "page"; source_id: string; title: string; url: string | null; text: string }
 
-const clean = (s: unknown) => (typeof s === "string" ? s.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim() : "");
+const clean = (s: unknown) =>
+  typeof s === "string"
+    ? s.replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/[ \t]+/g, " ").replace(/\s*\n\s*/g, "\n").trim()
+    : "";
 
-function split(text: string, max = 1200): string[] {
-  if (text.length <= max) return [text];
+const CHUNK_CHARS = 800;
+
+/** Splits text into ~max-char chunks on line/sentence boundaries; hard-splits very long sentences. */
+function split(text: string, max = CHUNK_CHARS): string[] {
+  const t = text.trim();
+  if (t.length <= max) return t ? [t] : [];
+  const parts: string[] = [];
+  // Lines first; only an over-long line is cut at sentence ends (so "incl. GST" stays on one line).
+  const pieces = t.split(/\n+/).flatMap((line) => (line.length > max ? line.split(/(?<=[.!?।])\s+/) : [line]));
+  for (const p of pieces) {
+    let rest = p.trim();
+    while (rest.length > max) {
+      let cut = rest.lastIndexOf(" ", max);
+      if (cut < max * 0.5) cut = max;
+      parts.push(rest.slice(0, cut).trim());
+      rest = rest.slice(cut).trim();
+    }
+    if (rest) parts.push(rest);
+  }
   const out: string[] = [];
   let buf = "";
-  for (const part of text.split(/(?<=[.!?\n])\s+/)) {
-    if ((buf + " " + part).length > max && buf) { out.push(buf.trim()); buf = ""; }
-    buf += (buf ? " " : "") + part;
+  for (const part of parts) {
+    if (buf && (buf + "\n" + part).length > max) { out.push(buf); buf = ""; }
+    buf = buf ? buf + "\n" + part : part;
   }
-  if (buf.trim()) out.push(buf.trim());
+  if (buf) out.push(buf);
   return out;
 }
 
-const rupees = (n: unknown) => (typeof n === "number" ? (n === 0 ? "Free" : `₹${n.toLocaleString("en-IN")}`) : null);
+const rupees = (n: unknown) => {
+  const v = typeof n === "string" ? Number(n) : n;
+  return typeof v === "number" && Number.isFinite(v) ? (v === 0 ? "Free" : `₹${v.toLocaleString("en-IN")}`) : null;
+};
+const strList = (v: unknown): string[] =>
+  Array.isArray(v)
+    ? v.map((x) => (typeof x === "string" ? x : clean((x as any)?.title ?? (x as any)?.text ?? (x as any)?.name ?? ""))).map(clean).filter(Boolean)
+    : [];
 
 async function collectDocs(): Promise<Doc[]> {
   const docs: Doc[] = [];
 
   const { data: courses, error: cErr } = await sb
     .from("courses")
-    .select("id, name, slug, category, short_description, description, detailed_description, price_inr, original_price_inr, offer_active, offer_price_inr, duration_months, is_coming_soon, ai_tutoring_enabled, live_classes_enabled")
+    .select("id, name, slug, category, short_description, description, detailed_description, what_you_learn, course_includes, price_inr, original_price_inr, offer_active, offer_price_inr, offer_content, batch_info, duration_months, is_coming_soon, ai_tutoring_enabled, live_classes_enabled, available_languages, language_topup_price, free_preview_ai_limit, free_preview_doubts_limit")
     .eq("is_active", true)
     .is("restricted_to_user_id", null)
+    .order("sequence_order")
     .limit(1000);
   if (cErr) throw new Error("courses: " + cErr.message);
-  for (const c of courses || []) {
-    const lines = [
-      `Course: ${c.name}`,
-      c.category ? `Category: ${c.category}` : "",
-      rupees(c.price_inr) ? `Price: ${rupees(c.price_inr)} (incl. GST)` : "",
-      c.original_price_inr && c.original_price_inr !== c.price_inr ? `Original price: ${rupees(c.original_price_inr)}` : "",
-      c.offer_active && c.offer_price_inr != null ? `Current offer price: ${rupees(c.offer_price_inr)}` : "",
-      c.duration_months ? `Duration: ${c.duration_months} months` : "",
-      c.is_coming_soon ? "Status: coming soon (not open for enrolment yet)" : "",
-      c.ai_tutoring_enabled ? "Includes AI tutoring." : "",
-      c.live_classes_enabled ? "Live classes available." : "",
-      clean(c.short_description),
-      clean(c.description),
-      clean(c.detailed_description).slice(0, 3000),
-    ].filter(Boolean);
-    docs.push({ source_type: "course", source_id: c.id, title: c.name, url: `/course/${c.slug}/`, text: lines.join("\n") });
-  }
+  const courseIds = (courses || []).map((c: any) => c.id);
 
   const { data: subjects, error: sErr } = await sb
     .from("popular_subjects").select("id, name, slug, description").eq("is_active", true).limit(1000);
   if (sErr) throw new Error("subjects: " + sErr.message);
+  const subjectById = new Map((subjects || []).map((s: any) => [s.id, s]));
+
+  const [{ data: links }, { data: faqs }, { data: freeCh }] = await Promise.all([
+    sb.from("course_subjects").select("course_id, subject_id, display_order").in("course_id", courseIds).order("display_order"),
+    sb.from("course_faqs").select("course_id, question, answer, display_order").in("course_id", courseIds).order("display_order"),
+    sb.from("course_free_access_chapters").select("course_id, subject_id").in("course_id", courseIds),
+  ]);
+  const courseById = new Map((courses || []).map((c: any) => [c.id, c]));
+  const subjectsOfCourse = new Map<string, string[]>();
+  const coursesOfSubject = new Map<string, string[]>();
+  for (const l of links || []) {
+    const s: any = subjectById.get(l.subject_id);
+    const c: any = courseById.get(l.course_id);
+    if (!s || !c) continue;
+    subjectsOfCourse.set(c.id, [...(subjectsOfCourse.get(c.id) || []), clean(s.name)]);
+    coursesOfSubject.set(s.id, [...(coursesOfSubject.get(s.id) || []), `${c.name} (/course/${c.slug}/)`]);
+  }
+
+  for (const c of courses || []) {
+    const subj = subjectsOfCourse.get(c.id) || [];
+    const offerOn = c.offer_active && c.offer_price_inr != null;
+    const oc = (c.offer_content || {}) as any;
+    const bi = (c.batch_info || {}) as any;
+    const freeChapters = (freeCh || []).filter((f: any) => f.course_id === c.id).length;
+    const includes = [...strList(c.course_includes), ...(bi.enabled ? strList(bi.features) : [])];
+    const lines = [
+      `Course: ${c.name}`,
+      `Course page: ${SITE}/course/${c.slug}/ (slug: ${c.slug})`,
+      c.category ? `Category: ${c.category}` : "",
+      c.is_coming_soon
+        ? "Status: Coming soon. Not open for enrolment yet; students can tap \"Notify me\" on the course card or page to be told when it opens."
+        : "Status: Open for enrolment.",
+      rupees(c.price_inr) ? `Price: ${rupees(c.price_inr)} (incl. GST)` : "",
+      c.original_price_inr && c.original_price_inr !== c.price_inr ? `Original (strikethrough) price: ${rupees(c.original_price_inr)} (incl. GST)` : "",
+      offerOn
+        ? `Live offer${oc.label ? ` "${clean(oc.label)}"` : ""}: ${rupees(c.offer_price_inr)} incl. GST` +
+          (oc.base_price_inr && oc.gst_percent ? ` (${rupees(oc.base_price_inr)} + ${oc.gst_percent}% GST)` : "") +
+          (oc.banner_subtitle ? `. ${clean(oc.banner_subtitle)}` : "")
+        : "",
+      c.duration_months ? `Duration: ${c.duration_months} months` : "",
+      bi.enabled && bi.validity ? `Batch validity: ${clean(bi.validity)}` : "",
+      subj.length ? `Subjects in this course: ${subj.join(", ")}` : "",
+      bi.enabled && strList(bi.subjects).length ? `Batch subjects: ${strList(bi.subjects).join(", ")}` : "",
+      // Site owner (2026-11-28): course lessons are in English only; Kannada lessons are not provided,
+      // even where courses.available_languages still lists other languages.
+      "Lesson language: English. Course lessons are not provided in Kannada.",
+      freeChapters > 0
+        ? `Free preview: ${freeChapters} chapter${freeChapters > 1 ? "s" : ""} can be tried free before buying at ${SITE}/course/${c.slug}/preview/` +
+          (c.free_preview_ai_limit || c.free_preview_doubts_limit
+            ? `, including ${c.free_preview_ai_limit || 0} free AI teacher questions and ${c.free_preview_doubts_limit || 0} free doubt questions.`
+            : ".")
+        : "",
+      c.ai_tutoring_enabled ? "Includes AI tutoring." : "",
+      c.live_classes_enabled ? "Live classes available." : "",
+      includes.length ? `Course includes: ${includes.join("; ")}` : "",
+      strList(c.what_you_learn).length ? `What you will learn: ${strList(c.what_you_learn).join("; ")}` : "",
+      c.is_coming_soon
+        ? ""
+        : `How to enrol: on the course page tap "Enroll Now", fill in your email and phone number, apply a promo code if you have one, accept the terms and complete the online payment (enrol page: ${SITE}/enroll/${c.slug}).`,
+      clean(c.short_description),
+      clean(c.description),
+      clean(c.detailed_description).slice(0, 5000),
+    ].filter(Boolean);
+    const cf = (faqs || []).filter((f: any) => f.course_id === c.id);
+    if (cf.length) lines.push("FAQs:", ...cf.map((f: any) => `Q: ${clean(f.question)}\nA: ${clean(f.answer)}`));
+    docs.push({ source_type: "course", source_id: c.id, title: c.name, url: `/course/${c.slug}/`, text: lines.join("\n") });
+  }
+
   for (const s of subjects || []) {
+    const inCourses = coursesOfSubject.get(s.id) || [];
     docs.push({
-      source_type: "subject", source_id: s.id, title: s.name, url: `/subject/${s.slug}/`,
-      text: [`Subject: ${s.name}`, clean(s.description)].filter(Boolean).join("\n"),
+      source_type: "subject", source_id: s.id, title: clean(s.name), url: `/subject/${s.slug}/`,
+      text: [
+        `Subject: ${clean(s.name)} (page: ${SITE}/subject/${s.slug}/, slug: ${s.slug})`,
+        inCourses.length ? `Part of these courses: ${inCourses.join(", ")}` : "",
+        clean(s.description),
+      ].filter(Boolean).join("\n"),
     });
   }
 
   const { data: posts, error: bErr } = await sb
-    .from("blog_posts").select("id, title, slug, meta_description, keywords").eq("status", "published").limit(2000);
+    .from("blog_posts").select("id, title, slug, meta_description, keywords, sections").eq("status", "published").limit(2000);
   if (bErr) throw new Error("blog: " + bErr.message);
   for (const p of posts || []) {
+    const secs = (Array.isArray(p.sections) ? p.sections : [])
+      .map((s: any) => [clean(s?.heading), clean(s?.content)].filter(Boolean).join("\n"))
+      .filter(Boolean);
     docs.push({
       source_type: "blog", source_id: p.id, title: p.title, url: `/blog/${p.slug}/`,
-      text: [`Blog article: ${p.title}`, clean(p.meta_description), Array.isArray(p.keywords) ? `Keywords: ${p.keywords.join(", ")}` : ""]
+      text: [`Blog article: ${p.title}`, clean(p.meta_description), Array.isArray(p.keywords) ? `Keywords: ${p.keywords.join(", ")}` : "", ...secs]
         .filter(Boolean).join("\n"),
     });
+  }
+
+  const { data: sfaq } = await sb
+    .from("support_faqs").select("category, question, answer, display_order").eq("is_active", true).order("display_order").limit(500);
+  const byCat = new Map<string, string[]>();
+  for (const f of sfaq || []) {
+    const k = f.category || "general";
+    byCat.set(k, [...(byCat.get(k) || []), `Q: ${clean(f.question)}\nA: ${clean(f.answer)}`]);
+  }
+  for (const [cat, qa] of byCat) {
+    docs.push({ source_type: "page", source_id: `support-faq-${cat}`, title: `Help centre FAQ: ${cat}`, url: "/support/", text: qa.join("\n") });
   }
 
   for (const p of pages as { id: string; title: string; url: string; text: string }[]) {
@@ -319,18 +427,43 @@ async function collectDocs(): Promise<Doc[]> {
   return docs;
 }
 
-async function reindex(req: Request) {
+/** Admin users (JWT + has_role admin) or a server-side caller holding the project's service-role key. */
+async function assertReindexCaller(req: Request) {
   const token = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
+  const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
+  if (serviceKey && token === serviceKey) return;
+  // The legacy service_role JWT may differ from the runtime's injected key: accept it only if PostgREST
+  // lets it run search_site_chat_chunks (EXECUTE is granted to service_role only), so Supabase itself
+  // checks the signature and role.
+  try {
+    const payload = JSON.parse(atob(token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")));
+    if (payload?.role === "service_role") {
+      const r = await fetch(`${Deno.env.get("SUPABASE_URL")}/rest/v1/rpc/search_site_chat_chunks`, {
+        method: "POST",
+        headers: { apikey: token, Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ p_query_text: "simplelecture", p_query_embedding: null, p_match_count: 1 }),
+        signal: AbortSignal.timeout(8000),
+      });
+      await r.body?.cancel();
+      if (r.ok) return;
+    }
+  } catch { /* not a JWT: fall through to the admin-user check */ }
   const { data: u } = await sb.auth.getUser(token);
   if (!u?.user) throw new ChatError(401, "UNAUTHORIZED", "Sign in as an admin.");
   const { data: isAdmin } = await sb.rpc("has_role", { _user_id: u.user.id, _role: "admin" });
   if (!isAdmin) throw new ChatError(403, "FORBIDDEN", "Admins only");
+}
 
+async function reindex(req: Request) {
+  await assertReindexCaller(req);
+
+  const runAt = new Date().toISOString();
   const docs = await collectDocs();
   const rows = docs.flatMap((d) =>
     split(d.text).map((content, i) => ({
-      source_type: d.source_type, source_id: d.source_id, chunk_index: i, title: d.title, url: d.url, content,
-      embedding: null as string | null, updated_at: new Date().toISOString(),
+      source_type: d.source_type, source_id: d.source_id, chunk_index: i, title: d.title, url: d.url,
+      content: i === 0 ? content : `${d.title} (continued)\n${content}`,
+      embedding: null as string | null, updated_at: runAt,
     }))
   );
 
@@ -346,16 +479,21 @@ async function reindex(req: Request) {
     }
   }
 
-  const { error: delErr } = await sb.from("site_chat_chunks").delete().not("id", "is", null);
-  if (delErr) throw new Error("clear: " + delErr.message);
+  // Re-runnable without an empty window: upsert this run's rows, then drop rows this run did not touch.
   for (let i = 0; i < rows.length; i += 200) {
-    const { error } = await sb.from("site_chat_chunks").insert(rows.slice(i, i + 200));
-    if (error) throw new Error("insert: " + error.message);
+    const { error } = await sb.from("site_chat_chunks")
+      .upsert(rows.slice(i, i + 200), { onConflict: "source_type,source_id,chunk_index" });
+    if (error) throw new Error("upsert: " + error.message);
   }
+  const { error: delErr } = await sb.from("site_chat_chunks").delete().lt("updated_at", runAt);
+  if (delErr) throw new Error("clear stale: " + delErr.message);
+
   const counts: Record<string, number> = {};
+  const chunkCounts: Record<string, number> = {};
   for (const d of docs) counts[d.source_type] = (counts[d.source_type] || 0) + 1;
-  console.log(`[site-chat] reindexed ${rows.length} chunks`, counts, { embedded });
-  return json({ ok: true, chunks: rows.length, documents: counts, embedded });
+  for (const r of rows) chunkCounts[r.source_type] = (chunkCounts[r.source_type] || 0) + 1;
+  console.log(`[site-chat] reindexed ${rows.length} chunks`, counts, chunkCounts, { embedded });
+  return json({ ok: true, chunks: rows.length, documents: counts, chunksBySource: chunkCounts, embedded });
 }
 
 // ---------------------------------------------------------------- server
