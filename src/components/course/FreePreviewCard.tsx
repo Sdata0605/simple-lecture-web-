@@ -14,7 +14,7 @@ export function FreePreviewCard({ courseSlug, chapterCount, copy }: Props) {
   if (chapterCount <= 0) return null;
 
   const handleClick = () => {
-    navigate(`/course/${courseSlug}/preview/`);
+    navigate(`/course/${courseSlug}/learn/`);
   };
 
   return (

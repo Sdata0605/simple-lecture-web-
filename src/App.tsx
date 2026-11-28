@@ -4,7 +4,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route, Navigate, useLocation, useNavigate } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate, useLocation, useNavigate, useParams } from "react-router-dom";
 import { mcLog, getNavType } from "@/lib/debug/myCoursesLogger";
 import { HelmetProvider } from 'react-helmet-async';
 import { queryClient } from "@/lib/queryClient";
@@ -121,7 +121,11 @@ const Profile = lazyWithRetry(() => import("./pages/Profile"));
 // Course & Learning pages
 const LegacyLearningRedirect = lazyWithRetry(() => import("./pages/LegacyLearningRedirect"));
 const CourseLearningRoute = lazyWithRetry(() => import("./pages/CourseLearningRoute"));
-const CoursePreview = lazyWithRetry(() => import("./pages/CoursePreviewRoute"));
+// Old free-preview URL: send it to the readable learning route (same content, URL follows the tabs).
+const PreviewRedirect = () => {
+  const { slug } = useParams<{ slug: string }>();
+  return <Navigate to={`/course/${slug}/learn/`} replace />;
+};
 const MyCourses = lazyWithRetry(() => import("./pages/MyCourses"));
 const Programs = lazyWithRetry(() => import("./pages/Programs"));
 const ProgramDetail = lazyWithRetry(() => import("./pages/ProgramDetail"));
@@ -358,7 +362,7 @@ const App = () => (
                 <Route path="/my-courses" element={<MyCourses />} />
                 {/* Course detail route - new SEO-friendly path */}
                 <Route path="/course/:slug" element={<ProgramDetail />} />
-                <Route path="/course/:slug/preview" element={<CoursePreview />} />
+                <Route path="/course/:slug/preview" element={<PreviewRedirect />} />
                 {/* Readable learning URLs: /course/<course>/<subject>/<tab>/ ("learn" = no subject yet) */}
                 <Route path="/course/:slug/:subjectSlug" element={<CourseLearningRoute />} />
                 <Route path="/course/:slug/:subjectSlug/:tabSlug" element={<CourseLearningRoute />} />

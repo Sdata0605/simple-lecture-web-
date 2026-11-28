@@ -203,7 +203,7 @@ export const MobileHomeContent = () => {
                   size="sm"
                   variant="outline"
                   className="bg-white/10 text-white border border-white/40 hover:bg-white/20 hover:text-white text-xs h-8 px-2.5"
-                  onClick={() => navigate("/course/class-10-sslc-karnataka/preview/")}
+                  onClick={() => navigate("/course/class-10-sslc-karnataka/learn/")}
                 >
                   Free Preview
                 </Button>
