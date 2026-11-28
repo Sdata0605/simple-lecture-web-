@@ -277,9 +277,17 @@ export default function Learning({
   const [chapterTab, setChapterTab] = useState<string | null>(null);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(initialTab === 'ai-assistant');
   const [activeTab, setActiveTab] = useState<string>(initialTab);
-  // True until a ?topic= / ?chapter= deep link from the URL has been applied to state.
+  // Chapter / topic deep link: path segments on the readable route (.../<tab>/<chapter>/<topic>/),
+  // query params (?chapter=&topic=, slugs or ids) on the old /learning route.
+  const urlChapterParam = (slugRoute ? params.chapterSlug : null) ?? searchParams.get('chapter');
+  const urlTopicParam = (slugRoute ? params.topicSlug : null) ?? searchParams.get('topic');
+  const urlDeepLinkKey = `${urlChapterParam ?? ''}|${urlTopicParam ?? ''}`;
+  // The chapter/topic key last applied from (or written to) the URL, so a stale URL
+  // never overrides a fresh click while the URL sync catches up.
+  const appliedDeepLinkKeyRef = useRef<string | null>(null);
+  // True until a chapter / topic deep link from the URL has been applied to state.
   // The URL sync below waits for it so the deep link is not dropped on load.
-  const deepLinkPendingRef = useRef<boolean>(!!(searchParams.get('topic') || searchParams.get('chapter')));
+  const deepLinkPendingRef = useRef<boolean>(!!(urlTopicParam || urlChapterParam));
   const urlSyncEnabled = slugRoute || (!previewMode && !!params.courseId);
   const [mobileStep, setMobileStep] = useState<'subjects' | 'chapters' | 'content'>('subjects');
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
@@ -375,10 +383,10 @@ export default function Learning({
     if (mobileStepInitRef.current || !isMobile || !learningData?.subjects?.length || urlSubjectSlug) return;
     mobileStepInitRef.current = true;
     if (!selectedSubjectId) return;
-    const hasDeepLink = !!(searchParams.get('topic') || searchParams.get('chapter'));
+    const hasDeepLink = !!(urlTopicParam || urlChapterParam);
     const lockedTabLink = previewMode && !FREE_PREVIEW_TABS.has(activeTab);
     setMobileStep(activeTab === 'pyqs' || hasDeepLink || lockedTabLink ? 'content' : 'chapters');
-  }, [learningData?.subjects, selectedSubjectId, isMobile, activeTab, searchParams, urlSubjectSlug, previewMode]);
+  }, [learningData?.subjects, selectedSubjectId, isMobile, activeTab, urlTopicParam, urlChapterParam, urlSubjectSlug, previewMode]);
 
   // Validate the subject from the URL once subjects load. Desktop falls back to the first subject.
   useEffect(() => {
@@ -398,17 +406,20 @@ export default function Learning({
     if (!isMobile) setSelectedSubjectId(learningData.subjects[0].id);
   }, [learningData?.subjects, selectedSubjectId, isMobile]);
 
-  // Auto-select chapter / topic from ?chapter= / ?topic= once chapter data is available (deep link).
+  // Auto-select chapter / topic from the URL once chapter data is available (deep link).
   useEffect(() => {
-    const topicParam = searchParams.get('topic');
-    const chapterParam = searchParams.get('chapter');
+    const topicParam = urlTopicParam;
+    const chapterParam = urlChapterParam;
     if (!topicParam && !chapterParam) {
       deepLinkPendingRef.current = false;
+      appliedDeepLinkKeyRef.current = urlDeepLinkKey;
       return;
     }
+    if (appliedDeepLinkKeyRef.current === urlDeepLinkKey) return;
     if (urlSubjectSlug || chaptersLoading) return;
     if (!chapters || !(chapters as any[]).length) {
       deepLinkPendingRef.current = false;
+      appliedDeepLinkKeyRef.current = urlDeepLinkKey;
       return;
     }
 
@@ -440,30 +451,36 @@ export default function Learning({
       }
     }
     deepLinkPendingRef.current = false;
-  }, [chapters, chaptersLoading, searchParams, isMobile, selectedTopic, selectedChapter, urlSubjectSlug]);
+    appliedDeepLinkKeyRef.current = urlDeepLinkKey;
+  }, [chapters, chaptersLoading, urlTopicParam, urlChapterParam, urlDeepLinkKey, isMobile, selectedTopic, selectedChapter, urlSubjectSlug]);
 
   // Reflect the selected subject, tab, chapter and topic in the URL (replace, so Back is not cluttered).
-  // Shape: /learning/:courseId/:subjectId/:tab?topic=<id>|chapter=<id>. Default tab "videos" is omitted.
+  // Readable: /course/<course>/<subject>/<tab>/<chapter-slug>/<topic-slug>/.
+  // Old shape: /learning/:courseId/:subjectId/:tab?topic=<id>|chapter=<id>. Default tab "videos" is omitted.
   useEffect(() => {
     if (!urlSyncEnabled || courseLoading || !learningData || deepLinkPendingRef.current || urlSubjectSlug) return;
     const qs = new URLSearchParams(location.search);
     ['subject', 'tab', 'topic', 'chapter'].forEach((k) => qs.delete(k));
     let path: string;
+    let syncedKey = '|';
     if (routeCourseSlug) {
-      // Readable: /course/<course-slug>/<subject-slug>/<tab-slug>/?chapter=<slug>&topic=<slug>
+      // Readable: /course/<course-slug>/<subject-slug>/<tab-slug>/<chapter-slug>/<topic-slug>/
       const subjectSlug = learningData.subjects?.find((s: any) => s.id === selectedSubjectId)?.slug ?? null;
-      path = buildLearningPath(routeCourseSlug, subjectSlug, activeTab);
+      let chSlug: string | null = null;
+      let tpSlug: string | null = null;
       if (subjectSlug) {
         const topicChapter = selectedTopic
           ? (chapters as any[] | undefined)?.find((c) => c.id === selectedTopic.chapter_id)
           : null;
         if (selectedTopic && topicChapter) {
-          qs.set('chapter', chapterSlug(topicChapter));
-          qs.set('topic', topicSlug(selectedTopic));
+          chSlug = chapterSlug(topicChapter);
+          tpSlug = topicSlug(selectedTopic);
         } else if (selectedChapter) {
-          qs.set('chapter', chapterSlug(selectedChapter));
+          chSlug = chapterSlug(selectedChapter);
         }
       }
+      path = buildLearningPath(routeCourseSlug, subjectSlug, activeTab, chSlug, tpSlug);
+      syncedKey = `${chSlug ?? ''}|${tpSlug ?? ''}`;
     } else {
       path = `/learning/${params.courseId}`;
       if (selectedSubjectId) {
@@ -474,10 +491,12 @@ export default function Learning({
         if (selectedTopic?.id) qs.set('topic', selectedTopic.id);
         else if (selectedChapter?.id) qs.set('chapter', selectedChapter.id);
       }
+      syncedKey = `${qs.get('chapter') ?? ''}|${qs.get('topic') ?? ''}`;
     }
     const search = qs.toString();
     const target = search ? `${path}?${search}` : path;
     if (target !== `${location.pathname}${location.search}`) {
+      appliedDeepLinkKeyRef.current = syncedKey;
       navigate(target, { replace: true });
     }
   }, [

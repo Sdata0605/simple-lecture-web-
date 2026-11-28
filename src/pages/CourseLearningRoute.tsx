@@ -1,4 +1,4 @@
-import { useParams, useNavigate } from "react-router-dom";
+import { Navigate, useLocation, useParams, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { NoIndex } from "@/components/SEO/NoIndex";
 import { useAuthReady, useLearningCourse } from "@/hooks/useLearningCourse";
 import { useIsChecker } from "@/hooks/useIsChecker";
+import { NO_SUBJECT_SEGMENT, buildLearningPath, tabFromSlug } from "@/lib/learningUrls";
 import Learning from "./Learning";
 
 interface CourseBySlug {
@@ -34,11 +35,28 @@ const useCourseBySlug = (slug?: string) =>
   });
 
 /**
- * /course/:slug/:subjectSlug[/:tabSlug]  (and /course/:slug/learn/)
+ * /course/:slug/:subjectSlug[/:tabSlug[/:chapterSlug[/:topicSlug]]]  (and /course/:slug/learn/)
+ * Old ?chapter=&topic= query URLs are redirected (replace) to the path form first.
  * Purchased students and checkers get the full learning page; everyone else
  * (logged out, or logged in without purchase) gets the free preview.
  */
 export default function CourseLearningRoute() {
+  const { slug, subjectSlug, tabSlug, chapterSlug } = useParams();
+  const location = useLocation();
+  const qs = new URLSearchParams(location.search);
+  const queryChapter = qs.get("chapter");
+  if (slug && subjectSlug && subjectSlug !== NO_SUBJECT_SEGMENT && !chapterSlug && queryChapter) {
+    const queryTopic = qs.get("topic");
+    qs.delete("chapter");
+    qs.delete("topic");
+    const path = buildLearningPath(slug, subjectSlug, tabFromSlug(tabSlug), queryChapter, queryTopic);
+    const search = qs.toString();
+    return <Navigate to={`${path}${search ? `?${search}` : ""}${location.hash}`} replace />;
+  }
+  return <CourseLearningRouteInner />;
+}
+
+function CourseLearningRouteInner() {
   const { slug } = useParams();
   const navigate = useNavigate();
   const { data: course, isLoading: courseLoading } = useCourseBySlug(slug);
