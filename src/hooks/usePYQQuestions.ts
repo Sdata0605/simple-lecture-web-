@@ -91,9 +91,12 @@ export const usePYQQuestionsPage = (
   chapterId?: string,
   topicId?: string,
   page: number = 1,
+  /** When set, only questions whose chapter_id is in this list are returned (free-preview gate). */
+  allowedChapterIds?: string[],
 ) => {
+  const allowedKey = allowedChapterIds ? [...allowedChapterIds].sort().join(",") : "all";
   return useQuery({
-    queryKey: ["pyq-questions-page", subjectId, pyqType, chapterId, topicId, page],
+    queryKey: ["pyq-questions-page", subjectId, pyqType, chapterId, topicId, page, allowedKey],
     queryFn: async () => {
       const from = (page - 1) * PYQ_PAGE_SIZE;
       const to = from + PYQ_PAGE_SIZE - 1;
@@ -108,6 +111,7 @@ export const usePYQQuestionsPage = (
       if (pyqType) query = query.eq("pyq_type", pyqType);
       if (chapterId) query = query.eq("chapter_id", chapterId);
       if (topicId) query = query.eq("topic_id", topicId);
+      if (allowedChapterIds) query = query.in("chapter_id", allowedChapterIds);
 
       const { data, error, count } = await query;
       if (error) throw error;
@@ -118,7 +122,7 @@ export const usePYQQuestionsPage = (
         totalPages: Math.max(1, Math.ceil(totalCount / PYQ_PAGE_SIZE)),
       };
     },
-    enabled: !!subjectId,
+    enabled: !!subjectId && (!allowedChapterIds || allowedChapterIds.length > 0),
   });
 };
 

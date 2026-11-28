@@ -274,6 +274,13 @@ export default function Learning({
     (freeRows || []).forEach((r) => s.add(r.subject_id));
     return s;
   }, [freeRows]);
+  // PYQ's gate: free-preview visitors only see PYQs from unlocked chapters of the selected subject.
+  const previewPyqChapterIds = useMemo(() => {
+    if (!previewMode) return undefined;
+    return (freeRows || [])
+      .filter((r) => r.subject_id === selectedSubjectId)
+      .map((r) => r.chapter_id);
+  }, [previewMode, freeRows, selectedSubjectId]);
   // Centralized: for free-preview visitors, unlocked chapters play only Kannada.
   const getPreviewLanguageForChapter = useCallback(
     (chapterId?: string | null): string | null => {
@@ -739,7 +746,7 @@ export default function Learning({
               <TabsContent value="my-results"><PaperTestResults subjectId={selectedSubjectId} subjectName={selectedSubject?.name} topicId={selectedTopic.id} chapterId={selectedTopic.chapter_id} onClearDoubt={handleClearDoubt} /></TabsContent>
               <TabsContent value="doubts"><DoubtsTab subjectId={selectedSubjectId} subjectName={selectedSubject?.name} {...(previewMode && courseId ? { previewMode: true, previewCourseId: courseId, previewLimit: previewLimits?.doubts ?? 0, onPreviewQuotaExceeded: () => setQuotaDialog({ open: true, tab: "Doubts" }) } : {})} /></TabsContent>
               
-              <TabsContent value="pyqs"><PYQsStudentTab subjectId={selectedSubjectId} /></TabsContent>
+              <TabsContent value="pyqs"><PYQsStudentTab subjectId={selectedSubjectId} allowedChapterIds={previewPyqChapterIds} /></TabsContent>
             </>
           )}
         </Tabs>
@@ -841,7 +848,7 @@ export default function Learning({
               <TabsContent value="my-results"><PaperTestResults subjectId={selectedSubjectId} subjectName={selectedSubject?.name} chapterId={selectedChapter.id} onClearDoubt={handleClearDoubt} /></TabsContent>
               <TabsContent value="doubts"><DoubtsTab subjectId={selectedSubjectId} subjectName={selectedSubject?.name} {...(previewMode && courseId ? { previewMode: true, previewCourseId: courseId, previewLimit: previewLimits?.doubts ?? 0, onPreviewQuotaExceeded: () => setQuotaDialog({ open: true, tab: "Doubts" }) } : {})} /></TabsContent>
               
-              <TabsContent value="pyqs"><PYQsStudentTab subjectId={selectedSubjectId} /></TabsContent>
+              <TabsContent value="pyqs"><PYQsStudentTab subjectId={selectedSubjectId} allowedChapterIds={previewPyqChapterIds} /></TabsContent>
             </>
           )}
         </Tabs>
@@ -849,7 +856,7 @@ export default function Learning({
     }
 
     if (activeTab === 'pyqs' && selectedSubjectId) {
-      return <PYQsStudentTab subjectId={selectedSubjectId} />;
+      return <PYQsStudentTab subjectId={selectedSubjectId} allowedChapterIds={previewPyqChapterIds} />;
     }
     return <CourseWelcomeCards courseName={course?.name || "this course"} />;
   };
