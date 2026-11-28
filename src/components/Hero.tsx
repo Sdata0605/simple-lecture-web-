@@ -137,9 +137,7 @@ export const Hero = (_props: HeroProps) => {
 
               {/* Trust Indicators */}
               <div className="pt-2 flex flex-wrap items-center justify-center lg:justify-start gap-3 text-white/70 text-sm">
-                <span className="flex items-center gap-1">⭐ 4.9/5 rating</span>
-                <span className="w-1 h-1 rounded-full bg-white/40" />
-                <span>50,000+ students</span>
+                <span>AI-powered learning for board exams</span>
               </div>
             </div>
           </div>

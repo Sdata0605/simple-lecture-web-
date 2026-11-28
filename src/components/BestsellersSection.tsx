@@ -35,7 +35,7 @@ export const BestsellersSection = ({ featuredCoursesData }: BestsellersSectionPr
       title: fc.courses?.name || "Course",
       instructor: fc.courses?.instructor_name || "SimpleLecture Team",
       instructorRole: "Expert",
-      rating: fc.courses?.rating || 5.0,
+      rating: fc.courses?.rating || 0,
       students: fc.courses?.student_count || 0,
       duration: `${(fc.courses?.duration_months || 6) * 50} Hours`,
       price: fc.courses?.price_inr ?? 0,
@@ -171,7 +171,7 @@ export const BestsellersSection = ({ featuredCoursesData }: BestsellersSectionPr
                                 <Star key={i} className="w-4 h-4 fill-yellow-400 text-yellow-400" />
                               ))}
                             </div>
-                            <span className="font-bold">{course.rating}</span>
+                            {course.rating > 0 && <span className="font-bold">{course.rating}</span>}
                           </div>
                           <div className="flex items-center gap-1 text-muted-foreground text-sm">
                             <Users className="w-4 h-4" />

@@ -20,7 +20,7 @@ export const MostPopularSection = ({ featuredCoursesData }: MostPopularSectionPr
     ? featuredCoursesData.map(fc => ({
     id: fc.courses?.id || fc.course_id,
     title: fc.courses?.name || "Course",
-    rating: fc.courses?.rating || 4.9,
+    rating: fc.courses?.rating || 0,
     students: fc.courses?.student_count || 0,
     duration: `${(fc.courses?.duration_months || 6) * 50} Hours`,
     price: fc.courses?.price_inr ?? 0,
@@ -127,7 +127,7 @@ export const MostPopularSection = ({ featuredCoursesData }: MostPopularSectionPr
                   <div className="flex items-center justify-between mb-4">
                     <div className="flex items-center gap-1">
                       <Star className="w-4 h-4 fill-yellow-400 text-yellow-400" />
-                      <span className="font-bold">{course.rating}</span>
+                      {course.rating > 0 && <span className="font-bold">{course.rating}</span>}
                       <span className="text-muted-foreground text-sm">({course.students.toLocaleString()})</span>
                     </div>
                     <div className="flex items-center gap-1 text-muted-foreground text-sm">

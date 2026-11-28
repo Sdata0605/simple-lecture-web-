@@ -519,10 +519,6 @@ const ProgramDetail = () => {
                     <span className="text-xs font-semibold">{course.duration_months} {course.duration_months === 1 ? 'month' : 'months'}</span>
                   </div>
                 )}
-                <div className="flex items-center justify-between py-2">
-                  <span className="text-xs text-muted-foreground">Students</span>
-                  <span className="text-xs font-semibold">50,000+</span>
-                </div>
                 {course.rating > 0 && (
                   <div className="flex items-center justify-between py-2">
                     <span className="text-xs text-muted-foreground">Rating</span>

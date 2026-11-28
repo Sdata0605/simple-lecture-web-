@@ -164,8 +164,8 @@ const AboutUs = () => {
                 <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center mx-auto mb-3">
                   <Users className="w-6 h-6 text-primary" />
                 </div>
-                <div className="text-3xl font-bold text-foreground">50,000+</div>
-                <div className="text-sm text-muted-foreground mt-1">Students Learning</div>
+                <div className="text-3xl font-bold text-foreground">India</div>
+                <div className="text-sm text-muted-foreground mt-1">Students Across India</div>
               </div>
               <div>
                 <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center mx-auto mb-3">

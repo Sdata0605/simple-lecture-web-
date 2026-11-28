@@ -126,19 +126,7 @@ export const TestimonialsSection = () => {
         </div>
 
         {/* Stats Section */}
-        <div className="grid md:grid-cols-4 gap-6 max-w-4xl mx-auto mt-16">
-          <div className="text-center">
-            <div className="text-4xl font-bold bg-gradient-primary bg-clip-text text-transparent mb-2">
-              50,000+
-            </div>
-            <p className="text-muted-foreground">Active Students</p>
-          </div>
-          <div className="text-center">
-            <div className="text-4xl font-bold bg-gradient-primary bg-clip-text text-transparent mb-2">
-              4.9/5
-            </div>
-            <p className="text-muted-foreground">Average Rating</p>
-          </div>
+        <div className="grid md:grid-cols-2 gap-6 max-w-4xl mx-auto mt-16">
           <div className="text-center">
             <div className="text-4xl font-bold bg-gradient-primary bg-clip-text text-transparent mb-2">
               24/7

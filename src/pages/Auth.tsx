@@ -36,7 +36,7 @@ const promos = [
 
 const benefits = [
   { icon: Sparkles, title: "AI-Powered Tutors", description: "Get instant doubt clearing 24/7" },
-  { icon: Users, title: "50,000+ Students", description: "Join our thriving community" },
+  { icon: Users, title: "Students Across India", description: "Join our thriving community" },
   { icon: Award, title: "Certificates", description: "From top institutions" },
   { icon: Zap, title: "Fast Learning", description: "At your own pace" },
   { icon: Shield, title: "Secure & Trusted", description: "Your data is safe" },
@@ -597,7 +597,7 @@ const Auth = () => {
     <>
       <SEOHead
         title={activeTab === "login" ? "Login - SimpleLecture | Access Your Courses" : "Sign Up - SimpleLecture | Start Learning Today"}
-        description={activeTab === "login" ? "Login to SimpleLecture to continue your learning journey." : "Join 50,000+ students on SimpleLecture."}
+        description={activeTab === "login" ? "Login to SimpleLecture to continue your learning journey." : "Join students across India on SimpleLecture."}
         keywords="login, sign up, online learning India, SimpleLecture, NEET, JEE, board exams"
         canonicalUrl={`https://simplelecture.com/auth?tab=${activeTab}`}
       />

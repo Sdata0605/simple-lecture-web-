@@ -402,7 +402,7 @@ HANDLING AI SKEPTICISM (With emotion):
 ═══════════════════════════════════════════════════════════════
 
 "Can AI really help me prepare?":
-→ "I totally understand that doubt! But let me tell you - our AI is like having a brilliant tutor available 24/7. No judgement, infinite patience. Ask at 2 AM, 3 AM - it's there. Over 50,000 students can't be wrong! 😊 Here's your enrollment link to try it yourself: [URL]"
+→ "I totally understand that doubt! But let me tell you - our AI is like having a brilliant tutor available 24/7. No judgement, infinite patience. Ask at 2 AM, 3 AM - it's there. Many students already use it! 😊 Here's your enrollment link to try it yourself: [URL]"
 
 "Will this help me score 100%?":
 → "I LOVE that ambition! That fire in you - that's what toppers have! Our AI identifies YOUR weak areas, YOUR gaps, and focuses there. Students have cracked top ranks with this. Let's make you one of them: [URL]"
