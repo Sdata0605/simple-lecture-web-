@@ -225,15 +225,6 @@ const ROUTES = [
       "A community for SimpleLecture students — ask doubts, share notes, and learn together.",
   },
   {
-    path: "/success-stories",
-    title: "Student Success Stories",
-    description:
-      "Real results from SimpleLecture students who scored 90+ in SSLC, PUC, NEET and JEE with AI tutors and affordable online courses.",
-    h1: "Student Success Stories",
-    lead:
-      "Read how SimpleLecture students improved their board and entrance exam scores with 24/7 AI tutors.",
-  },
-  {
     path: "/how-it-works",
     title: "How It Works",
     description:
@@ -315,7 +306,6 @@ const HELMET_CANONICAL_PATHS = new Set([
   "/terms",
   "/privacy",
   "/forum",
-  "/success-stories",
   "/how-it-works",
   "/invention-disclosure",
 ]);

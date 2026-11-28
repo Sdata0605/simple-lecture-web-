@@ -163,7 +163,6 @@ const BlogPost = lazyWithRetry(() => import("./pages/BlogPost"));
 
 // Legal pages
 const AboutUs = lazyWithRetry(() => import("./pages/AboutUs"));
-const SuccessStories = lazyWithRetry(() => import("./pages/SuccessStories"));
 const HowItWorks = lazyWithRetry(() => import("./pages/HowItWorks"));
 const TermsAndConditions = lazyWithRetry(() => import("./pages/TermsAndConditions"));
 const PrivacyPolicy = lazyWithRetry(() => import("./pages/PrivacyPolicy"));
@@ -391,7 +390,6 @@ const App = () => (
                 <Route path="/forum/post/:id" element={<ForumPost />} />
                 <Route path="/forum/group/:groupId" element={<ForumGroupChat />} />
                 <Route path="/about" element={<AboutUs />} />
-                <Route path="/success-stories" element={<SuccessStories />} />
                 <Route path="/how-it-works" element={<HowItWorks />} />
                 <Route path="/support" element={<Support />} />
                 <Route path="/blog" element={<BlogListing />} />

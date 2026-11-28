@@ -31,7 +31,6 @@ const STATIC_PAGES = [
   "/terms",
   "/blog",
   "/how-it-works",
-  "/success-stories",
 ];
 
 // Programmatic SEO landing pages (/learn/:slug).

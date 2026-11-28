@@ -91,11 +91,6 @@ export const Footer = () => {
                   How It Works
                 </Link>
               </li>
-              <li>
-                <Link to="/success-stories/" className="text-muted-foreground hover:text-primary transition-colors">
-                  Success Stories
-                </Link>
-              </li>
             </ul>
           </div>
 
@@ -146,7 +141,6 @@ export const Footer = () => {
             <Link to="/programs/pharmacy-courses/" className="hover:text-primary">Pharmacy courses online</Link><span aria-hidden>·</span>
             <Link to="/programs/pharmacy-courses/dpharm-1st-year/" className="hover:text-primary">D.Pharm 1st year online</Link><span aria-hidden>·</span>
             <Link to="/programs/" className="hover:text-primary">Browse all online courses</Link><span aria-hidden>·</span>
-            <Link to="/success-stories/" className="hover:text-primary">Student success stories</Link><span aria-hidden>·</span>
             <Link to="/how-it-works/" className="hover:text-primary">How SimpleLecture works</Link>
           </div>
         </nav>

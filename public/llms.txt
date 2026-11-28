@@ -26,7 +26,6 @@ Sitemap index: https://simplelecture.com/sitemap.xml
 - [Blog](https://simplelecture.com/blog): study tips and course guides
 - [About](https://simplelecture.com/about): about SimpleLecture
 - [How it works](https://simplelecture.com/how-it-works): how SimpleLecture works
-- [Success stories](https://simplelecture.com/success-stories): success stories page
 - [Support](https://simplelecture.com/support): help and support
 - [Contact](https://simplelecture.com/contact): contact the team
 
