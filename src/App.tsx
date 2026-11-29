@@ -24,7 +24,8 @@ import { closeAskAI, openAskAI, useAskAIRequest } from "@/lib/askAIStore";
 
 // Essential pages loaded immediately
 import Index from "./pages/Index";
-import NotFound from "./pages/NotFound";
+// NotFound is lazy so its Footer import stays out of the entry bundle
+const NotFound = lazyWithRetry(() => import("./pages/NotFound"));
 
 // Auth pages lazy loaded - not needed on initial homepage visit
 const Auth = lazyWithRetry(() => import("./pages/Auth"));
