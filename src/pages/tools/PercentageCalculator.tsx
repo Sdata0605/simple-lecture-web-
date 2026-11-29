@@ -19,19 +19,53 @@ interface Row {
 }
 
 const CANONICAL = "https://simplelecture.com/tools/percentage-calculator/";
-const TITLE = "Percentage Calculator | SimpleLecture";
+// Kept under 60 characters including the brand suffix.
+const TITLE = "Percentage Calculator for SSLC, PUC & CBSE | SimpleLecture";
 const DESCRIPTION =
-  "Free marks percentage calculator for SSLC, PUC and CBSE students. Enter marks for up to 6 subjects to see your total, overall percentage and score band instantly.";
+  "Free exam marks percentage calculator for SSLC, PUC and CBSE results. Add subject marks to get your total, percentage and a simple grade band instantly.";
 
-const STRUCTURED_DATA = {
-  "@context": "https://schema.org",
-  "@type": "WebApplication",
-  name: "Percentage Calculator",
-  url: CANONICAL,
-  applicationCategory: "EducationalApplication",
-  operatingSystem: "Any",
-  offers: { "@type": "Offer", price: "0", priceCurrency: "INR" },
-};
+// Visible FAQ below; FAQPage JSON-LD is built from the same list so the two never drift.
+const FAQS = [
+  {
+    q: "How is the percentage calculated?",
+    a: "Add the marks you scored in all subjects, divide by the total maximum marks, and multiply by 100. For example, 450 out of 500 is 90%.",
+  },
+  {
+    q: "Is this an official result or grade calculator?",
+    a: "No. It gives a simple percentage of your total marks. Boards may use their own grading, rounding or best-of-subjects rules, so always check your official marks card.",
+  },
+  {
+    q: "Does it work for SSLC, PUC and CBSE marks?",
+    a: "Yes. Enter the marks obtained and maximum marks for each subject (up to 6) from your SSLC, PUC, CBSE or any other exam, and it works out the total and percentage.",
+  },
+  {
+    q: "Is the percentage calculator free?",
+    a: "Yes. It is free to use, needs no sign-up, and works on mobile and desktop.",
+  },
+];
+
+const STRUCTURED_DATA = [
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    name: "Percentage Calculator",
+    url: CANONICAL,
+    description: DESCRIPTION,
+    applicationCategory: "EducationalApplication",
+    operatingSystem: "Any",
+    isAccessibleForFree: true,
+    offers: { "@type": "Offer", price: "0", priceCurrency: "INR" },
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: FAQS.map((f) => ({
+      "@type": "Question",
+      name: f.q,
+      acceptedAnswer: { "@type": "Answer", text: f.a },
+    })),
+  },
+];
 
 let nextId = 1;
 const newRow = (): Row => ({ id: nextId++, name: "", obtained: "", max: "" });
@@ -62,6 +96,10 @@ const PercentageCalculator = () => {
       <main className="container mx-auto px-4 py-10 md:py-16 max-w-3xl">
         <div className="text-center mb-8">
           <h1 className="text-3xl md:text-4xl font-bold mb-3">Percentage Calculator</h1>
+          <p className="text-muted-foreground mb-2">
+            A free marks calculator for SSLC, PUC and CBSE exam results. It adds up your subject marks and works out
+            your total and overall percentage, with a simple score band as a guide.
+          </p>
           <p className="text-muted-foreground">
             Enter the marks you scored and the maximum marks for each subject. Your total and percentage update as you type.
           </p>
@@ -223,6 +261,20 @@ const PercentageCalculator = () => {
           This calculator gives a simple percentage of total marks. Boards may use their own grading, rounding or
           best-of-subjects rules, so always check your official marks card.
         </p>
+
+        <section aria-labelledby="faq-heading" className="mb-10">
+          <h2 id="faq-heading" className="text-2xl font-bold mb-4">
+            Frequently asked questions
+          </h2>
+          <div className="space-y-4">
+            {FAQS.map((f) => (
+              <div key={f.q}>
+                <h3 className="font-semibold mb-1">{f.q}</h3>
+                <p className="text-muted-foreground">{f.a}</p>
+              </div>
+            ))}
+          </div>
+        </section>
 
         <div className="text-center">
           <p className="font-semibold mb-3">Want to score higher next time?</p>

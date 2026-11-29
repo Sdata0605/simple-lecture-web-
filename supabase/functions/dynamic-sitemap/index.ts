@@ -21,16 +21,22 @@ type Part = (typeof PARTS)[number];
 // Public, non-auth-gated routes from src/App.tsx.
 // Auth-gated paths must not be added here (/reels is gated inside MobileReels, so it is excluded).
 // /forum is excluded because it is noindex.
+// Paths blocked in public/robots.txt (/aiteacher, /invention-disclosure, /v3-trial, /reels, ...) are also excluded.
+// Every path uses the trailing-slash form served by Apache.
 const STATIC_PAGES = [
   "/",
-  "/programs",
-  "/about",
-  "/contact",
-  "/support",
-  "/privacy",
-  "/terms",
-  "/blog",
-  "/how-it-works",
+  "/programs/",
+  "/about/",
+  "/contact/",
+  "/support/",
+  "/privacy/",
+  "/terms/",
+  "/blog/",
+  "/how-it-works/",
+  "/ask-ai/",
+  "/educators/",
+  "/tools/percentage-calculator/",
+  "/kn/sslc-karnataka/",
 ];
 
 // Programmatic SEO landing pages (/learn/:slug).
