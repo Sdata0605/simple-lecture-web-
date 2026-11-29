@@ -1,11 +1,18 @@
-// Admin-triggered: tells everyone on a course's "Notify me" waitlist that the
-// course is now live (one email each), then stamps notified_at. Email only: no SMS.
+// Tells everyone on a course's "Notify me" waitlist that the course is now live
+// (one email each). Email only: no SMS.
 //
-// POST { course_id: string, dry_run?: boolean, limit?: number }
-// Authorization: Bearer <admin user JWT>
+// POST { course_id: string, dry_run?: boolean, batch_size?: number, hop?: number }
+// Auth: either header x-notify-secret (database trigger / self-continuation)
+//       or Authorization: Bearer <admin user JWT>.
 //
-// Re-runnable: only rows with notified_at IS NULL are processed, so calling it
-// again resumes where a previous (partial or limited) run stopped.
+// Scale design (needs migration 20261129100000_course_waitlist_claims.sql):
+// - Each invocation claims ONE batch via claim_course_waitlist() (FOR UPDATE SKIP LOCKED
+//   + a claimed_at lease), so concurrent runs never pick the same row.
+// - Sends with limited concurrency, a short pause per slot, and a time budget.
+// - Success: notified_at set, claimed_at cleared. Failure: email_attempts + 1, last_error
+//   stored, claimed_at cleared, so a later run retries (rows stop after MAX_ATTEMPTS).
+// - If claimable rows remain, the function calls itself (fire-and-forget) to drain the list.
+// Idempotent: a row with notified_at set, or claimed by a live lease, is never sent again.
 
 import { corsHeaders } from '../_shared/cors.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
@@ -14,6 +21,24 @@ import { sendEmail } from '../_shared/notifySenders.ts';
 const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
 const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
 const SITE_URL = (Deno.env.get('PUBLIC_SITE_URL') || 'https://simplelecture.com').replace(/\/+$/, '');
+const SELF_URL = `${supabaseUrl}/functions/v1/notify-course-launch`;
+
+const DEFAULT_BATCH = 100;
+const MAX_BATCH = 500;
+const CONCURRENCY = 5;
+const PAUSE_MS = 100; // per concurrency slot, between sends
+const TIME_BUDGET_MS = 90_000;
+const LEASE_SECONDS = 300; // must exceed the time budget plus one slow SMTP send
+const MAX_ATTEMPTS = 5; // keep in sync with the claim function
+const MAX_HOPS = 500; // safety cap on self-continuation chain length
+const SELF_CALL_TIMEOUT_MS = 3_000;
+
+type WaitlistRow = {
+  id: string;
+  user_id: string;
+  email: string | null;
+  email_attempts: number;
+};
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), {
@@ -24,13 +49,48 @@ const json = (body: unknown, status = 200) =>
 const escapeHtml = (s: string) =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+const emailHtml = (courseName: string, name: string, courseUrl: string) => `
+  <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
+    <h1 style="color: #333; text-align: center;">${escapeHtml(courseName)} is live!</h1>
+    <p style="color: #666; font-size: 16px;">Hi ${escapeHtml(name)},</p>
+    <p style="color: #666; font-size: 16px;">You asked us to let you know when <strong>${escapeHtml(courseName)}</strong> opens. It's now available for enrollment.</p>
+    <div style="text-align: center; margin: 28px 0;">
+      <a href="${courseUrl}" style="background-color: #4f46e5; color: #fff; padding: 12px 24px; border-radius: 8px; text-decoration: none; font-weight: bold;">View the course</a>
+    </div>
+    <p style="color: #999; font-size: 14px;">You're receiving this because you clicked "Notify me" on this course.</p>
+    <hr style="border: none; border-top: 1px solid #eee; margin: 20px 0;">
+    <p style="color: #999; font-size: 12px; text-align: center;">SimpleLecture - AI-Powered Education Platform</p>
+  </div>
+`;
+
+// Fire-and-forget: start the next invocation and stop waiting after a short timeout.
+// The callee keeps running after we abort; we only need the request to be accepted.
+function continueInBackground(courseId: string, secret: string, hop: number, batchSize: number) {
+  const p = fetch(SELF_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'x-notify-secret': secret },
+    body: JSON.stringify({ course_id: courseId, hop, batch_size: batchSize }),
+    signal: AbortSignal.timeout(SELF_CALL_TIMEOUT_MS),
+  })
+    .then((r) => r.body?.cancel())
+    .catch(() => {
+      /* timeout is expected: the next run is processing */
+    });
+  // deno-lint-ignore no-explicit-any
+  const rt = (globalThis as any).EdgeRuntime;
+  if (rt?.waitUntil) rt.waitUntil(p);
+}
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders });
   if (req.method !== 'POST') return json({ error: 'Method not allowed' }, 405);
 
+  const startedAt = Date.now();
   const sb = createClient(supabaseUrl, supabaseServiceKey);
 
-  // Two ways in: the database trigger (shared secret header, set when a course goes live),
+  // Two ways in: the database trigger / self-continuation (shared secret header),
   // or an admin signed in (same check as ai-teacher / ai-teacher-index).
   const triggerSecret = Deno.env.get('NOTIFY_TRIGGER_SECRET') || '';
   const fromTrigger = triggerSecret.length > 0 && req.headers.get('x-notify-secret') === triggerSecret;
@@ -46,7 +106,9 @@ Deno.serve(async (req) => {
     const body = await req.json().catch(() => ({}));
     const courseId: string | undefined = body?.course_id;
     const dryRun = body?.dry_run === true;
-    const limit = Math.min(Math.max(Number(body?.limit) || 500, 1), 1000);
+    // `limit` kept as an alias for older admin callers.
+    const batchSize = Math.min(Math.max(Number(body?.batch_size ?? body?.limit) || DEFAULT_BATCH, 1), MAX_BATCH);
+    const hop = Math.max(Number(body?.hop) || 0, 0);
     if (!courseId) return json({ error: 'course_id is required' }, 400);
 
     const { data: course, error: courseErr } = await sb
@@ -60,80 +122,180 @@ Deno.serve(async (req) => {
       return json({ error: 'Course is not live yet (still Coming Soon or inactive). Launch it first.' }, 409);
     }
 
-    const { data: rows, error: rowsErr } = await sb
-      .from('course_waitlist')
-      .select('id, user_id, email, phone')
-      .eq('course_id', courseId)
-      .is('notified_at', null)
-      .order('created_at', { ascending: true })
-      .limit(limit);
-    if (rowsErr) return json({ error: rowsErr.message }, 500);
-    if (!rows || rows.length === 0) return json({ success: true, course_id: courseId, pending: 0, notified: 0 });
+    const leaseCutoff = new Date(Date.now() - LEASE_SECONDS * 1000).toISOString();
 
-    const userIds = [...new Set(rows.map((r) => r.user_id))];
-    const { data: profiles } = await sb
-      .from('profiles')
-      .select('id, full_name, email, phone_number')
-      .in('id', userIds);
-    const profileById = new Map((profiles ?? []).map((p) => [p.id, p]));
+    // Rows a run could claim right now (pending, under the attempt cap, not under a live lease).
+    const countClaimable = async () => {
+      const { count, error } = await sb
+        .from('course_waitlist')
+        .select('id', { count: 'exact', head: true })
+        .eq('course_id', courseId)
+        .is('notified_at', null)
+        .lt('email_attempts', MAX_ATTEMPTS)
+        .or(`claimed_at.is.null,claimed_at.lt.${leaseCutoff}`);
+      return { count: count ?? 0, error };
+    };
 
     if (dryRun) {
-      return json({ success: true, dry_run: true, course_id: courseId, pending: rows.length });
+      const { count: pending, error: pendErr } = await sb
+        .from('course_waitlist')
+        .select('id', { count: 'exact', head: true })
+        .eq('course_id', courseId)
+        .is('notified_at', null);
+      if (pendErr) return json({ error: pendErr.message }, 500);
+
+      const claimable = await countClaimable();
+      if (claimable.error) {
+        // Columns from the claims migration are missing: report what we can.
+        return json({
+          success: true,
+          dry_run: true,
+          course_id: courseId,
+          migration_applied: false,
+          pending: pending ?? 0,
+          note: 'Apply migration 20261129100000_course_waitlist_claims.sql before a real run.',
+        });
+      }
+      const { count: exhausted } = await sb
+        .from('course_waitlist')
+        .select('id', { count: 'exact', head: true })
+        .eq('course_id', courseId)
+        .is('notified_at', null)
+        .gte('email_attempts', MAX_ATTEMPTS);
+      const { count: notified } = await sb
+        .from('course_waitlist')
+        .select('id', { count: 'exact', head: true })
+        .eq('course_id', courseId)
+        .not('notified_at', 'is', null);
+      const batches = Math.ceil(claimable.count / batchSize);
+      return json({
+        success: true,
+        dry_run: true,
+        course_id: courseId,
+        migration_applied: true,
+        pending: pending ?? 0,
+        claimable: claimable.count,
+        in_flight: Math.max((pending ?? 0) - claimable.count - (exhausted ?? 0), 0),
+        exhausted: exhausted ?? 0,
+        already_notified: notified ?? 0,
+        batch_size: batchSize,
+        planned_invocations: batches,
+        concurrency: CONCURRENCY,
+        self_continuation: triggerSecret.length > 0,
+      });
     }
+
+    // 1) Claim one batch.
+    const { data: claimed, error: claimErr } = await sb.rpc('claim_course_waitlist', {
+      p_course_id: courseId,
+      p_limit: batchSize,
+      p_lease_seconds: LEASE_SECONDS,
+    });
+    if (claimErr) {
+      return json(
+        { error: `claim failed: ${claimErr.message}. Is migration 20261129100000_course_waitlist_claims.sql applied?` },
+        500,
+      );
+    }
+    const rows = (claimed ?? []) as WaitlistRow[];
+    if (rows.length === 0) {
+      return json({ success: true, course_id: courseId, hop, claimed: 0, notified: 0, remaining: 0 });
+    }
+
+    const userIds = [...new Set(rows.map((r) => r.user_id))];
+    const { data: profiles } = await sb.from('profiles').select('id, full_name, email').in('id', userIds);
+    const profileById = new Map((profiles ?? []).map((p) => [p.id, p]));
 
     const courseName = course.name as string;
     const courseUrl = `${SITE_URL}/course/${course.slug}/`;
+    const subject = `${courseName} is now live on SimpleLecture`;
 
     let notified = 0;
-    const failures: Array<{ id: string; email?: string }> = [];
+    let failed = 0;
+    const unstarted: string[] = [];
+    const queue = [...rows];
 
-    for (const row of rows) {
+    const processRow = async (row: WaitlistRow) => {
       const profile = profileById.get(row.user_id);
       const name = (profile?.full_name || 'Student').trim();
       const email = (row.email || profile?.email || '').trim();
 
-      let emailRes: { ok: boolean; error?: string } = { ok: false, error: 'No email on file' };
-      if (email) {
-        emailRes = await sendEmail(
-          email,
-          `${courseName} is now live on SimpleLecture`,
-          `
-          <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
-            <h1 style="color: #333; text-align: center;">${escapeHtml(courseName)} is live!</h1>
-            <p style="color: #666; font-size: 16px;">Hi ${escapeHtml(name)},</p>
-            <p style="color: #666; font-size: 16px;">You asked us to let you know when <strong>${escapeHtml(courseName)}</strong> opens. It's now available for enrollment.</p>
-            <div style="text-align: center; margin: 28px 0;">
-              <a href="${courseUrl}" style="background-color: #4f46e5; color: #fff; padding: 12px 24px; border-radius: 8px; text-decoration: none; font-weight: bold;">View the course</a>
-            </div>
-            <p style="color: #999; font-size: 14px;">You're receiving this because you clicked "Notify me" on this course.</p>
-            <hr style="border: none; border-top: 1px solid #eee; margin: 20px 0;">
-            <p style="color: #999; font-size: 12px; text-align: center;">SimpleLecture - AI-Powered Education Platform</p>
-          </div>
-          `,
-        );
+      let res: { ok: boolean; error?: string };
+      let attempts = row.email_attempts + 1;
+      if (!email) {
+        res = { ok: false, error: 'No email on file' };
+        attempts = MAX_ATTEMPTS; // retrying cannot help
+      } else {
+        try {
+          res = await sendEmail(email, subject, emailHtml(courseName, name, courseUrl));
+        } catch (e) {
+          res = { ok: false, error: e instanceof Error ? e.message : String(e) };
+        }
       }
 
-      if (emailRes.ok) {
-        const { error: updErr } = await sb
+      if (res.ok) {
+        const { error } = await sb
           .from('course_waitlist')
-          .update({ notified_at: new Date().toISOString() })
+          .update({ notified_at: new Date().toISOString(), claimed_at: null, last_error: null })
           .eq('id', row.id);
-        if (updErr) console.error('notified_at update failed', row.id, updErr.message);
-        else notified++;
+        if (error) console.error('notified_at update failed', row.id, error.message);
+        notified++;
+      } else {
+        failed++;
+        const { error } = await sb
+          .from('course_waitlist')
+          .update({
+            email_attempts: attempts,
+            last_error: (res.error || 'unknown error').slice(0, 500),
+            claimed_at: null,
+          })
+          .eq('id', row.id);
+        if (error) console.error('failure update failed', row.id, error.message);
       }
-      if (!emailRes.ok) {
-        failures.push({ id: row.id, email: emailRes.error });
+    };
+
+    // 2) Send with limited concurrency, a pause per slot, and a time budget.
+    const worker = async () => {
+      while (queue.length > 0) {
+        if (Date.now() - startedAt > TIME_BUDGET_MS) {
+          unstarted.push(...queue.splice(0).map((r) => r.id));
+          return;
+        }
+        const row = queue.shift()!;
+        await processRow(row);
+        await sleep(PAUSE_MS);
       }
+    };
+    await Promise.all(Array.from({ length: Math.min(CONCURRENCY, rows.length) }, worker));
+
+    // Release claims we never started so the next run picks them up immediately.
+    if (unstarted.length > 0) {
+      const { error } = await sb.from('course_waitlist').update({ claimed_at: null }).in('id', unstarted);
+      if (error) console.error('release unstarted failed', error.message);
     }
 
-    console.log(`notify-course-launch course=${courseId} processed=${rows.length} notified=${notified}`);
+    // 3) Continue if anything is still claimable.
+    const { count: remaining } = await countClaimable();
+    let continued = false;
+    if (remaining > 0 && triggerSecret && hop + 1 < MAX_HOPS) {
+      continueInBackground(courseId, triggerSecret, hop + 1, batchSize);
+      continued = true;
+    }
+
+    console.log(
+      `notify-course-launch course=${courseId} hop=${hop} claimed=${rows.length} notified=${notified} failed=${failed} unstarted=${unstarted.length} remaining=${remaining} continued=${continued}`,
+    );
     return json({
       success: true,
       course_id: courseId,
-      processed: rows.length,
+      hop,
+      claimed: rows.length,
       notified,
-      // Rows where neither channel worked keep notified_at NULL and are retried next run.
-      partial_or_failed: failures,
+      failed,
+      unstarted: unstarted.length,
+      remaining,
+      continued,
+      elapsed_ms: Date.now() - startedAt,
     });
   } catch (error) {
     console.error('notify-course-launch error:', error);
