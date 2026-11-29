@@ -137,7 +137,7 @@ export function NotifyMeButton({
     const payload = { user_id: user.id, course_id: courseId, email, phone: null };
     nlog("5 confirm: inserting waitlist row", payload);
     const { error } = await waitlist().insert(payload);
-    nlog("6 insert result", error ? { code: error.code, message: error.message, details: error.details, hint: error.hint } : "ok");
+    nlog("6 insert result", error ? { code: error.code, message: error.message, details: (error as { details?: string }).details, hint: (error as { hint?: string }).hint } : "ok");
 
     if (!error) {
       nlog("7 saved: success");
