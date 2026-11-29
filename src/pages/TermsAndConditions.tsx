@@ -300,7 +300,7 @@ const TermsAndConditions = () => {
                         <p className="font-semibold">Krupa Knowledge Store Pvt Ltd (OPC)</p>
                         <p>Operating as SimpleLecture</p>
                         <p className="mt-4">
-                          <strong>Email:</strong> Krupaknowledgeofficial@gmail.com
+                          <strong>Email:</strong> contact@simplelecture.com
                         </p>
                         <p>
                           <strong>Phone:</strong> +91 99000 65021

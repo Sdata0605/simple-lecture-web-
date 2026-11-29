@@ -222,7 +222,7 @@ const AboutUs = () => {
                 </div>
                 <h3 className="font-semibold text-foreground mb-2">Email</h3>
                 <p className="text-sm text-muted-foreground">
-                  <a href="mailto:Krupaknowledgeofficial@gmail.com" className="hover:text-primary transition-colors break-all">Krupaknowledgeofficial@gmail.com</a>
+                  <a href="mailto:contact@simplelecture.com" className="hover:text-primary transition-colors break-all">contact@simplelecture.com</a>
                 </p>
               </div>
             </div>

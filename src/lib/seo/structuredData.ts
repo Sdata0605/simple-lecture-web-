@@ -16,7 +16,7 @@ export const generateOrganizationSchema = () => ({
   "areaServed": "IN",
   "legalName": "Krupa Knowledge Store Pvt Ltd (OPC)",
   "telephone": "+919900065021",
-  "email": "Krupaknowledgeofficial@gmail.com",
+  "email": "contact@simplelecture.com",
   "vatID": "29AAFCK7824C1ZH",
   "address": {
     "@type": "PostalAddress",
@@ -35,7 +35,7 @@ export const generateOrganizationSchema = () => ({
     "@type": "ContactPoint",
     "contactType": "Customer Service",
     "telephone": "+919900065021",
-    "email": "Krupaknowledgeofficial@gmail.com",
+    "email": "contact@simplelecture.com",
     "availableLanguage": ["English", "Hindi", "Kannada"]
   }
 });

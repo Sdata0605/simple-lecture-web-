@@ -62,7 +62,7 @@ const ContactUs = () => {
               "@type": "ContactPoint",
               "contactType": "Customer Service",
               "telephone": "+919900065021",
-              "email": "Krupaknowledgeofficial@gmail.com",
+              "email": "contact@simplelecture.com",
               "availableLanguage": ["English", "Hindi", "Kannada"],
               "areaServed": "IN",
               "hoursAvailable": {
@@ -111,10 +111,10 @@ const ContactUs = () => {
                   </CardHeader>
                   <CardContent>
                     <a 
-                      href="mailto:Krupaknowledgeofficial@gmail.com"
+                      href="mailto:contact@simplelecture.com"
                       className="text-primary hover:underline font-medium break-all"
                     >
-                      Krupaknowledgeofficial@gmail.com
+                      contact@simplelecture.com
                     </a>
                   </CardContent>
                 </Card>

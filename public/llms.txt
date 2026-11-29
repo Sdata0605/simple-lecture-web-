@@ -34,5 +34,5 @@ Sitemap index: https://simplelecture.com/sitemap.xml
 - Company: Krupa Knowledge Store Pvt Ltd (OPC)
 - Address: #201 RJ Manor, 1st Block, Koramangala, Bangalore - 560034
 - Phone: +91 99000 65021
-- Email: Krupaknowledgeofficial@gmail.com
+- Email: contact@simplelecture.com
 - GSTIN: 29AAFCK7824C1ZH

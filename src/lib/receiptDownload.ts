@@ -62,7 +62,7 @@ export function buildReceiptHtml(receipt: PaymentReceipt): string {
     ${row('GST 18% (included)', formatRupees(receipt.gstAmount))}
     <tr class="total"><td>Total paid</td><td class="right">${escapeHtml(formatRupees(receipt.total))}</td></tr>
   </table>
-  <p class="foot">Keep this receipt for your records. Need help? Krupaknowledgeofficial@gmail.com</p>
+  <p class="foot">Keep this receipt for your records. Need help? contact@simplelecture.com</p>
 </div>
 </body>
 </html>`;

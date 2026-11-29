@@ -31,7 +31,7 @@ export const Footer = () => {
               </div>
               <div className="flex items-center gap-3 text-sm">
                 <Mail className="w-4 h-4 text-primary" />
-                <a href="mailto:Krupaknowledgeofficial@gmail.com" className="hover:text-primary break-all">Krupaknowledgeofficial@gmail.com</a>
+                <a href="mailto:contact@simplelecture.com" className="hover:text-primary break-all">contact@simplelecture.com</a>
               </div>
               <div className="flex items-start gap-3 text-sm">
                 <MapPin className="w-4 h-4 text-primary mt-0.5 shrink-0" />

@@ -117,7 +117,7 @@ const ROUTES = [
         areaServed: "IN",
         legalName: "Krupa Knowledge Store Pvt Ltd (OPC)",
         telephone: "+919900065021",
-        email: "Krupaknowledgeofficial@gmail.com",
+        email: "contact@simplelecture.com",
         vatID: "29AAFCK7824C1ZH",
         sameAs: [
           "https://www.facebook.com/profile.php?id=61588319520885",
@@ -188,7 +188,7 @@ const ROUTES = [
     path: "/contact",
     title: "Contact Us",
     description:
-      "Get in touch with the SimpleLecture team. Call +91 99000 65021 or email Krupaknowledgeofficial@gmail.com.",
+      "Get in touch with the SimpleLecture team. Call +91 99000 65021 or email contact@simplelecture.com.",
     h1: "Contact SimpleLecture",
     lead:
       "Reach our team for course questions, support, or partnership enquiries.",

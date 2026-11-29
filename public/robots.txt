@@ -30,7 +30,7 @@ Disallow: /implementation
 Disallow: /my-tests
 Disallow: /my-notes
 Disallow: /practice-results
-Disallow: /tools
+Disallow: /tools/download-source-files
 Disallow: /aiteacher
 Disallow: /v4-player
 Disallow: /v5-player
@@ -70,7 +70,7 @@ Disallow: /implementation
 Disallow: /my-tests
 Disallow: /my-notes
 Disallow: /practice-results
-Disallow: /tools
+Disallow: /tools/download-source-files
 Disallow: /aiteacher
 Disallow: /v4-player
 Disallow: /v5-player
@@ -83,7 +83,7 @@ Allow: /
 Disallow: /my-tests
 Disallow: /my-notes
 Disallow: /practice-results
-Disallow: /tools
+Disallow: /tools/download-source-files
 Disallow: /aiteacher
 Disallow: /v4-player
 Disallow: /v5-player
@@ -96,7 +96,7 @@ Allow: /
 Disallow: /my-tests
 Disallow: /my-notes
 Disallow: /practice-results
-Disallow: /tools
+Disallow: /tools/download-source-files
 Disallow: /aiteacher
 Disallow: /v4-player
 Disallow: /v5-player
@@ -137,7 +137,7 @@ Disallow: /implementation
 Disallow: /my-tests
 Disallow: /my-notes
 Disallow: /practice-results
-Disallow: /tools
+Disallow: /tools/download-source-files
 Disallow: /aiteacher
 Disallow: /v4-player
 Disallow: /v5-player
@@ -177,7 +177,7 @@ Disallow: /implementation
 Disallow: /my-tests
 Disallow: /my-notes
 Disallow: /practice-results
-Disallow: /tools
+Disallow: /tools/download-source-files
 Disallow: /aiteacher
 Disallow: /v4-player
 Disallow: /v5-player
@@ -217,7 +217,7 @@ Disallow: /implementation
 Disallow: /my-tests
 Disallow: /my-notes
 Disallow: /practice-results
-Disallow: /tools
+Disallow: /tools/download-source-files
 Disallow: /aiteacher
 Disallow: /v4-player
 Disallow: /v5-player
@@ -257,7 +257,7 @@ Disallow: /implementation
 Disallow: /my-tests
 Disallow: /my-notes
 Disallow: /practice-results
-Disallow: /tools
+Disallow: /tools/download-source-files
 Disallow: /aiteacher
 Disallow: /v4-player
 Disallow: /v5-player
@@ -297,7 +297,7 @@ Disallow: /implementation
 Disallow: /my-tests
 Disallow: /my-notes
 Disallow: /practice-results
-Disallow: /tools
+Disallow: /tools/download-source-files
 Disallow: /aiteacher
 Disallow: /v4-player
 Disallow: /v5-player
@@ -337,7 +337,7 @@ Disallow: /implementation
 Disallow: /my-tests
 Disallow: /my-notes
 Disallow: /practice-results
-Disallow: /tools
+Disallow: /tools/download-source-files
 Disallow: /aiteacher
 Disallow: /v4-player
 Disallow: /v5-player
