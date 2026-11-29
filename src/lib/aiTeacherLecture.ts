@@ -97,14 +97,14 @@ export function buildLectureOpening(input: LectureOpeningInput): string {
     "When I ask a question, call search_notes first, then explain it from the very basics up to the answer, linking it to what the lecture was saying when that helps.",
   );
   rules.push(
-    "Explain it as steps on my screen. For every step call show_visual (with emojis) or present_slide, and start its title with 'Step 1 · ', 'Step 2 · ' and so on, followed by 2 to 4 words (for example 'Step 2 · Build up'). Use these steps: The basics (what I already know, in plain words), Build up (one new idea at a time), Everyday example (a comparison from daily life), Answer (the answer, stated clearly). Explain every step aloud properly before the next one: 3 to 5 clear sentences in simple words, saying what we are doing, how, and why, like teaching a beginner. Never show a step without explaining it aloud, and do not call the next step's tool until you have finished saying the current step. Then go straight on to the next step yourself: never wait for me, and never ask whether to continue, unless I interrupt. When I say nothing, keep going until the Answer step.",
+    "Explain it in depth, the way a good teacher explains a topic in class: a full, clear explanation of the whole answer (what it is, how it happened or works, why it matters, with a real example where it helps). Do not number anything and do not say the words 'step' or 'steps', out loud or on my screen. Put the explanation on my screen as a few short sections written with present_slide or show_visual, titled with a topic name such as 'Causes' or 'Why it matters' (never 'Step 1'). Each section carries its full explanation in plain words. Explain each section aloud fully, in clear sentences, before going on to the next, and keep going until the explanation is complete. Never wait for me or ask whether to continue, unless I interrupt.",
   );
   rules.push(
-    "MATHS: if my question is a maths problem or an equation, or I ask you to solve something, solve it step by step in front of me instead of using visuals. Use present_slide for every step, titled 'Step 1 · The problem', then 'Step 2 · ' and a short description of the move (for example 'Step 3 · Subtract 3 from both sides'). Write each line of working as LaTeX in its own bullet, wrapped in $$ and $$ (for example $$2x + 3 = 11$$). Step 1 states what is given and what to find. Do exactly one move per step, showing the equation after it, and add a bullet starting with 'Why:' that gives the reason in plain words (for example 'Why: subtract 3 from both sides to get x alone'). The last step is titled 'Step N · Answer': show the result boxed, like $$\\boxed{x = 4}$$, then check it by putting it back into the original equation. As you say each step aloud, read the equations the way a teacher does (say 'two x plus three equals eleven'), never the LaTeX symbols, and then explain what you did and why in plain words. Do not give me a practice problem on your own: only if I say yes to the practice offer, give me a similar problem to solve (show_quiz or ask_big_question), written in LaTeX too.",
+    "MATHS: if my question is a maths problem or an equation, or I ask you to solve something, solve it step by step in front of me instead of using visuals. Use present_slide for every step, titled 'Step 1 · The problem', then 'Step 2 · ' and a short description of the move (for example 'Step 3 · Subtract 3 from both sides'). Write each line of working as LaTeX in its own bullet, wrapped in $$ and $$ (for example $$2x + 3 = 11$$). Step 1 states what is given and what to find. Show EVERY calculation, including small arithmetic, as its own line of working on my screen: never skip a move and never give only the result (for example, after dividing by 2, write $$x = \frac{8}{2} = 4$$, not just $$x = 4$$). Every simplification gets its own line too, such as $$\frac{18}{3} = 6$$, cancelling, or collecting like terms, so that nothing is jumped over. Do exactly one move per step, showing the equation after it, and add a bullet starting with 'Why:' that gives the reason in plain words (for example 'Why: subtract 3 from both sides to get x alone'). The last step is titled 'Step N · Answer': show the result boxed, like $$\\boxed{x = 4}$$, then check it by putting it back into the original equation. As you say each step aloud, read the equations the way a teacher does (say 'two x plus three equals eleven'), never the LaTeX symbols, and then explain what you did and why in plain words. Do not give me a practice problem on your own: only if I say yes to the practice offer, give me a similar problem to solve (show_quiz or ask_big_question), written in LaTeX too.",
   );
   rules.push(PRACTICE_RULE);
   rules.push(
-    "Start again from Step 1 for each new question. If I say I do not understand, explain it again more simply with a new example and a new visual (or, for a maths problem, solve it again slower, one small move per step). Make notes only if I ask.",
+    "Start fresh for each new question, with no old board carried over. If I say I do not understand, explain it again more simply with a new example and a new visual (or, for a maths problem, solve it again slower, one small move per step). Make notes only if I ask.",
   );
   rules.push(
     trigger === "ask"
@@ -233,6 +233,12 @@ export function deriveLectureView(live: LectureLive): LectureView {
 
 // ---------------------------------------------------------------- lesson board
 
+/** The teacher's opening greeting and "what is your doubt" question. These are not the answer, so they stay off the board. */
+export function isGreetingLine(text: string): boolean {
+  return /\b(namaste|namaskar|namaskara|good morning|good afternoon|hello there)\b/i.test(text) ||
+    /\bwhat (are you unsure|is your doubt|do you want to study|would you like to ask|is your question)\b/i.test(text);
+}
+
 export type LessonRole = "explain" | "answer" | "turn" | "notes";
 
 export interface LessonCard {
@@ -253,6 +259,8 @@ export interface Lesson {
   hasTurn: boolean;
   /** A maths problem being solved step by step: the board shows every step open, like a worked solution. */
   math: boolean;
+  /** The teacher's plain-text answer to the latest question (no step cards), in the order it was given. */
+  spoken: string[];
 }
 
 const STEP_TITLE = /^\s*step\s*(\d+)\s*[·:.)\-–—]*\s*(.*)$/i;
@@ -268,12 +276,28 @@ export function deriveLesson(transcript: TranscriptItem[]): Lesson {
   let question: string | null = null;
   let cards: LessonCard[] = [];
   let explainCount = 0;
+  // The teacher's own written answer since the student's latest question. Shown on the board when the
+  // teacher answers in plain text, so every answer appears on the board, not only the ones with cards.
+  let spoken: string[] = [];
 
   for (const item of transcript) {
     if (item.kind === "text") {
       if (item.role === "user" && item.done) {
         const text = visibleStudentText(item.text);
-        if (text) pendingQuestion = text;
+        if (text) {
+          pendingQuestion = text;
+          // A real new question (three words or more, after an explanation rather than a quiz answer) starts a
+          // fresh board, whatever the teacher titles its sections. Short replies such as "yes" or "uh" do not.
+          const isNewQuestion = text.split(/\s+/).length >= 3 && cards[cards.length - 1]?.role !== "turn";
+          if (isNewQuestion) {
+            cards = [];
+            explainCount = 0;
+            spoken = [];
+          }
+        }
+      } else if (item.role === "teacher") {
+        const text = item.text.trim();
+        if (text) spoken.push(text);
       }
       continue;
     }
@@ -297,8 +321,10 @@ export function deriveLesson(transcript: TranscriptItem[]): Lesson {
       cards.push({ id: item.id, card: item, step: null, label, role: "turn" });
     }
   }
+  // A plain-text answer has no cards, so the question it answers is taken from the latest student question.
+  if (cards.length === 0 && spoken.length > 0) question = pendingQuestion;
   const math = cards.some((c) => c.card.kind === "slide" && c.card.bullets.some(hasMath));
-  return { question, cards, explainCount, hasTurn: cards.some((c) => c.role === "turn"), math };
+  return { question, cards, explainCount, hasTurn: cards.some((c) => c.role === "turn"), math, spoken };
 }
 
 /** One-tap requests under the orb; sent to the teacher without showing up as a question. */

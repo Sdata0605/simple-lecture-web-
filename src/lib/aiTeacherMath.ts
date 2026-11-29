@@ -19,7 +19,10 @@ export function normalizeMathDelimiters(line: string): string {
  */
 export function toMathMarkdown(line: string): string {
   const text = normalizeMathDelimiters(line.trim());
-  return !text.includes("$") && LATEX_COMMAND.test(text) ? "$$" + text + "$$" : text;
+  // A whole line wrapped in mismatched dollar signs, such as "$3x = 18$$", is a display equation with its
+  // delimiters fixed: "$$3x = 18$$".
+  const fixed = text.replace(/^\$+([^$]+?)\$+$/, (_match, inner: string) => "$$" + inner.trim() + "$$");
+  return !fixed.includes("$") && LATEX_COMMAND.test(fixed) ? "$$" + fixed + "$$" : fixed;
 }
 
 /** Like toMathMarkdown but for text that sits inside a line (answer options): equations stay inline. */
