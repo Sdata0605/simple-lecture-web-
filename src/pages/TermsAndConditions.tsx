@@ -24,7 +24,7 @@ const TermsAndConditions = () => {
     <>
       <SEOHead
         title="Terms & Conditions"
-        description="Terms and Conditions for using SimpleLecture - India's AI-powered learning platform by KRUPA KNOWLEDGE STORE PRIVATE LIMITED (OPC)"
+        description="Terms and Conditions for using SimpleLecture - India's AI-powered learning platform by Krupa Knowledge Store Pvt Ltd (OPC)"
         keywords="terms, conditions, legal, SimpleLecture, KRUPA KNOWLEDGE STORE"
         canonicalUrl="https://simplelecture.com/terms"
         structuredData={{
@@ -49,7 +49,7 @@ const TermsAndConditions = () => {
                 </div>
                 <h1 className="text-4xl md:text-5xl font-bold mb-4">Terms & Conditions</h1>
                 <p className="text-lg text-muted-foreground mb-2">
-                  <strong>KRUPA KNOWLEDGE STORE PRIVATE LIMITED (OPC)</strong>
+                  <strong>Krupa Knowledge Store Pvt Ltd (OPC)</strong>
                 </p>
                 <p className="text-muted-foreground">
                   Operating as <strong>SimpleLecture</strong>
@@ -87,7 +87,7 @@ const TermsAndConditions = () => {
                   <p className="text-muted-foreground">
                     Welcome to SimpleLecture. These Terms and Conditions ("Terms") govern your use of the SimpleLecture 
                     platform, website, mobile applications, and services (collectively, the "Services") provided by 
-                    <strong> KRUPA KNOWLEDGE STORE PRIVATE LIMITED (OPC)</strong> ("Company", "we", "us", or "our"), 
+                    <strong> Krupa Knowledge Store Pvt Ltd (OPC)</strong> ("Company", "we", "us", or "our"), 
                     a company registered under the laws of India.
                   </p>
 
@@ -178,13 +178,13 @@ const TermsAndConditions = () => {
                     <div className="space-y-4 text-muted-foreground">
                       <p>
                         All content on SimpleLecture, including but not limited to courses, videos, text, graphics, 
-                        logos, images, audio, and software, is the property of KRUPA KNOWLEDGE STORE PRIVATE LIMITED (OPC) 
+                        logos, images, audio, and software, is the property of Krupa Knowledge Store Pvt Ltd (OPC) 
                         or its content suppliers and is protected by Indian and international copyright, trademark, 
                         and other intellectual property laws.
                       </p>
                       <p>
                         The SimpleLecture name, logo, and all related names, logos, product and service names, designs, 
-                        and slogans are trademarks of KRUPA KNOWLEDGE STORE PRIVATE LIMITED (OPC). You may not use 
+                        and slogans are trademarks of Krupa Knowledge Store Pvt Ltd (OPC). You may not use 
                         these marks without our prior written permission.
                       </p>
                     </div>
@@ -245,7 +245,7 @@ const TermsAndConditions = () => {
                         guarantee any specific learning outcomes or results from using our courses.
                       </p>
                       <p>
-                        TO THE MAXIMUM EXTENT PERMITTED BY LAW, KRUPA KNOWLEDGE STORE PRIVATE LIMITED (OPC) SHALL NOT 
+                        TO THE MAXIMUM EXTENT PERMITTED BY LAW, Krupa Knowledge Store Pvt Ltd (OPC) SHALL NOT 
                         BE LIABLE FOR ANY INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL, OR PUNITIVE DAMAGES ARISING 
                         OUT OF OR RELATED TO YOUR USE OF THE SERVICES.
                       </p>
@@ -297,16 +297,19 @@ const TermsAndConditions = () => {
                         If you have any questions about these Terms, please contact us:
                       </p>
                       <div className="bg-card rounded-lg border p-6">
-                        <p className="font-semibold">KRUPA KNOWLEDGE STORE PRIVATE LIMITED (OPC)</p>
+                        <p className="font-semibold">Krupa Knowledge Store Pvt Ltd (OPC)</p>
                         <p>Operating as SimpleLecture</p>
                         <p className="mt-4">
-                          <strong>Email:</strong> contact@simplelecture.com
+                          <strong>Email:</strong> Krupaknowledgeofficial@gmail.com
                         </p>
                         <p>
-                          <strong>Phone:</strong> +91 73530 21234
+                          <strong>Phone:</strong> +91 99000 65021
                         </p>
                         <p>
-                          <strong>Address:</strong> Koramangala, Bangalore, Karnataka, India
+                          <strong>Address:</strong> #201 RJ Manor, 1st Block, Koramangala, Bangalore - 560034
+                        </p>
+                        <p>
+                          <strong>GSTIN:</strong> 29AAFCK7824C1ZH
                         </p>
                       </div>
                     </div>

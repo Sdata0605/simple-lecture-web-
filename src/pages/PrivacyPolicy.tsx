@@ -23,7 +23,7 @@ const PrivacyPolicy = () => {
     <>
       <SEOHead
         title="Privacy Policy"
-        description="Privacy Policy for SimpleLecture - Learn how KRUPA KNOWLEDGE STORE PRIVATE LIMITED (OPC) protects your personal information"
+        description="Privacy Policy for SimpleLecture - Learn how Krupa Knowledge Store Pvt Ltd (OPC) protects your personal information"
         keywords="privacy, policy, data protection, SimpleLecture, KRUPA KNOWLEDGE STORE"
         canonicalUrl="https://simplelecture.com/privacy"
         structuredData={{
@@ -48,7 +48,7 @@ const PrivacyPolicy = () => {
                 </div>
                 <h1 className="text-4xl md:text-5xl font-bold mb-4">Privacy Policy</h1>
                 <p className="text-lg text-muted-foreground mb-2">
-                  <strong>KRUPA KNOWLEDGE STORE PRIVATE LIMITED (OPC)</strong>
+                  <strong>Krupa Knowledge Store Pvt Ltd (OPC)</strong>
                 </p>
                 <p className="text-muted-foreground">
                   Operating as <strong>SimpleLecture</strong>
@@ -84,7 +84,7 @@ const PrivacyPolicy = () => {
                 {/* Privacy Content */}
                 <div className="prose prose-gray dark:prose-invert max-w-none space-y-8">
                   <p className="text-muted-foreground">
-                    This Privacy Policy describes how <strong>KRUPA KNOWLEDGE STORE PRIVATE LIMITED (OPC)</strong> 
+                    This Privacy Policy describes how <strong>Krupa Knowledge Store Pvt Ltd (OPC)</strong> 
                     ("Company", "we", "us", or "our"), operating as SimpleLecture, collects, uses, and protects 
                     your personal information when you use our platform, website, mobile applications, and services 
                     (collectively, the "Services").
@@ -314,19 +314,19 @@ const PrivacyPolicy = () => {
                         If you have any questions about this Privacy Policy or our data practices, please contact us:
                       </p>
                       <div className="bg-card rounded-lg border p-6">
-                        <p className="font-semibold">KRUPA KNOWLEDGE STORE PRIVATE LIMITED (OPC)</p>
+                        <p className="font-semibold">Krupa Knowledge Store Pvt Ltd (OPC)</p>
                         <p>Operating as SimpleLecture</p>
                         <p className="mt-4">
-                          <strong>Data Protection Officer:</strong> privacy@simplelecture.com
+                          <strong>Email:</strong> Krupaknowledgeofficial@gmail.com
                         </p>
                         <p>
-                          <strong>Email:</strong> contact@simplelecture.com
+                          <strong>Phone:</strong> +91 99000 65021
                         </p>
                         <p>
-                          <strong>Phone:</strong> +91 73530 21234
+                          <strong>Address:</strong> #201 RJ Manor, 1st Block, Koramangala, Bangalore - 560034
                         </p>
                         <p>
-                          <strong>Address:</strong> Koramangala, Bangalore, Karnataka, India
+                          <strong>GSTIN:</strong> 29AAFCK7824C1ZH
                         </p>
                       </div>
                       <p className="mt-4">

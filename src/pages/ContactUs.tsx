@@ -48,7 +48,7 @@ const ContactUs = () => {
     <>
       <SEOHead
         title="Contact Us"
-        description="Contact SimpleLecture - Get in touch with KRUPA KNOWLEDGE STORE PRIVATE LIMITED (OPC) for support, inquiries, and feedback."
+        description="Contact SimpleLecture - Get in touch with Krupa Knowledge Store Pvt Ltd (OPC) for support, inquiries, and feedback."
         keywords="contact, support, SimpleLecture, help, customer service"
         canonicalUrl="https://simplelecture.com/contact"
         structuredData={{
@@ -61,8 +61,8 @@ const ContactUs = () => {
             {
               "@type": "ContactPoint",
               "contactType": "Customer Service",
-              "telephone": "+917353021234",
-              "email": "contact@simplelecture.com",
+              "telephone": "+919900065021",
+              "email": "Krupaknowledgeofficial@gmail.com",
               "availableLanguage": ["English", "Hindi", "Kannada"],
               "areaServed": "IN",
               "hoursAvailable": {
@@ -111,10 +111,10 @@ const ContactUs = () => {
                   </CardHeader>
                   <CardContent>
                     <a 
-                      href="mailto:contact@simplelecture.com" 
-                      className="text-primary hover:underline font-medium"
+                      href="mailto:Krupaknowledgeofficial@gmail.com"
+                      className="text-primary hover:underline font-medium break-all"
                     >
-                      contact@simplelecture.com
+                      Krupaknowledgeofficial@gmail.com
                     </a>
                   </CardContent>
                 </Card>
@@ -129,10 +129,10 @@ const ContactUs = () => {
                   </CardHeader>
                   <CardContent>
                     <a 
-                      href="tel:+917353021234" 
+                      href="tel:+919900065021"
                       className="text-primary hover:underline font-medium"
                     >
-                      +91 73530 21234
+                      +91 99000 65021
                     </a>
                   </CardContent>
                 </Card>
@@ -147,8 +147,8 @@ const ContactUs = () => {
                   </CardHeader>
                   <CardContent>
                     <p className="text-muted-foreground">
-                      Koramangala, Bangalore<br />
-                      Karnataka, India
+                      #201 RJ Manor, 1st Block,<br />
+                      Koramangala, Bangalore - 560034
                     </p>
                   </CardContent>
                 </Card>
@@ -250,7 +250,10 @@ const ContactUs = () => {
                       <div className="bg-muted/50 rounded-lg p-4">
                         <p className="font-semibold text-sm">Registered Company</p>
                         <p className="text-muted-foreground">
-                          KRUPA KNOWLEDGE STORE PRIVATE LIMITED (OPC)
+                          Krupa Knowledge Store Pvt Ltd (OPC)
+                        </p>
+                        <p className="text-muted-foreground text-sm mt-1">
+                          GSTIN: 29AAFCK7824C1ZH
                         </p>
                       </div>
                       <div className="flex items-center gap-3 text-sm">
