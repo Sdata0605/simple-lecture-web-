@@ -17,6 +17,9 @@ import {
 } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 
+// Debug logs: open the browser console (F12) and filter by "[NotifyMe]".
+const nlog = (step: string, data?: unknown) => console.log(`[NotifyMe] ${step}`, data ?? "");
+
 /**
  * "Notify me" for Coming Soon courses. See docs/briefs/notify-me.md.
  *
@@ -71,8 +74,10 @@ export function NotifyMeButton({
 
   // Is this user already on the list?
   useEffect(() => {
+    nlog("1 effect: check waitlist", { courseId, authLoading, userId: user?.id ?? null });
     if (authLoading) return;
     if (!user) {
+      nlog("1a no user: status idle");
       setStatus("idle");
       return;
     }
@@ -83,7 +88,8 @@ export function NotifyMeButton({
       .eq("user_id", user.id)
       .eq("course_id", courseId)
       .maybeSingle()
-      .then(({ data }) => {
+      .then(({ data, error }) => {
+        nlog("1b waitlist check result", { alreadySaved: !!data, error: error ? { code: error.code, message: error.message } : null, cancelled });
         if (!cancelled) setStatus(data ? "saved" : "idle");
       });
     return () => {
@@ -98,21 +104,28 @@ export function NotifyMeButton({
     // Cards wrap this in a <Link>/clickable Card: never open the course page.
     e.preventDefault();
     e.stopPropagation();
-    if (status !== "idle") return;
+    nlog("2 click Notify me", { status, loggedIn: !!user, courseId });
+    if (status !== "idle") {
+      nlog("2a ignored: status is not idle", { status });
+      return;
+    }
 
     if (!user) {
       const redirect = `${location.pathname}${location.search}`;
+      nlog("2b not logged in: go to login", { redirect });
       navigate(`/auth?tab=login&redirect=${encodeURIComponent(redirect)}`);
       return;
     }
 
-    const { data: profile } = await supabase
+    const { data: profile, error: profErr } = await supabase
       .from("profiles")
       .select("email")
       .eq("id", user.id)
       .maybeSingle();
+    nlog("3 profile email lookup", { profileEmail: profile?.email ?? null, authEmail: user.email ?? null, error: profErr ? { code: profErr.code, message: profErr.message } : null });
     setProfileEmail(profile?.email ?? null);
     setOpen(true);
+    nlog("4 dialog opened");
   };
 
   const handleConfirm = async () => {
@@ -121,14 +134,13 @@ export function NotifyMeButton({
     setStatus("saving");
 
     // Email only: the alert goes to the account email.
-    const { error } = await waitlist().insert({
-      user_id: user.id,
-      course_id: courseId,
-      email,
-      phone: null,
-    });
+    const payload = { user_id: user.id, course_id: courseId, email, phone: null };
+    nlog("5 confirm: inserting waitlist row", payload);
+    const { error } = await waitlist().insert(payload);
+    nlog("6 insert result", error ? { code: error.code, message: error.message, details: error.details, hint: error.hint } : "ok");
 
     if (!error) {
+      nlog("7 saved: success");
       setStatus("saved");
       setOpen(false);
       toast.success("You're on the list", {
@@ -137,12 +149,13 @@ export function NotifyMeButton({
       return;
     }
     if (error.code === "23505") {
+      nlog("7b already on the list (duplicate)");
       setStatus("saved");
       setOpen(false);
       toast.success("You're already on the list");
       return;
     }
-    console.error("NotifyMe insert failed", error.message);
+    console.error("[NotifyMe] 7c insert FAILED", error);
     setStatus("idle");
     toast.error("Couldn't save. Please try again.");
   };

@@ -83,8 +83,18 @@ function continueInBackground(courseId: string, secret: string, hop: number, bat
   if (rt?.waitUntil) rt.waitUntil(p);
 }
 
+// Debug logs: search the Supabase function logs for "[notify]".
+const nlog = (step: string, data?: unknown) =>
+  console.log(`[notify] ${step}`, data === undefined ? '' : JSON.stringify(data));
+// Hide most of an address in logs: "pbaap09@gmail.com" -> "pb***@gmail.com".
+const maskEmail = (e: string) => {
+  const [local = '', domain = ''] = e.split('@');
+  return `${local.slice(0, 2)}***@${domain}`;
+};
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders });
+  nlog('0 request', { method: req.method, hasSecretHeader: req.headers.has('x-notify-secret') });
   if (req.method !== 'POST') return json({ error: 'Method not allowed' }, 405);
 
   const startedAt = Date.now();
@@ -94,12 +104,20 @@ Deno.serve(async (req) => {
   // or an admin signed in (same check as ai-teacher / ai-teacher-index).
   const triggerSecret = Deno.env.get('NOTIFY_TRIGGER_SECRET') || '';
   const fromTrigger = triggerSecret.length > 0 && req.headers.get('x-notify-secret') === triggerSecret;
+  nlog('1 auth path', { fromTrigger, triggerSecretConfigured: triggerSecret.length > 0 });
   if (!fromTrigger) {
     const token = (req.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');
     const { data: u } = await sb.auth.getUser(token);
-    if (!u?.user) return json({ error: 'Sign in as an admin.' }, 401);
+    if (!u?.user) {
+      nlog('1x rejected: no valid admin login');
+      return json({ error: 'Sign in as an admin.' }, 401);
+    }
     const { data: isAdmin } = await sb.rpc('has_role', { _user_id: u.user.id, _role: 'admin' });
-    if (!isAdmin) return json({ error: 'Admins only' }, 403);
+    if (!isAdmin) {
+      nlog('1x rejected: not admin', { userId: u.user.id });
+      return json({ error: 'Admins only' }, 403);
+    }
+    nlog('1 admin ok', { userId: u.user.id });
   }
 
   try {
@@ -109,6 +127,7 @@ Deno.serve(async (req) => {
     // `limit` kept as an alias for older admin callers.
     const batchSize = Math.min(Math.max(Number(body?.batch_size ?? body?.limit) || DEFAULT_BATCH, 1), MAX_BATCH);
     const hop = Math.max(Number(body?.hop) || 0, 0);
+    nlog('2 request body', { courseId, dryRun, batchSize, hop });
     if (!courseId) return json({ error: 'course_id is required' }, 400);
 
     const { data: course, error: courseErr } = await sb
@@ -116,9 +135,17 @@ Deno.serve(async (req) => {
       .select('id, name, slug, is_active, is_coming_soon')
       .eq('id', courseId)
       .maybeSingle();
+    nlog('3 course lookup', {
+      found: !!course,
+      slug: course?.slug ?? null,
+      isComingSoon: course?.is_coming_soon ?? null,
+      isActive: course?.is_active ?? null,
+      error: courseErr?.message ?? null,
+    });
     if (courseErr) return json({ error: courseErr.message }, 500);
     if (!course) return json({ error: 'Course not found' }, 404);
     if (course.is_coming_soon || course.is_active === false) {
+      nlog('3x course not live: stop', { isComingSoon: course.is_coming_soon, isActive: course.is_active });
       return json({ error: 'Course is not live yet (still Coming Soon or inactive). Launch it first.' }, 409);
     }
 
@@ -191,6 +218,7 @@ Deno.serve(async (req) => {
       p_limit: batchSize,
       p_lease_seconds: LEASE_SECONDS,
     });
+    nlog('4 claim batch', { claimed: claimed?.length ?? 0, error: claimErr?.message ?? null });
     if (claimErr) {
       return json(
         { error: `claim failed: ${claimErr.message}. Is migration 20261129100000_course_waitlist_claims.sql applied?` },
@@ -199,6 +227,7 @@ Deno.serve(async (req) => {
     }
     const rows = (claimed ?? []) as WaitlistRow[];
     if (rows.length === 0) {
+      nlog('4x nothing to send: no pending waitlist rows for this course');
       return json({ success: true, course_id: courseId, hop, claimed: 0, notified: 0, remaining: 0 });
     }
 
@@ -222,6 +251,12 @@ Deno.serve(async (req) => {
 
       let res: { ok: boolean; error?: string };
       let attempts = row.email_attempts + 1;
+      nlog('5 row', {
+        rowId: row.id,
+        email: email ? maskEmail(email) : null,
+        emailSource: row.email ? 'waitlist' : profile?.email ? 'profile' : 'none',
+        attempt: attempts,
+      });
       if (!email) {
         res = { ok: false, error: 'No email on file' };
         attempts = MAX_ATTEMPTS; // retrying cannot help
@@ -232,12 +267,14 @@ Deno.serve(async (req) => {
           res = { ok: false, error: e instanceof Error ? e.message : String(e) };
         }
       }
+      nlog('6 send result', { rowId: row.id, ok: res.ok, error: res.error ?? null });
 
       if (res.ok) {
         const { error } = await sb
           .from('course_waitlist')
           .update({ notified_at: new Date().toISOString(), claimed_at: null, last_error: null })
           .eq('id', row.id);
+        nlog('7 marked notified', { rowId: row.id, error: error?.message ?? null });
         if (error) console.error('notified_at update failed', row.id, error.message);
         notified++;
       } else {
@@ -250,6 +287,7 @@ Deno.serve(async (req) => {
             claimed_at: null,
           })
           .eq('id', row.id);
+        nlog('7x marked failed (will retry)', { rowId: row.id, attempts, error: error?.message ?? null });
         if (error) console.error('failure update failed', row.id, error.message);
       }
     };
@@ -282,6 +320,15 @@ Deno.serve(async (req) => {
       continued = true;
     }
 
+    nlog('8 done', {
+      claimed: rows.length,
+      notified,
+      failed,
+      unstarted: unstarted.length,
+      remaining,
+      continued,
+      elapsedMs: Date.now() - startedAt,
+    });
     console.log(
       `notify-course-launch course=${courseId} hop=${hop} claimed=${rows.length} notified=${notified} failed=${failed} unstarted=${unstarted.length} remaining=${remaining} continued=${continued}`,
     );
@@ -298,6 +345,7 @@ Deno.serve(async (req) => {
       elapsed_ms: Date.now() - startedAt,
     });
   } catch (error) {
+    nlog('9 UNHANDLED ERROR', { message: error instanceof Error ? error.message : String(error) });
     console.error('notify-course-launch error:', error);
     return json({ error: 'Internal server error' }, 500);
   }
