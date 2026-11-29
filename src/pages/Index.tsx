@@ -13,10 +13,12 @@ import { lazyWithRetry } from "@/lib/lazyWithRetry";
 import { SmartHeader } from "@/components/SmartHeader";
 import { Hero } from "@/components/Hero";
 import { HomeOfferBanner } from "@/components/offers/OfferComponents";
-import { ExploreProgramsSection } from "@/components/ExploreProgramsSection";
+import { DeferUntilVisible } from "@/components/DeferUntilVisible";
 import heroBoardExams from "@/assets/hero-board-exams.webp";
 
-// Below-the-fold — lazy-loaded with retry
+// Below-the-fold — lazy-loaded with retry; on desktop each chunk is fetched only
+// when its spot nears the viewport (DeferUntilVisible), not on first load.
+const ExploreProgramsSection = lazyWithRetry(() => import("@/components/ExploreProgramsSection").then(m => ({ default: m.ExploreProgramsSection })));
 const BestsellersSection = lazyWithRetry(() => import("@/components/BestsellersSection").then(m => ({ default: m.BestsellersSection })));
 const TopCourses = lazyWithRetry(() => import("@/components/TopCourses").then(m => ({ default: m.TopCourses })));
 const MostPopularSection = lazyWithRetry(() => import("@/components/MostPopularSection").then(m => ({ default: m.MostPopularSection })));
@@ -125,11 +127,13 @@ const Index = () => {
           )}
           {homepageData && (
             <>
-              <ExploreProgramsSection
-                categoriesData={homepageData?.categories}
-                coursesData={homepageData?.courses}
-              />
-              <Suspense fallback={<div className="h-96" />}>
+              <DeferUntilVisible placeholderClassName="h-96">
+                <ExploreProgramsSection
+                  categoriesData={homepageData?.categories}
+                  coursesData={homepageData?.courses}
+                />
+              </DeferUntilVisible>
+              <DeferUntilVisible placeholderClassName="h-96">
                 <MostPopularSection
                   featuredCoursesData={homepageData?.mostPopular}
                 />
@@ -139,31 +143,31 @@ const Index = () => {
                 <TopCourses
                   featuredCoursesData={homepageData?.topCourses}
                 />
-              </Suspense>
-              <Suspense fallback={<div className="h-64" />}>
+              </DeferUntilVisible>
+              <DeferUntilVisible placeholderClassName="h-64">
                 <AISearchContentSection />
-              </Suspense>
-              <Suspense fallback={<div className="h-64" />}>
+              </DeferUntilVisible>
+              <DeferUntilVisible placeholderClassName="h-64">
                 <ExpertAITeachers />
-              </Suspense>
+              </DeferUntilVisible>
             </>
           )}
-          <Suspense fallback={<div className="h-64" />}>
+          <DeferUntilVisible placeholderClassName="h-64">
             <PromotionalSection />
-          </Suspense>
-          <Suspense fallback={<div className="h-32" />}>
+          </DeferUntilVisible>
+          <DeferUntilVisible placeholderClassName="h-32">
             <TrustCredibilitySection />
-          </Suspense>
-          <Suspense fallback={<div className="h-64" />}>
+          </DeferUntilVisible>
+          <DeferUntilVisible placeholderClassName="h-64">
             <TestimonialsSection />
-          </Suspense>
-          <Suspense fallback={<div className="h-96" />}>
+          </DeferUntilVisible>
+          <DeferUntilVisible placeholderClassName="h-96">
             <HomepageFAQSection />
-          </Suspense>
+          </DeferUntilVisible>
         </main>
-        <Suspense fallback={<div className="h-48" />}>
+        <DeferUntilVisible placeholderClassName="h-48">
           <Footer />
-        </Suspense>
+        </DeferUntilVisible>
         <Suspense fallback={null}><SSLCPromoDialog /></Suspense>
       </div>
     </>
