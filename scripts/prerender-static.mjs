@@ -115,8 +115,10 @@ const ROUTES = [
           "AI-powered learning platform for board exams, entrance tests, and skill development. Courses starting at ₹2,950/year.",
         foundingDate: "2024",
         areaServed: "IN",
-        telephone: "+917353021234",
-        email: "contact@simplelecture.com",
+        legalName: "Krupa Knowledge Store Pvt Ltd (OPC)",
+        telephone: "+919900065021",
+        email: "Krupaknowledgeofficial@gmail.com",
+        vatID: "29AAFCK7824C1ZH",
         sameAs: [
           "https://www.facebook.com/profile.php?id=61588319520885",
           "https://www.youtube.com/@simplelecture",
@@ -124,8 +126,10 @@ const ROUTES = [
         ],
         address: {
           "@type": "PostalAddress",
-          addressLocality: "Koramangala, Bangalore",
+          streetAddress: "#201 RJ Manor, 1st Block, Koramangala",
+          addressLocality: "Bangalore",
           addressRegion: "Karnataka",
+          postalCode: "560034",
           addressCountry: "IN",
         },
       },
@@ -184,7 +188,7 @@ const ROUTES = [
     path: "/contact",
     title: "Contact Us",
     description:
-      "Get in touch with the SimpleLecture team. Call +91 7353021234 or email contact@simplelecture.com.",
+      "Get in touch with the SimpleLecture team. Call +91 99000 65021 or email Krupaknowledgeofficial@gmail.com.",
     h1: "Contact SimpleLecture",
     lead:
       "Reach our team for course questions, support, or partnership enquiries.",

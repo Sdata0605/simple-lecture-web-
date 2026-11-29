@@ -14,12 +14,16 @@ export const generateOrganizationSchema = () => ({
   "logo": "https://simplelecture.com/logo.png",
   "foundingDate": "2024",
   "areaServed": "IN",
-  "telephone": "+917353021234",
-  "email": "contact@simplelecture.com",
+  "legalName": "Krupa Knowledge Store Pvt Ltd (OPC)",
+  "telephone": "+919900065021",
+  "email": "Krupaknowledgeofficial@gmail.com",
+  "vatID": "29AAFCK7824C1ZH",
   "address": {
     "@type": "PostalAddress",
-    "addressLocality": "Koramangala, Bangalore",
+    "streetAddress": "#201 RJ Manor, 1st Block, Koramangala",
+    "addressLocality": "Bangalore",
     "addressRegion": "Karnataka",
+    "postalCode": "560034",
     "addressCountry": "IN"
   },
   "sameAs": [
@@ -30,8 +34,8 @@ export const generateOrganizationSchema = () => ({
   "contactPoint": {
     "@type": "ContactPoint",
     "contactType": "Customer Service",
-    "telephone": "+917353021234",
-    "email": "contact@simplelecture.com",
+    "telephone": "+919900065021",
+    "email": "Krupaknowledgeofficial@gmail.com",
     "availableLanguage": ["English", "Hindi", "Kannada"]
   }
 });

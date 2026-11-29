@@ -19,7 +19,7 @@ const AboutUs = () => {
     <>
       <SEOHead
         title="About Us"
-        description="Learn about SimpleLecture by KRUPA KNOWLEDGE STORE PRIVATE LIMITED — AI-powered affordable education platform. Quality courses at affordable prices for SSLC, PUC, NEET & JEE."
+        description="Learn about SimpleLecture by Krupa Knowledge Store Pvt Ltd (OPC) — AI-powered affordable education platform. Quality courses at affordable prices for SSLC, PUC, NEET & JEE."
         keywords="SimpleLecture, about, AI education, KRUPA KNOWLEDGE STORE, affordable learning, board exams, NEET, JEE"
         canonicalUrl="https://simplelecture.com/about"
         structuredData={structuredData}
@@ -140,7 +140,7 @@ const AboutUs = () => {
             <div className="bg-card border border-border rounded-2xl p-8 md:p-10">
               <div className="space-y-5 text-muted-foreground leading-relaxed">
                 <p>
-                  SimpleLecture is a product of <strong className="text-foreground">KRUPA KNOWLEDGE STORE PRIVATE LIMITED</strong>, founded to carry forward <strong className="text-foreground">Dr. Nagpal's vision</strong> — that no student should be left behind due to financial constraints.
+                  SimpleLecture is a product of <strong className="text-foreground">Krupa Knowledge Store Pvt Ltd (OPC)</strong>, founded to carry forward <strong className="text-foreground">Dr. Nagpal's vision</strong> — that no student should be left behind due to financial constraints.
                 </p>
                 <p>
                   We observed that quality coaching in India costs lakhs of rupees — putting it out of reach for the vast majority of families. Dr. Nagpal believed this was unacceptable. At the same time, advances in AI made it possible to deliver personalized, high-quality instruction at near-zero marginal cost.
@@ -203,8 +203,8 @@ const AboutUs = () => {
                 </div>
                 <h3 className="font-semibold text-foreground mb-2">Address</h3>
                 <p className="text-sm text-muted-foreground">
-                  Koramangala, Bangalore,<br />
-                  Karnataka, India
+                  #201 RJ Manor, 1st Block,<br />
+                  Koramangala, Bangalore - 560034
                 </p>
               </div>
               <div className="bg-card border border-border rounded-2xl p-6 text-center">
@@ -213,7 +213,7 @@ const AboutUs = () => {
                 </div>
                 <h3 className="font-semibold text-foreground mb-2">Phone</h3>
                 <p className="text-sm text-muted-foreground">
-                  <a href="tel:+917353021234" className="hover:text-primary transition-colors">+91 73530 21234</a>
+                  <a href="tel:+919900065021" className="hover:text-primary transition-colors">+91 99000 65021</a>
                 </p>
               </div>
               <div className="bg-card border border-border rounded-2xl p-6 text-center">
@@ -222,7 +222,7 @@ const AboutUs = () => {
                 </div>
                 <h3 className="font-semibold text-foreground mb-2">Email</h3>
                 <p className="text-sm text-muted-foreground">
-                  <a href="mailto:contact@simplelecture.com" className="hover:text-primary transition-colors">contact@simplelecture.com</a>
+                  <a href="mailto:Krupaknowledgeofficial@gmail.com" className="hover:text-primary transition-colors break-all">Krupaknowledgeofficial@gmail.com</a>
                 </p>
               </div>
             </div>

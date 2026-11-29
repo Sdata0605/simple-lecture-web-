@@ -27,15 +27,21 @@ export const Footer = () => {
             <div className="space-y-3 pt-4">
               <div className="flex items-center gap-3 text-sm">
                 <Phone className="w-4 h-4 text-primary" />
-                <span>+91 73530 21234</span>
+                <a href="tel:+919900065021" className="hover:text-primary">+91 99000 65021</a>
               </div>
               <div className="flex items-center gap-3 text-sm">
                 <Mail className="w-4 h-4 text-primary" />
-                <span>contact@simplelecture.com</span>
+                <a href="mailto:Krupaknowledgeofficial@gmail.com" className="hover:text-primary break-all">Krupaknowledgeofficial@gmail.com</a>
               </div>
-              <div className="flex items-center gap-3 text-sm">
-                <MapPin className="w-4 h-4 text-primary" />
-                <span>Koramangala, Bangalore, Karnataka, India</span>
+              <div className="flex items-start gap-3 text-sm">
+                <MapPin className="w-4 h-4 text-primary mt-0.5 shrink-0" />
+                <address className="not-italic">
+                  <span className="font-semibold">Krupa Knowledge Store Pvt Ltd (OPC)</span><br />
+                  #201 RJ Manor, 1st Block, Koramangala, Bangalore - 560034
+                </address>
+              </div>
+              <div className="text-sm text-muted-foreground pl-7">
+                GSTIN: 29AAFCK7824C1ZH
               </div>
               <div className="flex items-center gap-4 text-sm pt-2">
                 <a href="https://www.facebook.com/profile.php?id=61588319520885" target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-primary">Facebook</a>
@@ -166,7 +172,7 @@ export const Footer = () => {
         <div className="container mx-auto px-4 py-6">
           <div className="flex flex-col md:flex-row items-center justify-between gap-4">
             <div className="flex items-center gap-2 text-sm text-muted-foreground">
-              <span>© 2025 KRUPA KNOWLEDGE STORE PRIVATE LIMITED (OPC). All rights reserved.</span>
+              <span>© 2025 Krupa Knowledge Store Pvt Ltd (OPC). All rights reserved.</span>
               
             </div>
 
