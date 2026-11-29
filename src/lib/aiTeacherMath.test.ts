@@ -70,3 +70,10 @@ describe("question and option text", () => {
     expect(toInlineMathMarkdown("Carbon dioxide")).toBe("Carbon dioxide");
   });
 });
+
+describe("toMathMarkdown: a line with mismatched dollar signs", () => {
+  it("repairs a whole line such as $3x = 18$$ into a display equation", () => {
+    expect(toMathMarkdown("$3x = 18$$")).toBe("$$3x = 18$$");
+    expect(bulletKind("$3x = 18$$")).toBe("equation");
+  });
+});

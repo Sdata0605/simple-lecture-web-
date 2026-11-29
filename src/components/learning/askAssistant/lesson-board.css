@@ -1,4 +1,6 @@
-/* Lesson board + teacher panel for the Ask AI screen. Same palette as ask-assistant.css (--aa-* variables). */
+/* Lesson board + teacher panel for the Ask AI screen. Same palette as ask-assistant.css (--aa-* variables).
+   The board itself is one continuous black chalkboard (.aa-board--chalk, see "blackboard" below): the teacher
+   writes the explanation on it top to bottom in chalk, each new part written in line by line. */
 
 /* ---------------------------------------------------------------- layout */
 
@@ -201,7 +203,60 @@
   }
 }
 
-/* ---------------------------------------------------------------- board */
+/* ---------------------------------------------------------------- blackboard */
+
+/* One continuous near-black slate: the teacher writes the explanation on it top to bottom. No boxes, step
+   numbers, progress pills or fold controls. Headings are handwritten and underlined with a chalk stroke, lines
+   start with a chalk dash, key words are underlined, the answer heading is circled, visuals are dashed chalk
+   sketches joined by drawn arrows, and parts are separated by a hand-drawn chalk rule. The same board serves
+   every subject; a maths problem (.lb-board--math) is written as a worked solution, line by line.
+   Texture is CSS only: soft wiped-chalk smudges over a fine grain. Cream chalk, yellow/cyan for a few marks. */
+.aa-board.aa-board--chalk {
+  --chalk: #f4f1e6;
+  --chalk-soft: rgba(244, 241, 230, 0.7);
+  --chalk-faint: rgba(244, 241, 230, 0.24);
+  --chalk-yellow: #ffe58a;
+  --chalk-cyan: #8be8f2;
+  --chalk-font: "Segoe Print", "Bradley Hand", "Chalkboard SE", "Chalkduster", "Comic Sans MS", "Comic Neue", cursive, sans-serif;
+  --chalk-dust: 0 0 1px rgba(255, 255, 255, 0.4), 0 0 6px rgba(255, 255, 255, 0.07);
+  /* Hand-drawn strokes, as inline SVG: a heading underline, a key-word underline, a section rule, a circle. */
+  --chalk-underline: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 10' preserveAspectRatio='none'><path d='M2 6.5 C 40 3.5, 80 8, 120 5 S 180 4.5, 198 6' fill='none' stroke='rgba(244,241,230,0.8)' stroke-width='2.4' stroke-linecap='round'/></svg>");
+  --chalk-underline-yellow: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 10' preserveAspectRatio='none'><path d='M2 6.5 C 40 3.5, 80 8, 120 5 S 180 4.5, 198 6' fill='none' stroke='rgba(255,229,138,0.9)' stroke-width='2.4' stroke-linecap='round'/></svg>");
+  --chalk-underline-cyan: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 10' preserveAspectRatio='none'><path d='M2 6.5 C 40 3.5, 80 8, 120 5 S 180 4.5, 198 6' fill='none' stroke='rgba(139,232,242,0.85)' stroke-width='2.4' stroke-linecap='round'/></svg>");
+  --chalk-rule: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 12' preserveAspectRatio='none'><path d='M3 7 C 60 4, 120 9, 190 6 S 300 4, 370 7 S 480 9.5, 540 6 S 590 5, 597 6.5' fill='none' stroke='rgba(244,241,230,0.3)' stroke-width='1.8' stroke-linecap='round' stroke-dasharray='34 5 12 4'/></svg>");
+  --chalk-circle: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 60' preserveAspectRatio='none'><path d='M14 34 C 10 14, 70 4, 120 6 C 172 8, 196 20, 190 36 C 184 52, 120 58, 72 55 C 30 52, 6 44, 12 28 C 16 19, 34 12, 52 10' fill='none' stroke='rgba(255,229,138,0.85)' stroke-width='2.2' stroke-linecap='round'/></svg>");
+  padding: 22px 24px 28px;
+  border: 1px solid #1c2127;
+  border-radius: 18px;
+  color: var(--chalk);
+  background-color: #090b0e;
+  background-image:
+    radial-gradient(ellipse 60% 22% at 18% 12%, rgba(255, 255, 255, 0.035), transparent 70%),
+    radial-gradient(ellipse 45% 18% at 80% 48%, rgba(255, 255, 255, 0.028), transparent 70%),
+    radial-gradient(ellipse 55% 20% at 30% 86%, rgba(255, 255, 255, 0.022), transparent 70%),
+    repeating-linear-gradient(115deg, rgba(255, 255, 255, 0.012) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(25deg, rgba(0, 0, 0, 0.18) 0 1px, transparent 1px 4px);
+  /* The texture travels with the writing, so the whole lesson reads as one board. */
+  background-attachment: local;
+  box-shadow: inset 0 0 60px rgba(0, 0, 0, 0.6), inset 0 0 0 1px rgba(255, 255, 255, 0.02);
+  scrollbar-color: rgba(244, 241, 230, 0.25) transparent;
+}
+
+.aa-board--chalk .lb-chalkboard {
+  font-family: var(--chalk-font);
+  text-shadow: var(--chalk-dust);
+}
+
+.aa-board--chalk .lb-chalkboard :is(button, textarea) {
+  font-family: var(--chalk-font);
+}
+
+.aa-board--chalk .lb-chalkboard :is(button, textarea):focus-visible {
+  outline: 2px solid var(--chalk-yellow);
+  outline-offset: 3px;
+}
+
+/* ------------------------------------------------ empty board */
 
 .lb-empty {
   min-height: 100%;
@@ -212,253 +267,255 @@
   gap: 14px;
   padding: 28px 20px;
   text-align: center;
-  color: var(--aa-muted);
+  color: var(--chalk-soft, var(--aa-muted));
 }
 
 .lb-empty h2 {
   margin: 0;
   max-width: 520px;
-  color: var(--aa-ink);
-  font: 600 clamp(22px, 2.6vw, 30px) / 1.25 "Georgia", serif;
+  color: var(--chalk, var(--aa-ink));
+  font: 400 clamp(24px, 2.8vw, 32px) / 1.25 var(--chalk-font, "Georgia", serif);
 }
 
 .lb-empty p {
   margin: 0;
   max-width: 420px;
-  font-size: 15px;
-  line-height: 1.55;
+  font-size: 16px;
+  line-height: 1.6;
 }
 
 .lb-empty__path {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 8px;
+  align-items: center;
+  gap: 6px 4px;
+  font-size: 15px;
 }
 
-.lb-empty__path span {
-  padding: 7px 13px;
-  border: 1px solid rgba(124, 224, 195, 0.25);
-  border-radius: 999px;
-  color: var(--aa-mint);
-  background: rgba(124, 224, 195, 0.07);
-  font: 600 12px/1 "Aptos", "Segoe UI", sans-serif;
+.lb-empty__path span + span::before {
+  content: "\2192";
+  margin: 0 10px 0 6px;
+  color: var(--chalk-faint, var(--aa-muted));
+}
+
+/* ------------------------------------------------ "You asked": the heading at the top of the board */
+
+.lb-slate {
+  padding-bottom: 12px;
 }
 
 .lb-ask {
-  margin: 0 0 12px;
-  padding: 12px 16px;
-  border: 1px solid var(--aa-line);
-  border-radius: 18px;
-  background: rgba(255, 255, 255, 0.05);
-  font: 500 clamp(16px, 1.7vw, 20px) / 1.4 "Georgia", serif;
-  animation: aa-fade 260ms ease both;
+  margin: 0 0 6px;
 }
 
-.lb-ask span {
+.lb-ask__label {
   display: block;
   margin-bottom: 4px;
-  color: var(--aa-muted);
-  font: 700 10px/1.2 "Cascadia Mono", monospace;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  color: var(--chalk-cyan);
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  opacity: 0.85;
 }
 
-.lb-progress {
-  display: flex;
-  gap: 6px;
-  margin: 0 0 12px;
+.lb-ask__q {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+  margin: 0;
+  padding-bottom: 12px;
+  color: var(--chalk);
+  font: 400 clamp(21px, 2.3vw, 28px) / 1.35 var(--chalk-font);
+  overflow-wrap: anywhere;
+  animation: lb-chalk-write 700ms cubic-bezier(0.45, 0.05, 0.55, 0.95) both;
 }
 
-.lb-pill {
-  flex: 1;
-  height: 28px;
-  display: grid;
-  place-items: center;
-  border: 1px solid var(--aa-line);
-  border-radius: 9px;
-  color: #5f7773;
-  background: transparent;
-  font: 700 11px/1 "Cascadia Mono", monospace;
-  cursor: pointer;
-  transition: background 160ms ease, border-color 160ms ease;
+.lb-ask__q::after {
+  content: "";
+  position: absolute;
+  left: -2px;
+  right: -6px;
+  bottom: 0;
+  height: 10px;
+  background: var(--chalk-underline) no-repeat center / 100% 100%;
+  transform-origin: left center;
+  animation: lb-chalk-stroke 420ms ease-out 620ms both;
 }
 
-.lb-pill.is-done {
-  border-color: var(--aa-mint);
-  color: #062019;
-  background: var(--aa-mint);
+/* ------------------------------------------------ parts of the explanation */
+
+.lb-part {
+  position: relative;
+  padding: 26px 0 6px;
 }
 
-.lb-pill.is-now {
-  border-color: var(--aa-mint);
-  color: var(--aa-mint);
-  box-shadow: 0 0 0 3px rgba(124, 224, 195, 0.14);
+/* The chalk rule between two parts, drawn by hand across the board. */
+.lb-part + .lb-part::before,
+.lb-ask + .lb-part::before {
+  content: "";
+  position: absolute;
+  top: 6px;
+  left: 0;
+  right: 8%;
+  height: 12px;
+  background: var(--chalk-rule) no-repeat left center / 100% 100%;
+  transform-origin: left center;
 }
 
-.lb-pill:disabled {
-  cursor: default;
-}
-
-.lb-pill:focus-visible,
-.lb-step__head:focus-visible {
-  outline: 2px solid var(--aa-mint);
-  outline-offset: 2px;
-}
-
-.lb-step {
-  margin: 0 0 8px;
-  overflow: hidden;
-  border: 1px solid rgba(162, 201, 192, 0.14);
-  border-radius: 18px;
-  background: rgba(255, 255, 255, 0.03);
-  animation: aa-fade 320ms ease both;
-}
-
-.lb-step.is-open {
-  border-color: rgba(162, 201, 192, 0.3);
-  background: rgba(255, 255, 255, 0.06);
-}
-
-.lb-step--answer.is-open {
-  border-color: var(--aa-mint);
-  background: rgba(124, 224, 195, 0.1);
-}
-
-.lb-step__head {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 11px 14px;
-  border: 0;
-  color: var(--aa-ink);
-  background: none;
-  text-align: left;
-  cursor: pointer;
-}
-
-.lb-step__badge {
-  width: 30px;
-  height: 30px;
-  flex: none;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  color: var(--aa-mint);
-  background: rgba(124, 224, 195, 0.14);
-  font: 700 12px/1 "Cascadia Mono", monospace;
-}
-
-.lb-step.is-past .lb-step__badge {
-  color: #062019;
-  background: var(--aa-mint);
-}
-
-.lb-step__label {
-  min-width: 0;
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  font-size: 16px;
-  font-weight: 600;
-}
-
-.lb-step__label i {
-  color: var(--aa-mint);
-  font: 700 10px/1 "Cascadia Mono", monospace;
-  font-style: normal;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-
-.lb-step.is-past:not(.is-open) .lb-step__label {
-  color: var(--aa-muted);
-  font-weight: 500;
-}
-
-.lb-step__chev {
-  flex: none;
-  color: var(--aa-muted);
-  transition: transform 160ms ease;
-}
-
-.lb-step.is-open .lb-step__chev {
-  transform: rotate(180deg);
-}
-
-.lb-step__body {
-  padding: 2px 14px 14px;
-}
-
-.lb-step__body[hidden] {
+/* Right under "You asked" the board needs no rule: the question's own underline already closes it. */
+.lb-ask + .lb-part::before {
   display: none;
 }
 
-/* ---------------------------------------------------------------- explanation visuals */
+.lb-part__title {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+  margin: 0 0 14px;
+  padding-bottom: 8px;
+  color: var(--chalk);
+  font: 400 clamp(19px, 1.9vw, 23px) / 1.35 var(--chalk-font);
+}
+
+.lb-part__title span {
+  position: relative;
+  display: inline-block;
+}
+
+.lb-part__title::after {
+  content: "";
+  position: absolute;
+  left: -2px;
+  right: -10px;
+  bottom: 0;
+  height: 9px;
+  background: var(--chalk-underline) no-repeat center / 100% 100%;
+  transform-origin: left center;
+}
+
+/* The answer: its heading circled in yellow chalk, its lines a little larger. */
+.lb-part--answer .lb-part__title {
+  color: var(--chalk-yellow);
+  padding: 6px 16px 10px;
+  margin-left: -10px;
+}
+
+.lb-part--answer .lb-part__title::after {
+  inset: -4px -10px -2px -6px;
+  height: auto;
+  background: var(--chalk-circle) no-repeat center / 100% 100%;
+}
+
+/* A question for the student: underlined in cyan. */
+.lb-part--turn .lb-part__title::after {
+  background-image: var(--chalk-underline-cyan);
+}
+
+.lb-part__body {
+  padding: 0 2px 0 4px;
+}
+
+/* ------------------------------------------------ chalk lines */
 
 .lb-bullets {
   margin: 0;
   padding: 0;
   display: grid;
-  gap: 8px;
+  gap: 12px;
   list-style: none;
 }
 
 .lb-bullets li {
-  padding: 10px 12px;
-  border-radius: 12px;
-  background: rgba(124, 224, 195, 0.08);
-  font-size: 15px;
-  line-height: 1.45;
+  position: relative;
+  padding: 0 0 0 28px;
+  color: var(--chalk);
+  font-size: 18px;
+  line-height: 1.6;
 }
 
-.lb-step--answer .lb-bullets li {
-  font-size: 17px;
+/* The chalk dash in front of each line. */
+.lb-bullets li::before {
+  content: "";
+  position: absolute;
+  top: 0.82em;
+  left: 3px;
+  width: 13px;
+  height: 2.5px;
+  border-radius: 2px 3px 2px 3px;
+  background: rgba(244, 241, 230, 0.75);
+  transform: rotate(-4deg);
 }
 
-.lb-tile {
+.lb-part--answer .lb-bullets li {
+  font-size: 20px;
+}
+
+.lb-part--answer .lb-bullets li::before {
+  background: var(--chalk-yellow);
+}
+
+/* A key word, underlined in chalk the way a teacher marks it. */
+.lb-key {
+  padding-bottom: 3px;
+  background: var(--chalk-underline-yellow) no-repeat left bottom / 100% 7px;
+}
+
+/* ------------------------------------------------ visuals drawn on the board */
+
+/* A sketch: an emoji drawn in chalk with its words, inside a loose dashed chalk outline. */
+.lb-sketch {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 10px 12px;
-  border: 1px solid rgba(124, 224, 195, 0.12);
-  border-radius: 14px;
-  background: rgba(124, 224, 195, 0.08);
+  gap: 12px;
+  padding: 10px 14px;
+  border: 1.5px dashed rgba(244, 241, 230, 0.32);
+  border-radius: 18px 26px 20px 28px / 24px 16px 26px 18px;
+  background: transparent;
 }
 
-.lb-tile--col {
-  width: 118px;
+.lb-sketch--col {
+  width: 128px;
   flex-direction: column;
+  gap: 6px;
   padding: 12px 8px;
   text-align: center;
 }
 
-.lb-tile b,
-.lb-timeline b {
-  display: block;
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 1.3;
+/* Inside a compare column the ideas are just written down, no outline. */
+.lb-sketch--plain {
+  padding: 4px 0;
+  border: 0;
 }
 
-.lb-tile small,
-.lb-timeline small {
-  display: block;
-  margin-top: 2px;
-  color: var(--aa-muted);
-  font-size: 12px;
-  line-height: 1.35;
-}
-
-.lb-tile__text {
+.lb-sketch__text {
   min-width: 0;
 }
 
+.lb-sketch b,
+.lb-timeline b {
+  display: block;
+  color: var(--chalk);
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.35;
+}
+
+.lb-sketch small,
+.lb-timeline small {
+  display: block;
+  margin-top: 2px;
+  color: var(--chalk-soft);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+/* Emoji look sketched in chalk rather than pasted in colour. */
 .lb-emoji {
   font-size: 40px;
   line-height: 1;
+  filter: grayscale(1) brightness(1.35) contrast(0.9);
+  opacity: 0.92;
+  text-shadow: none;
 }
 
 .lb-emoji--sm {
@@ -466,27 +523,44 @@
   font-size: 26px;
 }
 
+/* A hand-drawn arrow between two ideas. */
+.lb-chalk-arrow {
+  display: block;
+  width: 44px;
+  height: 22px;
+  overflow: visible;
+  fill: none;
+  stroke: var(--chalk-soft);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.lb-chalk-arrow--down {
+  transform: rotate(90deg);
+}
+
 .lb-scene {
   display: flex;
   flex-wrap: wrap;
   align-items: stretch;
-  justify-content: center;
-  gap: 8px;
+  justify-content: flex-start;
+  gap: 10px 6px;
 }
 
 .lb-arrow {
   align-self: center;
-  color: var(--aa-mint);
-  font-size: 20px;
+  display: grid;
+  place-items: center;
 }
 
 .lb-timeline {
-  margin: 6px 0 0 14px;
-  padding: 0 0 0 28px;
+  margin: 6px 0 0 16px;
+  padding: 0 0 0 30px;
   display: grid;
-  gap: 16px;
+  gap: 18px;
   list-style: none;
-  border-left: 2px solid rgba(124, 224, 195, 0.35);
+  border-left: 2px dashed rgba(244, 241, 230, 0.32);
 }
 
 .lb-timeline li {
@@ -495,49 +569,45 @@
 
 .lb-node {
   position: absolute;
-  top: -3px;
-  left: -46px;
-  width: 32px;
-  height: 32px;
+  top: -4px;
+  left: -49px;
+  width: 34px;
+  height: 34px;
   display: grid;
   place-items: center;
-  border: 2px solid rgba(124, 224, 195, 0.5);
-  border-radius: 50%;
-  background: #0f2320;
+  border: 1.5px solid rgba(244, 241, 230, 0.55);
+  border-radius: 48% 52% 46% 54% / 54% 46% 52% 48%;
+  background: #090b0e;
   font-size: 16px;
+  filter: grayscale(1) brightness(1.3);
+  text-shadow: none;
 }
 
 .lb-flow {
   margin: 0;
   padding: 0;
   display: grid;
+  justify-items: start;
   gap: 2px;
   list-style: none;
 }
 
-.lb-down {
-  display: block;
-  color: var(--aa-mint);
-  font-size: 14px;
-  line-height: 1.2;
-  text-align: center;
+.lb-flow li {
+  display: grid;
+  justify-items: start;
 }
 
-.lb-num {
-  width: 24px;
-  height: 24px;
-  flex: none;
-  border-radius: 50%;
-  color: #062019;
-  background: var(--aa-mint);
-  font: 700 12px/24px "Cascadia Mono", monospace;
-  text-align: center;
+.lb-down {
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 34px;
 }
 
 .lb-compare {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 10px;
+  gap: 12px 26px;
 }
 
 .lb-col {
@@ -546,38 +616,149 @@
   align-content: start;
 }
 
+/* Two columns split by a chalk line, like a teacher's T-chart. */
+.lb-col + .lb-col {
+  padding-left: 22px;
+  border-left: 2px dashed rgba(244, 241, 230, 0.28);
+}
+
 .lb-col__title {
-  margin: 0;
-  color: var(--aa-gold);
-  font: 700 11px/1 "Cascadia Mono", monospace;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  justify-self: start;
+  margin: 0 0 4px;
+  padding-bottom: 5px;
+  color: var(--chalk-yellow);
+  font-size: 17px;
+  background: var(--chalk-underline-yellow) no-repeat left bottom / 100% 7px;
 }
 
 .lb-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-  gap: 8px;
+  gap: 12px;
 }
 
 .lb-caption {
-  margin: 10px 0 0;
-  padding: 9px 12px;
-  border-radius: 12px;
-  color: #f6dca4;
-  background: rgba(245, 198, 106, 0.1);
-  font-size: 13px;
-  font-style: italic;
-  line-height: 1.4;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 16px 0 0;
+  color: var(--chalk);
+  font-size: 17px;
+  line-height: 1.5;
 }
 
-/* ---------------------------------------------------------------- questions to solve */
+.lb-caption .lb-caption__mark {
+  flex: none;
+  width: 34px;
+  height: 18px;
+  margin-top: 0.3em;
+  stroke: var(--chalk-yellow);
+}
 
-.lb-step .lb-question {
-  margin: 0 0 10px;
+/* ------------------------------------------------ maths: a worked solution, line by line */
+
+.lb-board--math .lb-part {
+  padding-top: 20px;
+}
+
+/* In a solution the part headings are small notes in the margin; the working itself leads. */
+.lb-board--math .lb-part__title {
+  margin-bottom: 8px;
+  color: var(--chalk-cyan);
   font-size: 16px;
-  font-weight: 600;
-  line-height: 1.45;
+}
+
+.lb-board--math .lb-part__title::after {
+  background-image: var(--chalk-underline-cyan);
+  opacity: 0.7;
+}
+
+.lb-board--math .lb-part--answer .lb-part__title {
+  color: var(--chalk-yellow);
+  font-size: 19px;
+}
+
+.lb-board--math .lb-part--answer .lb-part__title::after {
+  background-image: var(--chalk-circle);
+  opacity: 1;
+}
+
+.lb-work {
+  display: grid;
+  gap: 8px;
+}
+
+.lb-eq {
+  padding: 2px 0;
+  overflow-x: auto;
+  color: var(--chalk);
+  text-align: left;
+}
+
+.lb-eq .katex-display {
+  margin: 0;
+  text-align: left;
+}
+
+.lb-eq .katex-display > .katex {
+  text-align: left;
+}
+
+.lb-eq .katex {
+  font-size: 1.5em;
+}
+
+/* \boxed{...}: the answer, boxed in yellow chalk. */
+.lb-eq .fbox {
+  padding: 0.18em 0.45em;
+  border: 2px solid var(--chalk-yellow) !important;
+  border-radius: 10px 14px 9px 13px;
+  background: transparent;
+}
+
+/* The reason for the move, written beside the working in cyan. */
+.lb-why {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-left: 1.4em;
+  color: var(--chalk-soft);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.lb-why > span {
+  flex: none;
+  padding-bottom: 2px;
+  color: var(--chalk-cyan);
+  background: var(--chalk-underline-cyan) no-repeat left bottom / 100% 6px;
+}
+
+.lb-line {
+  color: var(--chalk);
+  font-size: 17px;
+  line-height: 1.55;
+}
+
+/* Markdown's own text size is replaced by the board's. */
+.lb-line > div,
+.lb-why > div,
+.lb-opt__text > div {
+  font-size: inherit;
+  line-height: inherit;
+}
+
+.lb-eq > div {
+  font-size: 15px;
+}
+
+/* ------------------------------------------------ questions for the student, written on the board */
+
+.aa-board--chalk .lb-question {
+  margin: 0 0 14px;
+  color: var(--chalk);
+  font-size: 19px;
+  line-height: 1.5;
 }
 
 .lb-options {
@@ -589,72 +770,78 @@
   width: 100%;
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 10px 12px;
-  border: 1px solid var(--aa-line);
-  border-radius: 14px;
-  color: var(--aa-ink);
-  background: rgba(255, 255, 255, 0.05);
-  font-size: 15px;
+  gap: 12px;
+  padding: 8px 12px;
+  border: 1.5px dashed transparent;
+  border-radius: 16px 22px 18px 24px / 20px 14px 22px 16px;
+  color: var(--chalk);
+  background: transparent;
+  font-size: 17px;
   text-align: left;
+  text-shadow: var(--chalk-dust);
   cursor: pointer;
-  transition: background 150ms ease, border-color 150ms ease;
+  transition: border-color 150ms ease, background 150ms ease, opacity 150ms ease;
 }
 
 .lb-opt:hover:not(:disabled) {
-  border-color: rgba(124, 224, 195, 0.55);
-  background: rgba(124, 224, 195, 0.1);
+  border-color: rgba(244, 241, 230, 0.4);
+  background: rgba(255, 255, 255, 0.03);
 }
 
 .lb-opt:disabled {
   cursor: default;
 }
 
-.lb-opt:focus-visible,
-.lb-feel__btn:focus-visible {
-  outline: 2px solid var(--aa-mint);
-  outline-offset: 2px;
-}
-
 .lb-opt__text {
   flex: 1;
 }
 
+/* The option letter, circled in chalk. */
 .lb-letter {
-  width: 26px;
-  height: 26px;
+  width: 30px;
+  height: 30px;
   flex: none;
   display: grid;
   place-items: center;
-  border: 1px solid var(--aa-line);
-  border-radius: 50%;
-  font: 700 12px/1 "Cascadia Mono", monospace;
+  border: 1.5px solid rgba(244, 241, 230, 0.55);
+  border-radius: 48% 52% 45% 55% / 55% 45% 52% 48%;
+  font-size: 15px;
 }
 
 .lb-opt.is-right {
-  border-color: var(--aa-mint);
-  color: #dffbf1;
-  background: rgba(124, 224, 195, 0.16);
+  border-style: solid;
+  border-color: var(--chalk-cyan);
+  color: #e6fbfd;
+}
+
+.lb-opt.is-right .lb-letter {
+  border-color: var(--chalk-cyan);
+  color: var(--chalk-cyan);
 }
 
 .lb-opt.is-wrong {
-  border-color: var(--aa-rose);
+  border-color: rgba(251, 113, 133, 0.75);
   color: #ffd9df;
-  background: rgba(251, 113, 133, 0.12);
+  text-decoration: line-through;
+  text-decoration-color: rgba(251, 113, 133, 0.7);
 }
 
 .lb-opt.is-dim {
-  opacity: 0.55;
+  opacity: 0.5;
+}
+
+.lb-opt svg {
+  flex: none;
 }
 
 .lb-feedback {
-  margin: 10px 0 0;
-  font-size: 14px;
-  line-height: 1.45;
+  margin: 12px 0 0;
+  font-size: 16px;
+  line-height: 1.5;
 }
 
 .lb-feedback.is-right {
-  color: var(--aa-mint);
+  color: var(--chalk-cyan);
 }
 
 .lb-feedback.is-wrong {
@@ -662,36 +849,36 @@
 }
 
 .lb-feedback span {
-  color: var(--aa-muted);
+  color: var(--chalk-soft);
 }
 
 .lb-feel {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
 }
 
 .lb-feel__btn {
-  display: flex;
-  flex-direction: column;
+  display: inline-flex;
   align-items: center;
-  gap: 4px;
-  padding: 10px 6px;
-  border: 1px solid var(--aa-line);
-  border-radius: 14px;
-  color: var(--aa-ink);
-  background: rgba(255, 255, 255, 0.05);
-  font-size: 13px;
-  font-weight: 600;
+  gap: 8px;
+  padding: 8px 14px;
+  border: 1.5px dashed rgba(244, 241, 230, 0.3);
+  border-radius: 18px 24px 20px 26px / 22px 16px 24px 18px;
+  color: var(--chalk);
+  background: transparent;
+  font-size: 16px;
+  text-shadow: var(--chalk-dust);
   cursor: pointer;
 }
 
 .lb-feel__btn span {
-  font-size: 26px;
+  font-size: 22px;
+  text-shadow: none;
 }
 
 .lb-feel__btn:hover:not(:disabled) {
-  border-color: rgba(124, 224, 195, 0.55);
+  border-color: rgba(244, 241, 230, 0.7);
 }
 
 .lb-feel__btn:disabled {
@@ -699,134 +886,241 @@
 }
 
 .lb-feel__btn.is-picked {
-  border-color: var(--aa-mint);
-  background: rgba(124, 224, 195, 0.16);
+  border-style: solid;
+  border-color: var(--chalk-cyan);
+  color: #e6fbfd;
 }
 
 .lb-feel__btn.is-dim {
-  opacity: 0.5;
+  opacity: 0.45;
 }
 
 .lb-hint {
-  margin: -4px 0 10px;
-  color: var(--aa-muted);
-  font-size: 13px;
+  margin: -6px 0 12px;
+  color: var(--chalk-soft);
+  font-size: 15px;
 }
 
+/* The answer space: ruled chalk lines to write on. */
 .lb-textarea {
+  display: block;
   width: 100%;
   resize: none;
-  padding: 10px 12px;
-  border: 1px solid var(--aa-line);
-  border-radius: 14px;
+  padding: 4px 2px;
+  border: 0;
+  border-bottom: 1.5px dashed rgba(244, 241, 230, 0.35);
+  border-radius: 0;
   outline: 0;
-  color: var(--aa-ink);
-  background: rgba(7, 16, 15, 0.6);
-  /* 16px stops iOS Safari from zooming the page when the field is focused. */
-  font: 400 16px/1.4 "Aptos", "Segoe UI", sans-serif;
+  color: var(--chalk);
+  background: repeating-linear-gradient(to bottom, transparent 0 calc(1.6em - 1px), rgba(244, 241, 230, 0.12) calc(1.6em - 1px) 1.6em);
+  /* 16px or more stops iOS Safari from zooming the page when the field is focused. */
+  font-size: 17px;
+  line-height: 1.6;
 }
 
 .lb-textarea:focus {
-  border-color: rgba(124, 224, 195, 0.5);
+  border-bottom-color: var(--chalk-yellow);
 }
 
 .lb-textarea::placeholder {
-  color: rgba(145, 167, 163, 0.8);
+  color: rgba(244, 241, 230, 0.4);
 }
 
 .lb-send {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  height: 38px;
-  margin-top: 8px;
-  padding: 0 16px;
-  border: 0;
-  border-radius: 999px;
-  color: #062019;
-  background: var(--aa-mint);
-  font: 600 14px/1 "Aptos", "Segoe UI", sans-serif;
+  gap: 8px;
+  height: 40px;
+  margin-top: 12px;
+  padding: 0 18px;
+  border: 1.5px solid rgba(244, 241, 230, 0.75);
+  border-radius: 20px 24px 21px 25px / 22px 18px 24px 20px;
+  color: var(--chalk);
+  background: transparent;
+  font-size: 16px;
+  text-shadow: var(--chalk-dust);
   cursor: pointer;
 }
 
+.lb-send:hover:not(:disabled) {
+  border-color: var(--chalk-yellow);
+  color: var(--chalk-yellow);
+}
+
 .lb-send:disabled {
-  opacity: 0.4;
+  opacity: 0.35;
   cursor: default;
 }
 
 .lb-sent {
   margin: 0;
-  padding: 10px 12px;
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.05);
-  font-size: 15px;
-  line-height: 1.45;
+  padding: 2px 0 2px 16px;
+  border-left: 2px solid var(--chalk-faint);
+  color: var(--chalk);
+  font-size: 17px;
+  line-height: 1.5;
 }
 
 .lb-sent span {
   display: block;
-  margin-bottom: 3px;
-  color: var(--aa-muted);
-  font: 700 10px/1 "Cascadia Mono", monospace;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  margin-bottom: 4px;
+  color: var(--chalk-cyan);
+  font-size: 13px;
 }
+
+/* ------------------------------------------------ study notes */
 
 .lb-doc {
   display: flex;
   align-items: flex-start;
-  gap: 12px;
+  gap: 14px;
 }
 
 .lb-doc__icon {
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   flex: none;
   display: grid;
   place-items: center;
-  border-radius: 12px;
-  color: var(--aa-mint);
-  background: rgba(124, 224, 195, 0.14);
+  border: 1.5px dashed rgba(244, 241, 230, 0.4);
+  border-radius: 12px 16px 11px 15px;
+  color: var(--chalk);
 }
 
 .lb-doc__text {
   min-width: 0;
   display: grid;
-  gap: 6px;
+  gap: 8px;
+}
+
+.lb-doc__text b {
+  font-size: 18px;
+  font-weight: 400;
 }
 
 .lb-doc__text small {
-  color: var(--aa-muted);
-  font-size: 12px;
+  color: var(--chalk-soft);
+  font-size: 14px;
 }
 
 .lb-doc__buttons {
   display: flex;
-  gap: 8px;
+  flex-wrap: wrap;
+  gap: 10px;
 }
 
 .lb-ghost {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  height: 34px;
-  padding: 0 14px;
-  border: 1px solid var(--aa-line);
-  border-radius: 999px;
-  color: var(--aa-ink);
-  background: rgba(255, 255, 255, 0.05);
-  font: 600 13px/1 "Aptos", "Segoe UI", sans-serif;
+  height: 36px;
+  padding: 0 16px;
+  border: 1.5px dashed rgba(244, 241, 230, 0.45);
+  border-radius: 18px 22px 19px 23px / 20px 16px 22px 18px;
+  color: var(--chalk);
+  background: transparent;
+  font-size: 15px;
   cursor: pointer;
 }
 
 .lb-ghost:hover {
-  border-color: rgba(124, 224, 195, 0.55);
+  border-style: solid;
+  border-color: var(--chalk-yellow);
+  color: var(--chalk-yellow);
+}
+
+/* ---------------------------------------------------------------- chalk writing (new parts only) */
+
+/* LessonBoard marks a newly arrived part .lb-part--writing and numbers its body's lines (.lb-chalk-unit,
+   --chalk-i). The rule is drawn, then the heading is written and underlined, then each line in turn, left to
+   right. Timing must match CHALK_BODY_START_MS / CHALK_STAGGER_MS / CHALK_LINE_MS in LessonBoard.tsx. Once
+   written the class is removed, so a re-render (or a part already on the board at mount) never replays. */
+.lb-part--writing::before {
+  animation: lb-chalk-stroke 450ms ease-out both;
+}
+
+.lb-part--writing .lb-part__title span {
+  animation: lb-chalk-write 560ms cubic-bezier(0.45, 0.05, 0.55, 0.95) 150ms both;
+}
+
+.lb-part--writing .lb-part__title::after {
+  animation: lb-chalk-stroke 380ms ease-out 560ms both;
+}
+
+.lb-part--answer.lb-part--writing .lb-part__title::after {
+  animation: lb-chalk-circle 520ms ease-out 560ms both;
+}
+
+.lb-part--writing .lb-chalk-unit {
+  animation: lb-chalk-write 650ms cubic-bezier(0.45, 0.05, 0.55, 0.95) both;
+  animation-delay: calc(700ms + var(--chalk-i, 0) * 420ms);
+}
+
+/* A plain-text answer (no cards): each new sentence is written in once; lines arriving together follow one
+   another (--chalk-delay, set by LessonBoard). The class stays, but React keeps the element, so it never replays. */
+.lb-chalk-line {
+  animation: lb-chalk-write 650ms cubic-bezier(0.45, 0.05, 0.55, 0.95) both;
+  animation-delay: var(--chalk-delay, 0ms);
+}
+
+@keyframes lb-chalk-write {
+  from {
+    opacity: 0.2;
+    clip-path: inset(-6px 100% -6px -4px);
+  }
+  12% {
+    opacity: 1;
+  }
+  to {
+    opacity: 1;
+    clip-path: inset(-6px -6px -6px -4px);
+  }
+}
+
+@keyframes lb-chalk-stroke {
+  from {
+    opacity: 0.3;
+    transform: scaleX(0);
+  }
+  to {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+}
+
+@keyframes lb-chalk-circle {
+  from {
+    opacity: 0;
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    opacity: 1;
+    clip-path: inset(0 0 0 0);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .lb-step,
-  .lb-ask {
+  .lb-ask__q,
+  .lb-ask__q::after,
+  .lb-part--writing::before,
+  .lb-part--writing .lb-part__title span,
+  .lb-part--writing .lb-part__title::after,
+  .lb-part--answer.lb-part--writing .lb-part__title::after,
+  .lb-part--writing .lb-chalk-unit,
+  .lb-chalk-line {
     animation: none;
+  }
+}
+
+/* A plain-text answer is on the board even before any cards (LectureOrbScreen's has-board counts cards only):
+   phones would otherwise hide the board, so show it above the teacher. */
+@media (max-width: 899px) {
+  .aa-stage:not(.has-board):not(.is-presenting):has(.lb-slate--spoken) {
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+
+  .aa-stage:not(.has-board):has(.lb-slate--spoken) .aa-board {
+    display: block;
   }
 }
 
@@ -841,140 +1135,6 @@
 
 .aa-stage:not(.has-board) .aa-teacher .aa-composer {
   margin-top: 0;
-}
-
-/* ---------------------------------------------------------------- maths: a worked solution */
-
-/* Every step stays open like a notebook page; earlier steps dim a little so the latest one leads. */
-.lb-board--math .lb-step__head--static {
-  cursor: default;
-}
-
-.lb-board--math .lb-step.is-past {
-  opacity: 0.8;
-}
-
-.lb-board--math .lb-step.is-past:hover {
-  opacity: 1;
-}
-
-.lb-board--math .lb-step.is-current {
-  border-color: rgba(124, 224, 195, 0.45);
-  background: rgba(124, 224, 195, 0.06);
-}
-
-.lb-board--math .lb-step.is-past .lb-step__label {
-  color: var(--aa-ink);
-  font-weight: 600;
-}
-
-.lb-board--math .lb-step.is-past .lb-step__badge {
-  color: var(--aa-mint);
-  background: rgba(124, 224, 195, 0.14);
-}
-
-.lb-work {
-  display: grid;
-  gap: 10px;
-}
-
-/* An equation line: big, centered, written in left to right, one line after another. */
-.lb-eq {
-  padding: 12px 14px;
-  overflow-x: auto;
-  border: 1px solid rgba(124, 224, 195, 0.16);
-  border-radius: 14px;
-  color: var(--aa-ink);
-  background: rgba(7, 16, 15, 0.55);
-  text-align: center;
-  animation: lb-write 420ms ease both;
-  animation-delay: calc(var(--i, 0) * 340ms);
-}
-
-.lb-eq .katex-display {
-  margin: 0;
-}
-
-.lb-eq .katex {
-  font-size: 1.55em;
-}
-
-/* \boxed{...}: the answer. */
-.lb-eq .fbox {
-  padding: 0.18em 0.45em;
-  border: 2px solid var(--aa-mint) !important;
-  border-radius: 8px;
-  background: rgba(124, 224, 195, 0.12);
-}
-
-.lb-why {
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
-  padding: 7px 12px;
-  border-left: 3px solid var(--aa-gold);
-  border-radius: 0 10px 10px 0;
-  color: #f0dcae;
-  background: rgba(245, 198, 106, 0.08);
-  font-size: 14px;
-  line-height: 1.45;
-  animation: lb-write 420ms ease both;
-  animation-delay: calc(var(--i, 0) * 340ms);
-}
-
-.lb-why > span {
-  flex: none;
-  color: var(--aa-gold);
-  font: 700 10px/1 "Cascadia Mono", monospace;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-
-.lb-line {
-  font-size: 15px;
-  line-height: 1.5;
-  animation: lb-write 420ms ease both;
-  animation-delay: calc(var(--i, 0) * 340ms);
-}
-
-.lb-line > div,
-.lb-why > div {
-  font-size: inherit;
-}
-
-.lb-eq > div {
-  font-size: 14px;
-}
-
-.lb-opt__text > div {
-  font-size: inherit;
-  line-height: inherit;
-}
-
-/* The answer step stands out. */
-.lb-step--answer .lb-eq {
-  border-color: rgba(124, 224, 195, 0.45);
-}
-
-@keyframes lb-write {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-    clip-path: inset(0 100% 0 0);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-    clip-path: inset(0 0 0 0);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .lb-eq,
-  .lb-why,
-  .lb-line {
-    animation: none;
-  }
 }
 
 /* ---------------------------------------------------------------- presentation: the teacher steps aside */

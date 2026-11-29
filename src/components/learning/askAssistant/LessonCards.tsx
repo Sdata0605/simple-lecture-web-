@@ -1,6 +1,8 @@
-// The lesson board's cards, in the orb screen's dark theme: emoji visuals, recap slides, the question to
-// solve, the understanding check, written answers and study notes. Same behaviour as the AI Teacher page's
-// cards (aiteacher/Cards.tsx, QuizCard.tsx), which are styled for a light page and so are not reused here.
+// What the teacher writes on the lesson blackboard for each part: chalk lines with a dash, emoji sketches
+// joined by drawn arrows, the question to solve, the understanding check, written answers and study notes.
+// Nothing here is drawn as a boxed card: outlines are dashed chalk and arrows are hand-drawn (lesson-board.css).
+// Same behaviour as the AI Teacher page's cards (aiteacher/Cards.tsx, QuizCard.tsx), which are styled for a
+// light page and so are not reused here.
 import { Fragment, useState, type CSSProperties } from "react";
 import { CheckCircle2, Download, FileText, Send, XCircle } from "lucide-react";
 import type { LessonCard } from "@/lib/aiTeacherLecture";
@@ -9,6 +11,42 @@ import type { VisualData } from "@/components/aiteacher/Cards";
 import type { QuizItem } from "@/components/aiteacher/QuizCard";
 import { Markdown } from "@/components/aiteacher/Markdown";
 import { docToHtml, downloadWord, printPdf, type DocData } from "@/lib/aiTeacherExport";
+import { boardBullets, boardEnglish, hasBoardEnglish } from "@/lib/boardText";
+
+/** The English-only version of a board string, or "" when nothing English is left (so nothing is drawn). */
+function englishOrEmpty(text?: string): string {
+  const cleaned = boardEnglish(text ?? "");
+  return hasBoardEnglish(cleaned) ? cleaned : "";
+}
+
+/** A hand-drawn chalk arrow between two ideas on the board. */
+function ChalkArrow({ dir = "right", className = "" }: { dir?: "right" | "down"; className?: string }) {
+  return (
+    <svg
+      className={`lb-chalk-arrow lb-chalk-arrow--${dir}${className ? ` ${className}` : ""}`}
+      viewBox="0 0 48 24"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <path d="M3 13 C 14 10, 26 15, 41 11.5" />
+      <path d="M33 5.5 L 42 11.5 L 33.5 18" />
+    </svg>
+  );
+}
+
+/**
+ * One line of chalk. A short lead term before a colon ("Photosynthesis: plants make food") is underlined as
+ * the key word, the way a teacher marks it; anything else is written as it is.
+ */
+function ChalkLine({ text }: { text: string }) {
+  const match = /^([^:]{2,40}?):\s+(\S.*)$/.exec(text);
+  if (!match || /^\d+$/.test(match[1].trim())) return <>{text}</>;
+  return (
+    <>
+      <span className="lb-key">{match[1]}</span>: {match[2]}
+    </>
+  );
+}
 
 /** What a card can tell the teacher. */
 export interface CardActions {
@@ -22,16 +60,20 @@ export function CardBody({ item, actions, math = false }: { item: LessonCard; ac
   switch (card.kind) {
     case "visual":
       return <Visual visual={card.visual} />;
-    case "slide":
+    case "slide": {
+      const bullets = boardBullets(card.bullets);
       return math ? (
-        <Working bullets={card.bullets} />
+        <Working bullets={bullets} />
       ) : (
         <ul className="lb-bullets">
-          {card.bullets.map((bullet, i) => (
-            <li key={i}>{bullet}</li>
+          {bullets.map((bullet, i) => (
+            <li key={i}>
+              <ChalkLine text={bullet} />
+            </li>
           ))}
         </ul>
       );
+    }
     case "quiz":
       return <Quiz quiz={card.quiz} onAnswer={(i) => actions.reportQuizAnswer(card.quiz, i)} />;
     case "understand":
@@ -83,7 +125,17 @@ function Working({ bullets }: { bullets: string[] }) {
 // ---------------------------------------------------------------- visuals
 
 function Visual({ visual }: { visual: VisualData }) {
-  const { kind, items, caption } = visual;
+  const { kind, caption } = visual;
+  // English-only tiles; a tile with nothing English left is not drawn.
+  const items = visual.items
+    .map((it) => ({
+      ...it,
+      title: englishOrEmpty(it.title),
+      text: englishOrEmpty(it.text),
+      group: it.group ? englishOrEmpty(it.group) : it.group,
+    }))
+    .filter((it) => it.title || it.text);
+  const captionText = englishOrEmpty(caption);
   let body: JSX.Element;
 
   if (kind === "scene") {
@@ -91,12 +143,16 @@ function Visual({ visual }: { visual: VisualData }) {
       <div className="lb-scene">
         {items.map((it, i) => (
           <Fragment key={i}>
-            <div className="lb-tile lb-tile--col">
+            <div className="lb-sketch lb-sketch--col">
               <span className="lb-emoji" role="img" aria-label={it.title}>{it.emoji}</span>
               <b>{it.title}</b>
               {it.text && <small>{it.text}</small>}
             </div>
-            {i < items.length - 1 && <span className="lb-arrow" aria-hidden="true">→</span>}
+            {i < items.length - 1 && (
+              <span className="lb-arrow" aria-hidden="true">
+                <ChalkArrow />
+              </span>
+            )}
           </Fragment>
         ))}
       </div>
@@ -118,15 +174,18 @@ function Visual({ visual }: { visual: VisualData }) {
       <ol className="lb-flow">
         {items.map((it, i) => (
           <li key={i}>
-            <div className="lb-tile">
-              <span className="lb-num">{i + 1}</span>
+            <div className="lb-sketch">
               <span className="lb-emoji lb-emoji--sm" aria-hidden="true">{it.emoji}</span>
-              <span className="lb-tile__text">
+              <span className="lb-sketch__text">
                 <b>{it.title}</b>
                 {it.text && <small>{it.text}</small>}
               </span>
             </div>
-            {i < items.length - 1 && <span className="lb-down" aria-hidden="true">↓</span>}
+            {i < items.length - 1 && (
+              <span className="lb-down" aria-hidden="true">
+                <ChalkArrow dir="down" />
+              </span>
+            )}
           </li>
         ))}
       </ol>
@@ -145,9 +204,9 @@ function Visual({ visual }: { visual: VisualData }) {
             {items
               .filter((it) => (it.group || "") === g)
               .map((it, i) => (
-                <div key={i} className="lb-tile">
+                <div key={i} className="lb-sketch lb-sketch--plain">
                   <span className="lb-emoji lb-emoji--sm" aria-hidden="true">{it.emoji}</span>
-                  <span className="lb-tile__text">
+                  <span className="lb-sketch__text">
                     <b>{it.title}</b>
                     {it.text && <small>{it.text}</small>}
                   </span>
@@ -161,9 +220,9 @@ function Visual({ visual }: { visual: VisualData }) {
     body = (
       <div className="lb-grid">
         {items.map((it, i) => (
-          <div key={i} className="lb-tile">
+          <div key={i} className="lb-sketch">
             <span className="lb-emoji lb-emoji--sm" aria-hidden="true">{it.emoji}</span>
-            <span className="lb-tile__text">
+            <span className="lb-sketch__text">
               <b>{it.title}</b>
               {it.text && <small>{it.text}</small>}
             </span>
@@ -176,7 +235,12 @@ function Visual({ visual }: { visual: VisualData }) {
   return (
     <>
       {body}
-      {caption && <p className="lb-caption">💡 {caption}</p>}
+      {captionText && (
+        <p className="lb-caption">
+          <ChalkArrow className="lb-caption__mark" />
+          <span>{captionText}</span>
+        </p>
+      )}
     </>
   );
 }
@@ -189,12 +253,17 @@ function Quiz({ quiz, onAnswer }: { quiz: QuizItem; onAnswer: (optionIndex: numb
   const [picked, setPicked] = useState<number | null>(null);
   const answered = picked !== null;
   const right = picked === quiz.correctIndex;
+  const question = englishOrEmpty(quiz.question);
+  const explanation = englishOrEmpty(quiz.explanation);
 
   return (
     <div>
-      <Markdown className="lb-question">{normalizeMathDelimiters(quiz.question)}</Markdown>
+      {question && <Markdown className="lb-question">{normalizeMathDelimiters(question)}</Markdown>}
       <div className="lb-options" role="radiogroup" aria-label="Answer options">
-        {quiz.options.map((option, i) => {
+        {quiz.options.map((rawOption, i) => {
+          // Matching uses the original index; only the displayed text is cleaned.
+          const option = englishOrEmpty(rawOption);
+          if (!option) return null;
           const isCorrect = i === quiz.correctIndex;
           const state = answered ? (isCorrect ? " is-right" : picked === i ? " is-wrong" : " is-dim") : "";
           return (
@@ -223,7 +292,7 @@ function Quiz({ quiz, onAnswer }: { quiz: QuizItem; onAnswer: (optionIndex: numb
       {answered && (
         <p className={`lb-feedback${right ? " is-right" : " is-wrong"}`}>
           {right ? "Correct!" : `Not quite. The correct answer is ${LETTERS[quiz.correctIndex]}.`}
-          {quiz.explanation ? <span> {quiz.explanation}</span> : null}
+          {explanation ? <span> {explanation}</span> : null}
         </p>
       )}
     </div>
@@ -237,9 +306,10 @@ function Understand({ topic, onChoose }: { topic?: string; onChoose: (choice: "g
     { id: "somewhat" as const, emoji: "🤔", label: "Somewhat" },
     { id: "confused" as const, emoji: "😕", label: "Confused" },
   ];
+  const topicText = englishOrEmpty(topic);
   return (
     <div>
-      <p className="lb-question">Are you understanding{topic ? ` “${topic}”` : ""}?</p>
+      <p className="lb-question">Are you understanding{topicText ? ` “${topicText}”` : ""}?</p>
       <div className="lb-feel">
         {options.map((o) => (
           <button
@@ -264,10 +334,12 @@ function Understand({ topic, onChoose }: { topic?: string; onChoose: (choice: "g
 function BigQuestion({ question, hint, onSubmit }: { question: string; hint?: string; onSubmit: (answer: string) => void }) {
   const [text, setText] = useState("");
   const [sent, setSent] = useState<string | null>(null);
+  const questionText = englishOrEmpty(question);
+  const hintText = englishOrEmpty(hint);
   return (
     <div>
-      <Markdown className="lb-question">{normalizeMathDelimiters(question)}</Markdown>
-      {hint && <p className="lb-hint">Hint: {hint}</p>}
+      {questionText && <Markdown className="lb-question">{normalizeMathDelimiters(questionText)}</Markdown>}
+      {hintText && <p className="lb-hint">Hint: {hintText}</p>}
       {sent ? (
         <p className="lb-sent">
           <span>Your answer</span>
@@ -306,11 +378,12 @@ function BigQuestion({ question, hint, onSubmit }: { question: string; hint?: st
 
 function Notes({ format, doc }: { format: "pdf" | "word" | "both"; doc: DocData }) {
   const html = docToHtml(doc);
+  const title = englishOrEmpty(doc.title);
   return (
     <div className="lb-doc">
       <span className="lb-doc__icon" aria-hidden="true"><FileText size={20} /></span>
       <div className="lb-doc__text">
-        <b>{doc.title}</b>
+        {title && <b>{title}</b>}
         <small>
           {doc.sections.length} sections · {doc.mcqs.length} MCQs · {doc.big_questions.length} big questions
         </small>

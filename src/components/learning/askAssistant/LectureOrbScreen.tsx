@@ -45,7 +45,8 @@ export function LectureOrbScreen({ view, lesson, live, onOrbClick, onSend, onSen
   const fileRef = useRef<HTMLInputElement>(null);
 
   const [typed, setTyped] = useState("");
-  const hasBoard = lesson.cards.length > 0;
+  // The board is up once there are step cards or a plain-text answer to write on it.
+  const hasBoard = lesson.cards.length > 0 || lesson.spoken.length > 0;
 
   // A presentation starts when the first card arrives and ends when the lesson board is cleared.
   useEffect(() => {
@@ -94,7 +95,7 @@ export function LectureOrbScreen({ view, lesson, live, onOrbClick, onSend, onSen
 
   return (
     <main className={stageClass}>
-      <section className="aa-board" aria-label="Lesson board">
+      <section className="aa-board aa-board--chalk" aria-label="Lesson blackboard">
         <LessonBoard lesson={lesson} actions={live} />
       </section>
 

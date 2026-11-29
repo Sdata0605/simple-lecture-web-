@@ -8,6 +8,7 @@ import {
   deriveLesson,
   nextStepNudge,
   formatClock,
+  isGreetingLine,
   visibleStudentText,
   withFirstQuestion,
   type LectureAskContext,
@@ -239,7 +240,26 @@ const quizCard = (id: number): TranscriptItem => ({ kind: "quiz", id, quiz: { id
 
 describe("deriveLesson: the board the student sees", () => {
   it("is empty before the teacher shows anything", () => {
-    expect(deriveLesson([say("user", "why do plants need sunlight?")])).toEqual({ question: null, cards: [], explainCount: 0, hasTurn: false, math: false });
+    expect(deriveLesson([say("user", "why do plants need sunlight?")])).toEqual({ question: null, cards: [], explainCount: 0, hasTurn: false, math: false, spoken: [] });
+  });
+
+  it("keeps the teacher's plain-text answer so a text-only reply still reaches the board", () => {
+    const lesson = deriveLesson([
+      say("user", "what is a noun?"),
+      say("teacher", "A noun is a word for a person, place or thing."),
+    ]);
+    expect(lesson.cards).toEqual([]);
+    expect(lesson.spoken).toEqual(["A noun is a word for a person, place or thing."]);
+  });
+
+  it("drops the earlier answer when the student asks something new", () => {
+    const lesson = deriveLesson([
+      say("user", "what is a noun"),
+      say("teacher", "old answer"),
+      say("user", "what is a verb"),
+      say("teacher", "new answer"),
+    ]);
+    expect(lesson.spoken).toEqual(["new answer"]);
   });
 
   it("numbers the steps in order, names them from the title, and remembers what was asked", () => {
@@ -394,13 +414,12 @@ describe("nextStepNudge: the lesson keeps going without the student saying go ah
     }
   });
 
-  it("is told, in the instructions, never to wait between steps", () => {
+  it("is told, in the instructions, to explain in depth without numbered steps, and never to wait", () => {
     const opening = buildLectureOpening({ trigger: "mid", subjectName: "Science", context: null });
-    expect(opening).toContain("never wait for me");
-    expect(opening).toContain("keep going until the Answer step");
-    // and to explain each step aloud, properly, first
-    expect(opening).toContain("Explain every step aloud properly");
-    expect(opening).toContain("Never show a step without explaining it aloud");
+    expect(opening).toContain("Explain it in depth");
+    expect(opening).toContain("do not say the words 'step' or 'steps'");
+    expect(opening).toContain("Never wait for me or ask whether to continue");
+    expect(opening).not.toContain("Use these steps:");
   });
 });
 
@@ -434,5 +453,15 @@ describe("maths: solving a problem step by step in front of the student", () => 
     const steps: TranscriptItem[] = [];
     for (let i = 1; i <= 8; i++) steps.push(mathSlide(i, "Step " + i + " · Move", ["$$x = " + i + "$$"]), say("teacher", "done", true));
     expect(nextStepNudge({ inCall: true, speaking: false, turnDone: true, transcript: steps })).not.toBeNull();
+  });
+});
+
+describe("isGreetingLine: the greeting stays off the board", () => {
+  it("recognises the opening greeting and the doubt question", () => {
+    expect(isGreetingLine("Namaste! What are you unsure about in Science today?")).toBe(true);
+    expect(isGreetingLine("What is your doubt today?")).toBe(true);
+  });
+  it("does not treat the explanation as a greeting", () => {
+    expect(isGreetingLine("Photosynthesis happens in the leaves.")).toBe(false);
   });
 });
