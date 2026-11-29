@@ -326,7 +326,7 @@ export default function SubjectForm() {
                       <FormItem>
                         <FormLabel>Subject Name *</FormLabel>
                         <FormControl>
-                          <Input placeholder="e.g., Physics (NEET/JEE)" {...field} />
+                          <Input placeholder="e.g., Physics (JEE/NEET)" {...field} />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
