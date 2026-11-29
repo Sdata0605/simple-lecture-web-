@@ -264,9 +264,9 @@ const Programs = () => {
   const navigateToCategory = useCallback((category?: string, subcategory?: string, subsubcategory?: string) => {
     const parts = [category, subcategory, subsubcategory].filter(Boolean);
     if (parts.length > 0) {
-      navigate(`/programs/${parts.join("/")}`);
+      navigate(`/programs/${parts.join("/")}/`);
     } else {
-      navigate("/programs");
+      navigate("/programs/");
     }
   }, [navigate]);
 
@@ -419,7 +419,7 @@ const Programs = () => {
               ))
             ) : courses.length > 0 ? (
               courses.map((course) => (
-                <Link key={course.id} to={`/course/${course.slug}`}>
+                <Link key={course.id} to={`/course/${course.slug}/`}>
                   <Card className="overflow-hidden cursor-pointer hover:shadow-md transition-shadow active:scale-[0.99] border-0 shadow-sm">
                     <div className="flex gap-3 p-2">
                       {/* Course Image */}
@@ -562,7 +562,7 @@ const Programs = () => {
                   <ChevronRightIcon className="h-4 w-4" />
                   {selectedSubcategory ? (
                     <Link 
-                      to={`/programs/${categorySlug}`} 
+                      to={`/programs/${categorySlug}/`} 
                       className="hover:text-primary transition-colors"
                     >
                       {selectedParentCategory.name}
@@ -577,7 +577,7 @@ const Programs = () => {
                   <ChevronRightIcon className="h-4 w-4" />
                   {selectedSubSubcategory ? (
                     <Link 
-                      to={`/programs/${categorySlug}/${subcategorySlug}`}
+                      to={`/programs/${categorySlug}/${subcategorySlug}/`}
                       className="hover:text-primary transition-colors"
                     >
                       {selectedSubcategory.name}
@@ -770,7 +770,7 @@ const Programs = () => {
             <>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-6">
                 {courses.map((course) => (
-                  <Link key={course.id} to={`/course/${course.slug}`}>
+                  <Link key={course.id} to={`/course/${course.slug}/`}>
                     <Card className="h-full overflow-hidden hover:shadow-lg transition-all hover:scale-[1.02] cursor-pointer">
                       <div className="relative h-48 overflow-hidden bg-gradient-to-br from-primary/20 to-accent/20">
                         {(course.course_thumbnails?.storage_url || course.thumbnail_url) && (

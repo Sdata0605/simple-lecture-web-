@@ -137,7 +137,7 @@ const BlogPost = () => {
 
   // Removed or unpublished post: send the reader to the blog list, which shows the remaining posts.
   if (!post) {
-    return <Navigate to="/blog" replace />;
+    return <Navigate to="/blog/" replace />;
   }
 
   const sections = (Array.isArray(post.sections) ? post.sections : []) as BlogSection[];
@@ -205,7 +205,7 @@ const BlogPost = () => {
                   {readingTime} min read
                 </span>
                 {post.courses && (
-                  <Link to={`/course/${post.courses.slug}`}>
+                  <Link to={`/course/${post.courses.slug}/`}>
                     <Badge variant="secondary" className="hover:bg-primary/10 transition-colors">
                       <BookOpen className="h-3 w-3 mr-1" />
                       {post.courses.name}
@@ -331,7 +331,7 @@ const BlogPost = () => {
                   <p className="text-sm text-muted-foreground mb-5 leading-relaxed">
                     Explore the full curriculum, live classes, AI tutoring, and more on SimpleLecture.
                   </p>
-                  <Link to={`/course/${post.courses.slug}`}>
+                  <Link to={`/course/${post.courses.slug}/`}>
                     <Button size="lg">View Course Details <ArrowLeft className="ml-2 h-4 w-4 rotate-180" /></Button>
                   </Link>
                 </div>
