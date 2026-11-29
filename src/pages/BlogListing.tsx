@@ -67,7 +67,7 @@ const BlogListing = () => {
               <div className="space-y-10">
                 {/* Featured Post */}
                 {featuredPost && (
-                  <Link to={`/blog/${featuredPost.slug}`} className="group block">
+                  <Link to={`/blog/${featuredPost.slug}/`} className="group block">
                     <article className="relative rounded-2xl overflow-hidden border border-border/40 bg-card shadow-sm hover:shadow-xl transition-all duration-500">
                       <div className="grid md:grid-cols-2">
                         <div className="relative h-64 md:h-[420px] overflow-hidden">
@@ -118,7 +118,7 @@ const BlogListing = () => {
                 {remainingPosts.length > 0 && (
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     {remainingPosts.map((post) => (
-                      <Link key={post.id} to={`/blog/${post.slug}`} className="group block">
+                      <Link key={post.id} to={`/blog/${post.slug}/`} className="group block">
                         <article className="h-full rounded-xl overflow-hidden border border-border/40 bg-card hover:shadow-lg hover:border-primary/20 transition-all duration-400">
                           <div className="relative h-52 overflow-hidden">
                             {post.featured_image_url ? (

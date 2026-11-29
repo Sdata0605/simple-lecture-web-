@@ -59,7 +59,7 @@ const SiblingSubjectNav = ({ siblingData, currentSubjectId, courseSlug }: { sibl
             {courseGroup.subjects.map((sub: any) => (
               <Link
                 key={sub.id}
-                to={`/subject/${sub.slug}${courseSlug ? `?course=${courseSlug}` : ''}`}
+                to={`/subject/${sub.slug}/${courseSlug ? `?course=${courseSlug}` : ''}`}
                 className={`flex-shrink-0 px-3 py-1.5 rounded-full text-xs font-medium border transition-colors ${
                   sub.id === currentSubjectId
                     ? "bg-primary text-primary-foreground border-primary"

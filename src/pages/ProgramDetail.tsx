@@ -232,7 +232,7 @@ const ProgramDetail = () => {
       return (
         <div className="min-h-screen bg-background flex flex-col">
           <div className="flex items-center gap-3 px-4 py-3 border-b">
-            <button onClick={() => navigate("/programs")} className="p-1">
+            <button onClick={() => navigate("/programs/")} className="p-1">
               <ArrowLeft className="h-5 w-5" />
             </button>
             <span className="font-semibold">Not Found</span>
@@ -241,7 +241,7 @@ const ProgramDetail = () => {
             <div className="space-y-3">
               <h1 className="text-xl font-bold">Program Not Found</h1>
               <p className="text-sm text-muted-foreground">The program you're looking for doesn't exist.</p>
-              <Button size="sm" onClick={() => navigate("/programs")}>Browse Programs</Button>
+              <Button size="sm" onClick={() => navigate("/programs/")}>Browse Programs</Button>
             </div>
           </div>
           <BottomNav />
@@ -324,7 +324,7 @@ const ProgramDetail = () => {
         <div className="sticky top-0 z-50 bg-background/95 backdrop-blur-md border-b">
           <div className="flex items-center gap-3 px-4 py-3">
             <button 
-              onClick={() => navigate("/programs")} 
+              onClick={() => navigate("/programs/")} 
               className="p-1.5 rounded-full hover:bg-muted transition-colors"
             >
               <ArrowLeft className="h-5 w-5" />
@@ -579,7 +579,7 @@ const ProgramDetail = () => {
                        <Badge className="bg-amber-500 text-white py-2 px-4 text-sm font-semibold">Coming Soon</Badge>
                        <NotifyMeButton courseId={course.id} courseName={course.name} size="sm" variant="outline" className="text-xs" />
                        <Button size="sm" variant="outline" className="text-xs" asChild>
-                         <Link to="/course/class-10-sslc-karnataka">Explore SSLC Program →</Link>
+                         <Link to="/course/class-10-sslc-karnataka/">Explore SSLC Program →</Link>
                        </Button>
                      </div>
                   ) : (
