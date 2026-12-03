@@ -82,9 +82,11 @@ function truncate(str, n = 155) {
  *   path: string,
  *   title: string,
  *   description: string,
+ *   robots?: string,
  *   ogImage?: string,
  *   ogType?: "website" | "article",
  *   h1: string,
+ *   h2s?: string[],
  *   lead: string,
  *   jsonLd?: object[],
  * }} StaticRoute
@@ -98,6 +100,16 @@ const ROUTES = [
     description:
       "India's AI-powered learning platform with AI tutors. Live classes, recorded lectures, mock tests & 24/7 AI doubt solver for NEET, JEE, CBSE, SSLC & PUC.",
     h1: "AI Learning for Board & Entrance Exams",
+    h2s: [
+      "Explore Our Top Programs",
+      "Most Popular Courses",
+      "Bestsellers Chosen by Our Students",
+      "Top Courses",
+      "Our Expert AI Teachers",
+      "Affordable per-course pricing",
+      "What Our Students Say",
+      "Frequently Asked Questions",
+    ],
     lead:
       "AI-powered learning platform for SSLC, PUC, NEET, JEE and skill development. 24/7 AI tutors, mastery-based learning, ₹2,950/year.",
     jsonLd: [
@@ -148,8 +160,42 @@ const ROUTES = [
     description:
       "Explore all SimpleLecture programs — SSLC, PUC, NEET, JEE, and skill courses with 24/7 AI tutors. Find the right course for your goal.",
     h1: "All Programs",
+    h2s: ["Browse by Category"],
     lead:
       "Browse every SimpleLecture program in one place — board exams, entrance preparation, and skill courses, each with 24/7 AI tutors.",
+  },
+  {
+    // Mirrors Programs.tsx for categories cbse > cbse-10th (no DB meta/description set,
+    // so the page falls back to the generic "Explore … courses" text).
+    path: "/programs/cbse/cbse-10th",
+    title: "CBSE 10TH Online Courses",
+    description:
+      "Explore CBSE 10TH courses at SimpleLecture. Comprehensive preparation and expert guidance.",
+    keywords: "CBSE, CBSE 10TH, online courses, SimpleLecture",
+    h1: "CBSE 10TH",
+    lead:
+      "Explore CBSE 10TH courses at SimpleLecture. Comprehensive preparation and expert guidance.",
+  },
+  {
+    // Mirrors Programs.tsx for category board-exams-sslc > karnataka-sslc (the URL uses
+    // the level-3 slug as its second segment, which Programs.tsx also resolves).
+    path: "/programs/board-exams-sslc/karnataka-sslc",
+    title: "Karnataka SSLC Online Courses",
+    description:
+      "Karnataka Secondary School Leaving Certificate exam preparation",
+    keywords: "Board Exams (SSLC), Karnataka SSLC, online courses, SimpleLecture",
+    h1: "Karnataka SSLC",
+    lead: "Karnataka Secondary School Leaving Certificate exam preparation",
+  },
+  {
+    path: "/tools/percentage-calculator",
+    title: "Percentage Calculator for SSLC, PUC & CBSE",
+    description:
+      "Free exam marks percentage calculator for SSLC, PUC and CBSE results. Add subject marks to get your total, percentage and a simple grade band instantly.",
+    h1: "Percentage Calculator",
+    h2s: ["Frequently asked questions"],
+    lead:
+      "Free exam marks percentage calculator for SSLC, PUC and CBSE results. Add subject marks to get your total, percentage and a simple grade band instantly.",
   },
   {
     path: "/blog",
@@ -217,6 +263,7 @@ const ROUTES = [
     title: "Community Forum",
     description:
       "Ask questions, share notes, and get help from fellow students in the SimpleLecture community forum.",
+    robots: "noindex, nofollow",
     h1: "SimpleLecture Forum",
     lead:
       "A community for SimpleLecture students — ask doubts, share notes, and learn together.",
@@ -315,6 +362,9 @@ const HELMET_CANONICAL_PATHS = new Set([
   "/how-it-works",
   "/pricing",
   "/invention-disclosure",
+  "/programs/cbse/cbse-10th",
+  "/programs/board-exams-sslc/karnataka-sslc",
+  "/tools/percentage-calculator",
 ]);
 const HELMET_CANONICAL_PREFIXES = ["/course/", "/subject/", "/blog/", "/explore/", "/learn/"];
 
@@ -335,7 +385,9 @@ function rewriteShell(shell, route) {
   // Every page URL ends with "/" except the homepage (Apache redirects folder URLs
   // without the slash). Keep in sync with src/lib/seo/canonical.ts.
   const canonical = route.path === "/" ? SITE_URL + "/" : SITE_URL + route.path.replace(/\/+$/, "") + "/";
-  const title = `${route.title} | ${SITE_NAME}`;
+  // Same rule as SEOHead.tsx: only add the brand when the title does not already end with it
+  // (DB seo_title values such as the SSLC course title already include "| SimpleLecture").
+  const title = /SimpleLecture\s*$/.test(route.title) ? route.title : `${route.title} | ${SITE_NAME}`;
   const ogType = route.ogType ?? "website";
   const ogImage = route.ogImage ?? DEFAULT_OG;
 
@@ -362,6 +414,14 @@ function rewriteShell(shell, route) {
     /<link\s+rel="canonical"[^>]*>/i,
     `<link rel="canonical" href="${escAttr(canonical)}"${helmet ? ' data-rh="true"' : ""} />`
   );
+
+  // robots / googlebot. The shell's robots tag carries data-rh so react-helmet-async
+  // replaces it at runtime; keep that marker on the prerendered tag too.
+  if (route.robots) {
+    html = html.replace(/<meta\s+name="robots"[^>]*>/i, `<meta name="robots" content="${escAttr(route.robots)}" data-rh="true" />`);
+    html = html.replace(/<meta\s+name="googlebot"[^>]*>\s*/gi, "");
+    html = html.replace(/<\/head>/i, `    <meta name="googlebot" content="${escAttr(route.robots)}" data-rh="true" />\n  </head>`);
+  }
 
   // OG tags
   html = replaceMeta(html, "property", "og:title", title, helmet);
@@ -397,11 +457,12 @@ function rewriteShell(shell, route) {
 
   // <noscript> H1 + paragraph fallback inside #root. Replaces the loading
   // spinner shell so crawlers without JS still see meaningful content.
+  const h2Html = (route.h2s || []).map((h) => `\n          <h2>${escHtml(h)}</h2>`).join("");
   const fallback = `
       <noscript>
         <article style="max-width:760px;margin:2rem auto;padding:1rem;font-family:system-ui,sans-serif;">
           <h1>${escHtml(route.h1)}</h1>
-          <p>${escHtml(route.lead)}</p>
+          <p>${escHtml(route.lead)}</p>${h2Html}
           <p><a href="${escAttr(canonical)}">Open SimpleLecture →</a></p>
         </article>
       </noscript>
@@ -598,6 +659,8 @@ async function buildDynamicRoutes() {
         path: `/explore/${g.slug}`,
         title: `${g.name} — Courses & Preparation`,
         description: desc,
+        // RouteNoIndex renders noindex for /explore at runtime; match it in the static HTML.
+        robots: "noindex, nofollow",
         h1: g.name,
         lead: desc,
       });
