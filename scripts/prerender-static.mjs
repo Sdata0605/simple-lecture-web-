@@ -238,6 +238,15 @@ const ROUTES = [
       "Pick your course, enroll in minutes, learn with chapter-wise AI lectures and get your doubts cleared instantly.",
   },
   {
+    path: "/pricing",
+    title: "Pricing: Course Fees incl. GST",
+    description:
+      "See SimpleLecture course fees with GST shown: base price, 18% GST and total for every course, with coming-soon courses listed.",
+    h1: "Pricing",
+    lead:
+      "Transparent prices for every SimpleLecture course. All course prices include 18% GST.",
+  },
+  {
     path: "/invention-disclosure",
     title: "Invention Disclosure",
     description:
@@ -311,6 +320,7 @@ const HELMET_CANONICAL_PATHS = new Set([
   "/privacy",
   "/forum",
   "/how-it-works",
+  "/pricing",
   "/invention-disclosure",
 ]);
 const HELMET_CANONICAL_PREFIXES = ["/course/", "/subject/", "/blog/", "/explore/", "/learn/"];

@@ -33,6 +33,7 @@ const STATIC_PAGES = [
   "/terms/",
   "/blog/",
   "/how-it-works/",
+  "/pricing/",
   "/ask-ai/",
   "/educators/",
   "/tools/percentage-calculator/",

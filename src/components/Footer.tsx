@@ -97,6 +97,11 @@ export const Footer = () => {
                   How It Works
                 </Link>
               </li>
+              <li>
+                <Link to="/pricing/" className="text-muted-foreground hover:text-primary transition-colors">
+                  Pricing
+                </Link>
+              </li>
             </ul>
           </div>
 
