@@ -35,6 +35,7 @@ import { SmartHeader } from "@/components/SmartHeader";
 import { Footer } from "@/components/Footer";
 import { FreePreviewCard } from "@/components/course/FreePreviewCard";
 import { NotifyMeButton } from "@/components/course/NotifyMeButton";
+import { CourseLanguageAlternates } from "@/components/SEO/CourseLanguageAlternates";
 import { WhatsAppInquiryButton } from "@/components/course/WhatsAppInquiryButton";
 import { useCourseFreeAccess } from "@/hooks/useCourseFreeAccess";
 import { lazyWithRetry } from "@/lib/lazyWithRetry";
@@ -316,6 +317,7 @@ const ProgramDetail = () => {
           preloadImage={bannerThumbnail || undefined}
           structuredData={courseStructuredData}
         />
+        <CourseLanguageAlternates slug={course.slug} />
 
         {/* Exam offer banner (only while the offer is live) */}
         <div className="px-4 pb-3 pt-3">
@@ -594,6 +596,10 @@ const ProgramDetail = () => {
           </div>
         </div>
 
+        <div className="px-4 pt-4">
+          <WhatsAppInquiryButton courseName={course.name} size="default" variant="outline" className="w-full" />
+        </div>
+
         <BottomNav />
       </div>
     );
@@ -611,6 +617,7 @@ const ProgramDetail = () => {
         preloadImage={bannerThumbnail || undefined}
         structuredData={courseStructuredData}
       />
+      <CourseLanguageAlternates slug={course.slug} />
       <Suspense fallback={<div className="h-16 border-b" />}>
         <SmartHeader />
       </Suspense>

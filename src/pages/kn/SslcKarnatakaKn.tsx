@@ -452,8 +452,9 @@ const SslcKarnatakaKn = () => {
     <>
       <SEOHead title={TITLE} description={DESCRIPTION} canonicalUrl={KN_URL} structuredData={structuredData} />
       <Helmet>
-        <link rel="alternate" hrefLang="en" href={EN_URL} />
-        <link rel="alternate" hrefLang="kn" href={KN_URL} />
+        <link rel="alternate" hrefLang="en-IN" href={EN_URL} />
+        <link rel="alternate" hrefLang="kn-IN" href={KN_URL} />
+        <link rel="alternate" hrefLang="x-default" href={EN_URL} />
       </Helmet>
     </>
   );

@@ -160,7 +160,7 @@ export default function CoursePreviewRoute() {
             url: canonical,
             ...(ogImage ? { image: ogImage } : {}),
             provider: {
-              "@type": "EducationalOrganization",
+              "@type": "Organization",
               name: "SimpleLecture",
               url: "https://simplelecture.com",
             },

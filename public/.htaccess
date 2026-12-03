@@ -100,7 +100,7 @@ RewriteRule ^learn/neet-2026-online-coaching/?$ /learn/neet-2027-online-coaching
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
 RewriteCond %{REQUEST_URI} ^/learn/
-RewriteCond %{REQUEST_URI} !^/learn/(jee-main-online-coaching|neet-2027-online-coaching|class-12-physics-online-classes|class-11-physics-online-classes|physics-online-classes|online-coaching-india)(/|$|%|\?) [NC]
+RewriteCond %{REQUEST_URI} !^/learn/(jee-main-online-coaching|neet-2027-online-coaching|online-coaching-india)(/|$|%|\?) [NC]
 RewriteRule . - [R=404,L]
 
 # Unknown paths: real file/dir missing AND not a known SPA route → 404.

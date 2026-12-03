@@ -13,9 +13,6 @@ Sitemap index: https://simplelecture.com/sitemap.xml
 
 ## Exam preparation landing pages
 
-- [Class 12 physics online classes](https://simplelecture.com/learn/class-12-physics-online-classes/)
-- [Class 11 physics online classes](https://simplelecture.com/learn/class-11-physics-online-classes/)
-- [Physics online classes](https://simplelecture.com/learn/physics-online-classes/)
 - [Online coaching India](https://simplelecture.com/learn/online-coaching-india/)
 
 ## Key pages

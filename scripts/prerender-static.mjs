@@ -540,7 +540,7 @@ async function buildDynamicRoutes() {
             name: c.name,
             description: truncate(baseDesc, 300),
             provider: {
-              "@type": "EducationalOrganization",
+              "@type": "Organization",
               name: SITE_NAME,
               url: SITE_URL,
             },

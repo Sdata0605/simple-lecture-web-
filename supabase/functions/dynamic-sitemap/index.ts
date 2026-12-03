@@ -47,9 +47,6 @@ const STATIC_PAGES: { path: string; lastmod: string }[] = [
 const LANDING_SLUGS = [
   "jee-main-online-coaching",
   "neet-2027-online-coaching",
-  "class-12-physics-online-classes",
-  "class-11-physics-online-classes",
-  "physics-online-classes",
   "online-coaching-india",
 ];
 
