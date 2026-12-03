@@ -21,23 +21,24 @@ type Part = (typeof PARTS)[number];
 // Public, non-auth-gated routes from src/App.tsx.
 // Auth-gated paths must not be added here (/reels is gated inside MobileReels, so it is excluded).
 // /forum is excluded because it is noindex.
+// lastmod for static pages = last git change of each page source file (snapshot; update when the page changes).
 // Paths blocked in public/robots.txt (/aiteacher, /invention-disclosure, /v3-trial, /reels, ...) are also excluded.
 // Every path uses the trailing-slash form served by Apache.
-const STATIC_PAGES = [
-  "/",
-  "/programs/",
-  "/about/",
-  "/contact/",
-  "/support/",
-  "/privacy/",
-  "/terms/",
-  "/blog/",
-  "/how-it-works/",
-  "/pricing/",
-  "/ask-ai/",
-  "/educators/",
-  "/tools/percentage-calculator/",
-  "/kn/sslc-karnataka/",
+const STATIC_PAGES: { path: string; lastmod: string }[] = [
+  { path: "/", lastmod: "2026-11-29" },
+  { path: "/programs/", lastmod: "2026-11-29" },
+  { path: "/about/", lastmod: "2026-11-29" },
+  { path: "/contact/", lastmod: "2026-11-29" },
+  { path: "/support/", lastmod: "2026-11-11" },
+  { path: "/privacy/", lastmod: "2026-11-29" },
+  { path: "/terms/", lastmod: "2026-11-29" },
+  { path: "/blog/", lastmod: "2026-11-29" },
+  { path: "/how-it-works/", lastmod: "2026-11-28" },
+  { path: "/pricing/", lastmod: "2026-12-03" },
+  { path: "/ask-ai/", lastmod: "2026-11-28" },
+  { path: "/educators/", lastmod: "2026-11-28" },
+  { path: "/tools/percentage-calculator/", lastmod: "2026-11-29" },
+  { path: "/kn/sslc-karnataka/", lastmod: "2026-11-28" },
 ];
 
 // Programmatic SEO landing pages (/learn/:slug).
@@ -147,8 +148,8 @@ async function buildUrlset(supabase: ReturnType<typeof createClient>, part: Part
   switch (part) {
     case "pages": {
       urls = [
-        ...STATIC_PAGES.map((path) => url(`${BASE_URL}${path}`, null)),
-        ...LANDING_SLUGS.map((slug) => url(`${BASE_URL}/learn/${slug}`, null)),
+        ...STATIC_PAGES.map((page) => url(`${BASE_URL}${page.path}`, page.lastmod)),
+        ...LANDING_SLUGS.map((slug) => url(`${BASE_URL}/learn/${slug}`, "2026-11-28")),
       ];
       break;
     }

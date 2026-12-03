@@ -21,6 +21,9 @@ verify_jwt = false
 [functions.seo-head]
 verify_jwt = false
 
+[functions.blog-slug-gate]
+verify_jwt = false
+
 
 [functions.homepage-data]
 verify_jwt = false

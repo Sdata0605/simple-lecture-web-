@@ -82,7 +82,7 @@ Owners: **dev team**, **content writer**, **business owner**, **marketing**.
   - Affected: e.g. `/blog/does-not-exist-xyz/`
   - Fix: For any blog slug that is not a known post, return HTTP 404 with a noindex page instead of the homepage shell with 200.
   - Owner: dev team
-  - Status: Partly fixed (on main): unknown blog slugs show a noindex not-found page; still HTTP 200. True 404 needs a server rule or an edge function (deploy). Owner decision.
+  - Status: Functions deployed: blog-slug-gate returns 200 for published posts and a real noindex 404 for removed or unknown slugs. Live only after public/.htaccess is deployed to the web server (the proxy rule and removed-post redirects are in the repo, not on the server yet).
 
 ## MEDIUM — blog
 
@@ -146,7 +146,7 @@ Owners: **dev team**, **content writer**, **business owner**, **marketing**.
   - Affected: `llms.txt`
   - Fix: Describe only the live courses that are currently offered. Remove the NEET/JEE live-class wording until those courses launch.
   - Owner: content writer
-  - Status: Partly fixed (on main). llms.txt describes only the live SSLC course (confirmed in the live DB). The JEE/NEET landing pages still promise live classes: owner decision (noindex or rewrite).
+  - Status: Partly fixed (on main). llms.txt describes only the live SSLC course (confirmed in the live DB). JEE/NEET landing pages still promise live classes; owner decision.
 
 ## MEDIUM — sitemap, performance, Kannada
 
@@ -154,7 +154,7 @@ Owners: **dev team**, **content writer**, **business owner**, **marketing**.
   - Affected: sitemap pages part and courses part
   - Fix: Add a `<lastmod>` value to each URL, taken from the real last-change date of the content. Do not stamp every URL with the build date.
   - Owner: dev team
-  - Status: Partly fixed (on main, function NOT deployed). Courses lastmod comes from the new courses.updated_at column (migration applied to live DB). Static pages have no change-date source.
+  - Status: Completed in code and deployed. Courses lastmod from courses.updated_at; static pages use the last git change date of each page file (a snapshot to update when pages change).
 
 - [ ] **M12. Working free tools are missing from the sitemap**
   - Affected: the three working free tools under `/tools/`. The percentage calculator is currently the only one in the sitemap; this item merges that note.
