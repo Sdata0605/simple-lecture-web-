@@ -339,7 +339,7 @@ RewriteRule . - [R=404,L]
 # Keep this in sync when adding routes.
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
-RewriteCond %{REQUEST_URI} !^/(programs|course|subject|explore|learn|blog|about|success-stories|how-it-works|support|contact|terms|privacy|forum|auth|forgot-password|dashboard|student-dashboard|admin|instructor|checker|my-courses|my-rewards|my-tests|my-notes|practice-results|profile|cart|checkout|payment-success|payment-failed|payment-callback|learning|watch|live|recordings|doubt|enroll|timetable|implementation|ai-tutorial|language-topup|v3-player|v3-trial|v4-player|v5-player|aiteacher|aiteacher-1-to-1|reels|invention-disclosure|tools)?(/|$|%|\?) [NC]
+RewriteCond %{REQUEST_URI} !^/(programs|course|subject|explore|learn|blog|about|success-stories|how-it-works|support|contact|terms|privacy|forum|auth|forgot-password|dashboard|student-dashboard|admin|instructor|checker|my-courses|my-rewards|my-tests|my-notes|practice-results|profile|cart|checkout|payment-success|payment-failed|payment-callback|learning|watch|live|recordings|doubt|enroll|timetable|implementation|ai-tutorial|language-topup|v3-player|v3-trial|v4-player|v5-player|aiteacher|aiteacher-1-to-1|reels|invention-disclosure|tools|ask-ai|educators|kn)?(/|$|%|\?) [NC]
 RewriteRule . - [R=404,L]
 
 # Otherwise (allowlisted SPA route, or "/"), serve the SPA shell with 200.
