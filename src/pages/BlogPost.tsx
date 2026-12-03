@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useParams, Link, useNavigate, Navigate, useLocation } from "react-router-dom";
+import { Helmet } from "react-helmet-async";
 import { goHome } from "@/lib/goHome";
 import { SEOHead } from "@/components/SEO/SEOHead";
 import { Header } from "@/components/Header";
@@ -8,7 +9,7 @@ import { Footer } from "@/components/Footer";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { RelatedPosts } from "@/components/blog/RelatedPosts";
-import { Calendar, ArrowLeft, BookOpen, Share2, Link as LinkIcon, Clock, Hash, User } from "lucide-react";
+import { Calendar, ArrowLeft, BookOpen, Share2, Link as LinkIcon, Clock, Hash, User, FileQuestion } from "lucide-react";
 import { format } from "date-fns";
 import { useState, useMemo, useEffect } from "react";
 
@@ -61,7 +62,13 @@ const BlogPost = () => {
         .eq("slug", slug!)
         .eq("status", "published")
         .single();
-      if (error) throw error;
+      // PGRST116 = no row matched (unknown or unpublished slug): resolve to null so the
+      // page can show a real not-found state. Other errors (network, outage) still throw,
+      // so a transient failure never gets a post marked noindex.
+      if (error) {
+        if (error.code === "PGRST116") return null;
+        throw error;
+      }
       return data as unknown as BlogPostData;
     },
     enabled: !!slug,
@@ -135,7 +142,37 @@ const BlogPost = () => {
     );
   }
 
-  // Removed or unpublished post: send the reader to the blog list, which shows the remaining posts.
+  // Unknown or unpublished slug: a not-found page marked noindex, with a link back to the blog list.
+  // Hard HTTP 404 status for this case needs a server change (see docs/SEO_REPLY_ISSUES H9 notes).
+  if (post === null) {
+    return (
+      <>
+        <Helmet>
+          <title>Blog post not found | SimpleLecture</title>
+          <meta name="robots" content="noindex, nofollow" />
+          <meta name="googlebot" content="noindex, nofollow" />
+        </Helmet>
+        <Header />
+        <main className="min-h-screen bg-background flex items-center justify-center px-4 py-24">
+          <div className="text-center space-y-4 max-w-md">
+            <FileQuestion className="mx-auto h-12 w-12 text-muted-foreground" />
+            <h1 className="text-3xl font-bold text-foreground">Blog post not found</h1>
+            <p className="text-muted-foreground">
+              This article may have been moved or removed. You can browse the other posts on the blog.
+            </p>
+            <Button asChild className="mt-4">
+              <Link to="/blog/">
+                <ArrowLeft className="mr-2 h-4 w-4" /> All Blog Posts
+              </Link>
+            </Button>
+          </div>
+        </main>
+        <Footer />
+      </>
+    );
+  }
+
+  // Query failed for a non-"not found" reason: keep the previous behaviour and send the reader to the list.
   if (!post) {
     return <Navigate to="/blog/" replace />;
   }
