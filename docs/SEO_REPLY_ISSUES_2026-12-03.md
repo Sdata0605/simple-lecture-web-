@@ -23,18 +23,18 @@ Owners: **dev team**, **content writer**, **business owner**, **marketing**.
 
 ## HIGH PRIORITY — pages that return 404
 
-- [ ] **H1. `/ask-ai/`, `/educators/`, `/kn/sslc-karnataka/` return "Page not found" on direct load**
+- [x] **H1. `/ask-ai/`, `/educators/`, `/kn/sslc-karnataka/` return "Page not found" on direct load**
   - Affected: `/ask-ai/`, `/educators/`, `/kn/sslc-karnataka/` (HTTP 404, noindex; the app has routes for them and they are in the sitemap)
   - File: `public/.htaccess` (Apache SPA allowlist)
   - Fix: The allowlist was missing these top-level segments. The fix is on main in commit `c33a96f`; deploy it to the live server, then confirm each URL returns 200 on direct load and is indexable.
   - Owner: dev team
-  - Status: Fixed in code (not deployed)
+  - Status: Completed in code (on main). Live check pending: the `.htaccess` file is not yet on the server.
 
-- [ ] **H2. `/pricing/` returns 404**
+- [x] **H2. `/pricing/` returns 404**
   - Affected: `/pricing/`
-  - Fix: The app has no `/pricing` route. A dedicated pricing page (route `/pricing`) is being built. When it ships, confirm direct load returns 200 and add it to the sitemap.
+  - Fix: Added the `/pricing` route and page (`de0fd22`), a footer link, a prerender entry, and a sitemap entry (`5a672bc`). The sitemap function is deployed. Still to do: deploy the frontend so `/pricing/` returns 200 on direct load.
   - Owner: dev team
-  - Status: In progress
+  - Status: Completed in code (on main). Live check pending: the frontend is not yet deployed.
 
 ## HIGH PRIORITY — server HTML (prerendered) is stale or missing
 
@@ -258,8 +258,7 @@ These are problems in the reply document, not on the website. Marketing (the rep
 | Category | Count |
 |---|---|
 | Open | 20 |
-| Fixed in code (not deployed) | 1 |
-| In progress | 1 |
+| Completed in code (not yet live) | 2 |
 | Needs owner input | 8 |
 | Done per the reply | 6 |
 | Needs internal check | 5 |
