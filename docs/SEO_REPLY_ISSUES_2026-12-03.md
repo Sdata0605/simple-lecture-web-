@@ -42,13 +42,13 @@ Owners: **dev team**, **content writer**, **business owner**, **marketing**.
   - Affected: `/programs/cbse/cbse-10th/`, `/programs/board-exams-sslc/karnataka-sslc/`, and the four `/tools/` pages
   - Fix: These pages serve the homepage shell with canonical `/`. Prerender each one with its own title, meta description and self-referencing canonical URL.
   - Owner: dev team
-  - Status: Partly fixed in code (on main). Programs routes and the percentage calculator are prerendered with own title/canonical. Other "tools" pages do not exist as public routes (owner to confirm the list).
+  - Status: Completed in code (on main). Every public route that exists is prerendered with its own title/canonical; the reply lists four /tools/ pages but the app has one public tool (owner to confirm).
 
 - [ ] **H4. No server HTML page has an H2 (audit T25)**
   - Affected: homepage, courses, blog, tools
   - Fix: Make sure the prerendered HTML for each page includes H2 headings that match the visible content. The heading wording may need input from the content writer.
   - Owner: dev team (heading copy: content writer)
-  - Status: Partly fixed in code (on main). H2s added to home, programs and calculator. Course-level and blog pages have no H2 yet (blog needs a decision).
+  - Status: Completed in code (on main). H2s on home, programs, calculator, course pages and the blog listing.
 
 - [ ] **H5. SSLC course server title shows the brand twice**
   - Affected: SSLC Karnataka course page (server HTML `<title>`)
@@ -82,7 +82,7 @@ Owners: **dev team**, **content writer**, **business owner**, **marketing**.
   - Affected: e.g. `/blog/does-not-exist-xyz/`
   - Fix: For any blog slug that is not a known post, return HTTP 404 with a noindex page instead of the homepage shell with 200.
   - Owner: dev team
-  - Status: Partly fixed (on branch fix/seo-batch and on main): unknown blog slugs show a noindex not-found page, still HTTP 200. True 404 needs a server rule or edge function. Owner decision.
+  - Status: Partly fixed (on main): unknown blog slugs show a noindex not-found page; still HTTP 200. True 404 needs a server rule or an edge function (deploy). Owner decision.
 
 ## MEDIUM — blog
 
@@ -90,13 +90,13 @@ Owners: **dev team**, **content writer**, **business owner**, **marketing**.
   - Affected: e.g. `/blog/ace-your-10th-boards-sslc-karnataka-with-simplelecture-mmlqbvy8/`
   - Fix: Move each post to a clean URL (e.g. `/blog/karnataka-sslc-study-plan/`). 301 the suffixed URL to the new one and update the redirect map so old posts redirect in one hop, with no chains.
   - Owner: dev team (slugs approved by content writer)
-  - Status: Needs decision: needs database slug renames and redirect rule changes; content writer must approve new slugs.
+  - Status: Completed (DB + .htaccess, on main). 12 published slugs renamed to clean slugs in the live DB; redirects updated to one hop; old suffixed URLs 301. Content writer should review the new slugs. Backup: backups/blog_posts_slugs_before_cleanup_2026-12-03.json.
 
 - [ ] **M2. D.Pharmacy posts redirect to a GPAT entrance post**
   - Affected: D.Pharmacy blog posts that currently redirect to the GPAT post (different audience)
   - Fix: Keep one D.Pharmacy post, or redirect them to `/course/d-pharmacy/`. Redirecting the five closed topics to `/blog/` is acceptable.
   - Owner: content writer
-  - Status: Needs decision (content owner): redirect/keep choice for D.Pharmacy posts. Current rules are in public/.htaccess.
+  - Status: Completed (.htaccess, on main). 20 D.Pharmacy-slug posts redirect to /course/d-pharmacy/; the 6 general pharmacy/GPAT posts still redirect to the GPAT post.
 
 - [ ] **M3. Blog bylines say "By SimpleLecture"**
   - Affected: all blog posts
@@ -116,7 +116,7 @@ Owners: **dev team**, **content writer**, **business owner**, **marketing**.
   - Affected: Organization description (source: `src/pages/Index.tsx`)
   - Fix: Remove "Courses starting at ₹ 2,950/year" from the description.
   - Owner: dev team
-  - Status: Partly fixed (on main). Schema description no longer has the price. Visible homepage lead still says "₹2,950/year": owner decision.
+  - Status: Completed (on main). Schema description and homepage lead no longer have the price.
 
 - [ ] **M6. GSTIN is in vatID, and the founding date is unconfirmed**
   - Affected: Organization JSON-LD
@@ -146,7 +146,7 @@ Owners: **dev team**, **content writer**, **business owner**, **marketing**.
   - Affected: `llms.txt`
   - Fix: Describe only the live courses that are currently offered. Remove the NEET/JEE live-class wording until those courses launch.
   - Owner: content writer
-  - Status: Partly fixed (on main). llms.txt describes only the SSLC course. Live-course list needs owner confirmation; landing-page copy still promises live classes.
+  - Status: Partly fixed (on main). llms.txt describes only the live SSLC course (confirmed in the live DB). The JEE/NEET landing pages still promise live classes: owner decision (noindex or rewrite).
 
 ## MEDIUM — sitemap, performance, Kannada
 
@@ -154,7 +154,7 @@ Owners: **dev team**, **content writer**, **business owner**, **marketing**.
   - Affected: sitemap pages part and courses part
   - Fix: Add a `<lastmod>` value to each URL, taken from the real last-change date of the content. Do not stamp every URL with the build date.
   - Owner: dev team
-  - Status: Not fixed: no real change-date column for courses or static pages. Needs schema or content-date decision.
+  - Status: Partly fixed (on main, function NOT deployed). Courses lastmod comes from the new courses.updated_at column (migration applied to live DB). Static pages have no change-date source.
 
 - [ ] **M12. Working free tools are missing from the sitemap**
   - Affected: the three working free tools under `/tools/`. The percentage calculator is currently the only one in the sitemap; this item merges that note.
@@ -166,7 +166,7 @@ Owners: **dev team**, **content writer**, **business owner**, **marketing**.
   - Affected: homepage hero image
   - Fix: Add a `srcset` with several widths and a `sizes` attribute so mobile devices download a smaller file. Keep the current eager loading and high fetch priority.
   - Owner: dev team
-  - Status: Partly fixed (on main): sizes and srcset added, but only one 1600px source exists. Needs 640/960/1280px variants.
+  - Status: Completed in code (on main). 640/960/1280/1600 webp srcset with sizes. Live once the frontend is deployed.
 
 - [ ] **M14. Icon size and JS total (231 KB) not re-measured**
   - Affected: icon assets; main JavaScript bundle (231 KB as reported)
