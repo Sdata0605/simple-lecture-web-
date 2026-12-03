@@ -57,6 +57,8 @@ export const generateCourseSchema = (course: {
   /** Course language names from courses.available_languages, e.g. ["english", "kannada"]. */
   languages?: string[];
   subjects?: string[];
+  /** Coming-soon courses cannot be bought, so they get no Offer. */
+  comingSoon?: boolean;
 }) => {
   const languageCodes = (course.languages ?? [])
     .map(l => LANGUAGE_CODES[l.toLowerCase()])
@@ -95,7 +97,7 @@ export const generateCourseSchema = (course: {
         "name": s
       }))
     }),
-    ...(isPaid && {
+    ...(isPaid && !course.comingSoon && {
       "offers": {
         "@type": "Offer",
         "price": course.price,

@@ -134,7 +134,7 @@ Owners: **dev team**, **content writer**, **business owner**, **marketing**.
   - Affected: Course JSON-LD on course pages
   - Fix: Compare the price in each Course schema with the current course price and have the owner confirm it, then correct any mismatch. The enroll-page prices cannot be checked from outside (see Needs internal check).
   - Owner: business owner (confirm); dev team (update)
-  - Status: Needs owner input
+  - Status: Completed in code (on main). Course Offer price is the GST-inclusive price_inr (SSLC: 1,179). Coming-soon courses have no Offer. The prerendered course pages now include the Offer for purchasable courses. Live once the frontend is deployed.
 
 - [ ] **M9. llms.txt contains an internal note**
   - Affected: `llms.txt`, text "(source: SEO description in src/pages/Index.tsx)"

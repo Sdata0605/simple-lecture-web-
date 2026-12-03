@@ -151,6 +151,7 @@ const ProgramDetail = () => {
           duration: course.duration_months,
           price: course.price_inr,
           originalPrice: course.original_price_inr,
+          comingSoon: course.is_coming_soon === true,
           languages: Array.isArray(course.available_languages) ? course.available_languages : undefined,
           subjects: subjectNames,
         }),

@@ -504,7 +504,7 @@ async function buildDynamicRoutes() {
   // Courses → /course/:slug
   try {
     const courses = await sbFetch(
-      "courses?select=slug,name,short_description,thumbnail_url,seo_title,seo_description,og_title,og_description,og_image_url,seo_canonical_url&is_active=eq.true&order=sequence_order.asc&limit=2000"
+      "courses?select=slug,name,short_description,thumbnail_url,seo_title,seo_description,og_title,og_description,og_image_url,seo_canonical_url,price_inr,is_coming_soon&is_active=eq.true&order=sequence_order.asc&limit=2000"
     );
     for (const c of courses) {
       if (!c.slug) continue;
@@ -546,6 +546,19 @@ async function buildDynamicRoutes() {
             },
             url: canonical,
             ...(ogImage ? { image: ogImage } : {}),
+            // Offer only for courses that can be bought now. Price is GST-inclusive (courses.price_inr).
+            ...(Number(c.price_inr) > 0 && !c.is_coming_soon
+              ? {
+                  offers: {
+                    "@type": "Offer",
+                    price: Math.round(Number(c.price_inr)),
+                    priceCurrency: "INR",
+                    category: "Paid",
+                    availability: "https://schema.org/InStock",
+                    url: canonical,
+                  },
+                }
+              : {}),
           },
           {
             "@context": "https://schema.org",
