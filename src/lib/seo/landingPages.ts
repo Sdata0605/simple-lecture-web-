@@ -1,5 +1,11 @@
 // Programmatic SEO landing page configuration
-// Each entry maps a URL path to high-intent keyword-rich content
+// Each entry maps a URL path to high-intent keyword-rich content.
+//
+// Rule: every entry here is for a course that is NOT open for purchase yet (comingSoon: true).
+// Do not describe live classes, free demos, medium-of-instruction claims or 2026 dates.
+// The test in landingPages.test.ts enforces this, so a wrong claim fails the build.
+// Only SSLC Karnataka is live today (see the courses table); add a non-coming-soon entry
+// here only after that course is live and its copy has been checked.
 
 export interface LandingFAQ {
   q: string;
@@ -8,6 +14,7 @@ export interface LandingFAQ {
 
 export interface LandingPageConfig {
   slug: string; // path under /learn, e.g. "jee-main-online-coaching"
+  comingSoon: boolean; // true = show notify CTA, no purchase or demo buttons
   h1: string;
   title: string; // <60 chars for <title>
   description: string; // <160 chars for meta
@@ -17,7 +24,7 @@ export interface LandingPageConfig {
   features: { title: string; body: string }[];
   whyUs: string[];
   faqs: LandingFAQ[];
-  ctaCourseSlug?: string; // optional course to point CTA to
+  ctaCourseSlug?: string; // optional course to point CTA to (live courses only)
   ctaText?: string;
   relatedLinks?: { label: string; href: string }[];
 }
@@ -25,253 +32,232 @@ export interface LandingPageConfig {
 export const LANDING_PAGES: LandingPageConfig[] = [
   {
     slug: "jee-main-online-coaching",
-    h1: "JEE Main 2026 Online Coaching & Live Classes",
-    title: "JEE Main 2026 Online Coaching | Live Classes & Mock Tests",
+    comingSoon: true,
+    h1: "JEE Main 2027 Online Coaching: Coming Soon",
+    title: "JEE Main 2027 Online Course | Coming Soon | SimpleLecture",
     description:
-      "Prepare for JEE Main 2026 online. Live classes, recorded video lectures, AI doubt solver, DPP, mock tests & PYQs. Free demo available.",
+      "SimpleLecture's JEE Main 2027 online course is coming soon. Join the notify list to hear when enrolment opens.",
     keywords:
-      "JEE Main 2026 online coaching, JEE Main preparation, JEE online classes, JEE Main mock test, JEE Main live classes, JEE coaching India, JEE Main video lectures, best online coaching for JEE Main, JEE AI doubt solver",
+      "JEE Main 2027 online coaching, JEE Main preparation, JEE Main mock test, JEE Main PYQs, JEE AI doubt solver, JEE coaching India",
     heroSubtitle:
-      "Live classes, full-length mock tests, daily practice problems and an AI tutor available 24×7.",
+      "Our JEE Main 2027 course is being prepared. Join the notify list to be told when enrolment opens.",
     intro:
-      "SimpleLecture offers a JEE Main 2026 online coaching program. Learn through live interactive classes, watch recorded video lectures any time, solve daily practice problems (DPPs), attempt full-length mock tests modeled on the latest NTA pattern, and clear every doubt instantly with our AI tutor. Whether you are starting from Class 11 or revising in Class 12, our structured JEE Main preparation roadmap helps you cover Physics, Chemistry and Mathematics with complete syllabus mastery.",
+      "SimpleLecture's JEE Main 2027 course is coming soon. It will cover Physics, Chemistry and Mathematics with recorded video lectures, daily practice problems, full-length mock tests modelled on the NTA pattern, previous year questions and an AI tutor for doubts. Enrolment is not open yet. Course fees will be listed on the pricing page when enrolment opens.",
     features: [
-      { title: "Live Online Classes", body: "Interactive JEE Main live classes with real-time doubt solving." },
-      { title: "Recorded Video Lectures", body: "Watch JEE Main video lectures anytime, anywhere with offline download support." },
-      { title: "AI Doubt Solver", body: "Get instant step-by-step solutions to any Physics, Chemistry or Maths doubt with our AI tutor." },
-      { title: "Mock Tests & PYQs", body: "Full-length JEE Main mock tests and previous year question practice with solutions." },
-      { title: "Daily Practice Problems", body: "Topic-wise DPPs to build problem-solving speed and accuracy." },
-      { title: "Performance Analytics", body: "Analytics to track your weak areas and progress." },
+      { title: "Recorded Video Lectures", body: "Structured video lectures for Physics, Chemistry and Mathematics, planned for study at any time." },
+      { title: "AI Doubt Solver", body: "Step-by-step AI help with Physics, Chemistry and Maths doubts." },
+      { title: "Mock Tests & PYQs", body: "Full-length JEE Main style mock tests and previous year question practice with solutions." },
+      { title: "Daily Practice Problems", body: "Topic-wise practice to build problem-solving speed and accuracy." },
     ],
     whyUs: [
       "Physics, Chemistry and Mathematics in one structured course",
-      "Complete JEE Main 2026 syllabus coverage with NCERT-based foundation",
-      "AI tutor for doubts at any time of day",
-      "Free demo class — no credit card required",
-      "Hindi and English medium options",
+      "Syllabus planned around the JEE Main 2027 pattern",
+      "Join the notify list to hear when enrolment opens",
     ],
     faqs: [
       {
-        q: "Is SimpleLecture good for JEE Main 2026 preparation?",
-        a: "Yes. SimpleLecture provides complete JEE Main 2026 online coaching with live classes, recorded lectures, mock tests, PYQs and an AI doubt solver — so you can prepare for JEE Main from home.",
+        q: "When does the JEE Main 2027 course open?",
+        a: "The launch date has not been announced yet. Join the notify list to be told when enrolment opens.",
       },
       {
-        q: "How much does JEE Main online coaching cost on SimpleLecture?",
-        a: "Pricing varies by package — visit the course page for current fees and payment options.",
+        q: "How much will the JEE Main 2027 course cost?",
+        a: "Course fees will be published on the pricing page when enrolment opens.",
       },
       {
-        q: "Can I crack JEE Main with online classes only?",
-        a: "You can prepare fully online. SimpleLecture gives you a structured curriculum, mock tests and AI doubt support for your JEE Main preparation.",
-      },
-      {
-        q: "Do you provide JEE Main previous year question papers?",
-        a: "Yes. You get JEE Main previous year question practice with solutions, plus full-length tests.",
+        q: "Will the course include previous year questions?",
+        a: "Yes. The course plans previous year question practice with solutions and full-length tests.",
       },
     ],
-    ctaCourseSlug: "jee-main-2026-complete",
-    ctaText: "Start JEE Main 2026 Preparation",
+    ctaText: "Get notified when it opens",
     relatedLinks: [
-      { label: "NEET 2026 Online Coaching", href: "/learn/neet-2026-online-coaching/" },
-      { label: "Class 11 Physics Online Classes", href: "/learn/class-11-physics-online-classes/" },
-      { label: "Physics Online Classes", href: "/learn/physics-online-classes/" },
+      { label: "NEET 2027 Online Coaching", href: "/learn/neet-2027-online-coaching/" },
+      { label: "Course prices", href: "/pricing/" },
     ],
   },
   {
-    slug: "neet-2026-online-coaching",
-    h1: "NEET 2026 Online Coaching & Biology Live Classes",
-    title: "NEET 2026 Online Coaching | Biology, Physics & Chemistry",
+    slug: "neet-2027-online-coaching",
+    comingSoon: true,
+    h1: "NEET 2027 Online Coaching: Coming Soon",
+    title: "NEET 2027 Online Course | Coming Soon | SimpleLecture",
     description:
-      "Prepare for NEET 2026 with live online classes, NCERT-based biology lectures, mock tests, PYQs and AI doubt support. Free demo available.",
+      "SimpleLecture's NEET 2027 online course is coming soon, with NCERT biology, physics, chemistry and mock tests. Join the notify list.",
     keywords:
-      "NEET 2026 online coaching, NEET preparation, NEET online classes, NEET biology classes, NEET mock test, NEET live classes, best online coaching for NEET, NEET AI doubt solver, NCERT biology online",
+      "NEET 2027 online coaching, NEET preparation, NEET online course, NEET biology course, NEET mock test, NEET PYQs, NCERT biology online",
     heroSubtitle:
-      "NCERT-focused biology, problem-solving physics, and concept-based chemistry — all in one NEET 2026 program.",
+      "NCERT-focused biology, problem-solving physics and concept-based chemistry in one NEET 2027 program. Join the notify list.",
     intro:
-      "SimpleLecture's NEET 2026 online coaching is designed for medical aspirants who want to crack NEET-UG with NCERT mastery. Get structured Biology, Physics and Chemistry coverage through live interactive classes, recorded video lectures, NEET-pattern mock tests, chapter-wise PYQs and an AI tutor for instant doubt clearing. Suitable for both droppers and Class 11/12 students.",
+      "SimpleLecture's NEET 2027 course is coming soon. It is designed for medical aspirants who want NCERT mastery and will cover Biology, Physics and Chemistry with recorded video lectures, NEET-pattern mock tests, chapter-wise previous year questions and an AI tutor for doubts. Enrolment is not open yet. Course fees will be listed on the pricing page when enrolment opens.",
     features: [
-      { title: "NCERT-First Biology", body: "Line-by-line NCERT biology coverage — the backbone of NEET preparation." },
-      { title: "Live NEET Classes", body: "Live classes for Physics, Chemistry and Biology with doubt sessions." },
-      { title: "AI Doubt Solver", body: "Stuck on a biology diagram or a physics numerical? Get instant AI explanations 24×7." },
-      { title: "NEET Mock Tests", body: "Full-length and chapter-wise mock tests on the latest NEET pattern with NTA-style analysis." },
-      { title: "PYQ Bank", body: "NEET previous year questions with solutions." },
-      { title: "Offline Lecture Downloads", body: "Download NEET video lectures for offline study on mobile." },
+      { title: "NCERT-First Biology", body: "Line-by-line NCERT biology coverage, the backbone of NEET preparation." },
+      { title: "Recorded Video Lectures", body: "Physics, Chemistry and Biology lectures planned for study at any time." },
+      { title: "AI Doubt Solver", body: "Help with a biology diagram or a physics numerical, with step-by-step AI explanations." },
+      { title: "NEET Mock Tests & PYQs", body: "Full-length and chapter-wise mock tests and previous year questions with solutions." },
     ],
     whyUs: [
       "Biology, Physics and Chemistry in one NEET program",
-      "Complete NEET 2026 syllabus aligned with latest NTA pattern",
-      "Free demo available",
-      "Hindi + English medium",
-      "Suitable for droppers and Class 11/12 students",
+      "Syllabus planned around the latest NTA pattern",
+      "Join the notify list to hear when enrolment opens",
     ],
     faqs: [
       {
-        q: "Which is the best online platform for NEET 2026 preparation?",
-        a: "SimpleLecture offers NEET 2026 preparation with NCERT-based biology, live classes, AI doubt support and full-length mock tests. Visit the course page for current fees.",
+        q: "When does the NEET 2027 course open?",
+        a: "The launch date has not been announced yet. Join the notify list to be told when enrolment opens.",
       },
       {
-        q: "Can I crack NEET in the first attempt with online coaching?",
-        a: "Results depend on your preparation. SimpleLecture's NEET program gives first-attempt aspirants structured NCERT coverage, regular mock tests and AI doubt support.",
+        q: "How much will the NEET 2027 course cost?",
+        a: "Course fees will be published on the pricing page when enrolment opens.",
       },
       {
-        q: "Do you cover NCERT biology in detail?",
-        a: "Yes. Our NEET biology classes follow NCERT line-by-line, with diagrams, MCQs and assertion-reason practice for every chapter.",
+        q: "Will the biology follow NCERT?",
+        a: "Yes. The planned biology course follows NCERT line by line, with diagrams, MCQs and assertion-reason practice.",
       },
     ],
-    ctaCourseSlug: "neet-2026-foundation",
-    ctaText: "Start NEET 2026 Preparation",
+    ctaText: "Get notified when it opens",
     relatedLinks: [
-      { label: "JEE Main 2026 Online Coaching", href: "/learn/jee-main-2026-online-coaching/" },
-      { label: "Class 12 Biology Online Classes", href: "/learn/class-12-biology-online-classes/" },
+      { label: "JEE Main 2027 Online Coaching", href: "/learn/jee-main-online-coaching/" },
+      { label: "Course prices", href: "/pricing/" },
     ],
   },
   {
     slug: "class-12-physics-online-classes",
-    h1: "Class 12 Physics Online Classes (CBSE Board + JEE/NEET)",
-    title: "Class 12 Physics Online Classes | CBSE Board, JEE & NEET",
+    comingSoon: true,
+    h1: "Class 12 Physics Online Course: Coming Soon",
+    title: "Class 12 Physics Online Course | Coming Soon | SimpleLecture",
     description:
-      "Master Class 12 Physics with online live classes, NCERT chapter-wise video lectures, sample papers and previous year board questions. Free demo class available.",
+      "SimpleLecture's Class 12 Physics course is coming soon. CBSE NCERT chapters, derivations and previous year questions. Join the notify list.",
     keywords:
-      "Class 12 Physics online classes, CBSE Class 12 Physics, Class 12 Physics video lectures, NCERT Physics Class 12, Class 12 board exam preparation, Class 12 Physics online coaching, Class 12 Physics sample papers",
+      "Class 12 Physics online course, CBSE Class 12 Physics, Class 12 Physics video lectures, NCERT Physics Class 12, Class 12 board exam preparation, Class 12 Physics sample papers",
     heroSubtitle:
-      "Chapter-wise NCERT physics for boards plus advanced problem solving for JEE/NEET with live classes and recorded lectures.",
+      "Chapter-wise NCERT physics for boards, with advanced problem solving for JEE and NEET. Join the notify list.",
     intro:
-      "Prepare for Class 12 Physics boards and build a strong foundation for JEE Main, JEE Advanced and NEET. SimpleLecture's Class 12 Physics online classes cover the complete CBSE NCERT syllabus — Electrostatics, Current Electricity, Magnetism, EMI, Optics, Modern Physics and more — through live sessions, recorded video lectures, derivations, numerical practice, and full sample paper solutions.",
+      "SimpleLecture's Class 12 Physics course is coming soon. It will cover the complete CBSE NCERT syllabus, including Electrostatics, Current Electricity, Magnetism, Electromagnetic Induction, Optics and Modern Physics, through recorded video lectures, derivations, numerical practice and sample paper solutions. Enrolment is not open yet.",
     features: [
       { title: "Full NCERT Syllabus", body: "Every chapter of CBSE Class 12 Physics with line-by-line NCERT coverage." },
-      { title: "Board + Competitive", body: "One course for board exams, JEE Main and NEET — no separate batches needed." },
+      { title: "Board + Competitive", body: "Planned as one course for board exams, JEE Main and NEET." },
       { title: "Derivations Made Simple", body: "Step-by-step physics derivations explained visually." },
       { title: "Sample Papers & PYQs", body: "CBSE board previous year questions with solutions." },
-      { title: "AI Physics Tutor", body: "Solve any physics numerical instantly with the AI doubt solver." },
     ],
     whyUs: [
-      "Live classes, recorded lectures and an AI physics tutor",
-      "Aligned with CBSE 2025-26 syllabus",
-      "Includes JEE/NEET-level questions",
-      "Free demo lecture",
+      "Recorded lectures and an AI physics tutor",
+      "Aligned with the CBSE NCERT Class 12 syllabus",
+      "Join the notify list to hear when enrolment opens",
     ],
     faqs: [
       {
-        q: "Is Class 12 Physics easy to learn online?",
-        a: "Yes. With chapter-wise video lectures, live doubt classes, derivations and a 24×7 AI tutor, you can learn Class 12 Physics online at your own pace.",
-      },
-      {
-        q: "Does this cover both board exam and JEE/NEET physics?",
-        a: "Yes. The course covers complete CBSE NCERT for boards and includes additional problem solving for JEE Main and NEET.",
+        q: "When does the Class 12 Physics course open?",
+        a: "The launch date has not been announced yet. Join the notify list to be told when enrolment opens.",
       },
     ],
-    ctaCourseSlug: "class-12-physics-mastery",
-    ctaText: "Start Class 12 Physics",
+    ctaText: "Get notified when it opens",
     relatedLinks: [
-      { label: "Class 11 Physics Online Classes", href: "/learn/class-11-physics-online-classes/" },
-      { label: "Physics Online Classes", href: "/learn/physics-online-classes/" },
-      { label: "JEE Main 2026 Online Coaching", href: "/learn/jee-main-2026-online-coaching/" },
+      { label: "Class 11 Physics Online Course", href: "/learn/class-11-physics-online-classes/" },
+      { label: "Physics Online Courses", href: "/learn/physics-online-classes/" },
     ],
   },
   {
     slug: "class-11-physics-online-classes",
-    h1: "Class 11 Physics Online Classes (CBSE + JEE/NEET Foundation)",
-    title: "Class 11 Physics Online Classes | CBSE + JEE/NEET Foundation",
+    comingSoon: true,
+    h1: "Class 11 Physics Online Course: Coming Soon",
+    title: "Class 11 Physics Online Course | Coming Soon | SimpleLecture",
     description:
-      "Learn Class 11 Physics online — Mechanics, Thermodynamics, Waves & more. NCERT video lectures, live doubt classes, JEE/NEET foundation. Free demo.",
+      "SimpleLecture's Class 11 Physics course is coming soon: Mechanics, Thermodynamics, Waves and NCERT lectures. Join the notify list.",
     keywords:
-      "Class 11 Physics online classes, CBSE Class 11 Physics, Class 11 Physics video lectures, NCERT Physics Class 11, JEE foundation Class 11, NEET foundation Class 11, Class 11 Physics online coaching",
+      "Class 11 Physics online course, CBSE Class 11 Physics, Class 11 Physics video lectures, NCERT Physics Class 11, JEE foundation Class 11, NEET foundation Class 11",
     heroSubtitle:
-      "Build a rock-solid foundation in Mechanics, Thermodynamics and Waves with live classes and recorded lectures.",
+      "A foundation in Mechanics, Thermodynamics and Waves for Class 11 and beyond. Join the notify list.",
     intro:
-      "Class 11 is a key year for JEE and NEET aspirants. SimpleLecture's Class 11 Physics online classes give you complete NCERT coverage, live interactive sessions, advanced JEE/NEET-level problem solving and a 24×7 AI tutor — so you can build a strong foundation for Class 12 and beyond.",
+      "Class 11 is a key year for JEE and NEET aspirants. SimpleLecture's Class 11 Physics course is coming soon. It will give complete NCERT coverage, advanced JEE and NEET-level problem solving and an AI tutor, so students can build a strong foundation for Class 12. Enrolment is not open yet.",
     features: [
-      { title: "NCERT + Beyond", body: "Complete CBSE NCERT Class 11 Physics with JEE/NEET extension topics." },
+      { title: "NCERT + Beyond", body: "Complete CBSE NCERT Class 11 Physics with JEE and NEET extension topics." },
       { title: "Mechanics Mastery", body: "Kinematics, Laws of Motion, Work-Energy-Power and Rotational Motion in depth." },
-      { title: "Live Doubt Classes", body: "Live sessions to clear doubts in real time." },
-      { title: "AI Physics Tutor", body: "Instant step-by-step solutions for any physics problem." },
+      { title: "Recorded Video Lectures", body: "Lectures planned for study at any time." },
+      { title: "AI Physics Tutor", body: "Step-by-step solutions for physics problems." },
     ],
     whyUs: [
-      "Live classes, recorded lectures and an AI physics tutor",
-      "Foundation + competitive prep in one course",
-      "Free demo available",
+      "Foundation and competitive preparation in one course",
+      "Join the notify list to hear when enrolment opens",
     ],
     faqs: [
       {
         q: "Should I start JEE preparation in Class 11?",
-        a: "Yes. Class 11 is the ideal time to start JEE/NEET preparation. SimpleLecture's Class 11 Physics builds both board exam strength and competitive aptitude.",
+        a: "Class 11 is a good time to start JEE and NEET preparation. The planned Class 11 Physics course builds both board exam strength and competitive aptitude.",
       },
     ],
-    ctaText: "Browse Class 11 Courses",
+    ctaText: "Get notified when it opens",
     relatedLinks: [
-      { label: "Class 12 Physics Online Classes", href: "/learn/class-12-physics-online-classes/" },
-      { label: "JEE Main 2026 Online Coaching", href: "/learn/jee-main-2026-online-coaching/" },
+      { label: "Class 12 Physics Online Course", href: "/learn/class-12-physics-online-classes/" },
+      { label: "JEE Main 2027 Online Coaching", href: "/learn/jee-main-online-coaching/" },
     ],
   },
   {
     slug: "physics-online-classes",
-    h1: "Physics Online Classes for Class 9, 10, 11, 12 & JEE/NEET",
-    title: "Physics Online Classes | Class 9-12, JEE & NEET",
+    comingSoon: true,
+    h1: "Physics Online Courses for Class 9 to 12, JEE & NEET: Coming Soon",
+    title: "Physics Courses Coming Soon | Class 9-12, JEE & NEET",
     description:
-      "Physics online classes — live lectures, recorded videos, NCERT solutions, AI doubt solver for Class 9, 10, 11, 12, JEE & NEET aspirants.",
+      "SimpleLecture's physics courses for Class 9 to 12, JEE and NEET are coming soon. Join the notify list to hear when they open.",
     keywords:
-      "physics online classes, physics video lectures, JEE physics, NEET physics, CBSE physics online, NCERT physics, physics tuition online, online physics coaching India",
+      "physics online course, physics video lectures, JEE physics, NEET physics, CBSE physics online, NCERT physics, online physics coaching India",
     heroSubtitle:
-      "From Class 9 fundamentals to JEE Advanced — one platform for every physics learner.",
+      "From Class 9 fundamentals to JEE and NEET physics, on one platform. Join the notify list.",
     intro:
-      "SimpleLecture offers physics online classes for school students and competitive exam aspirants. Whether you are in Class 9, Class 10, Class 11, Class 12 or preparing for JEE Main, JEE Advanced or NEET, our physics courses combine NCERT clarity with advanced problem solving — through live classes and HD recorded video lectures.",
+      "SimpleLecture is preparing physics courses for school students and competitive exam aspirants, from Class 9 to Class 12 and JEE and NEET. The courses will combine NCERT clarity with advanced problem solving through recorded video lectures and an AI tutor. Enrolment is not open yet.",
     features: [
-      { title: "Class 9 to JEE/NEET", body: "Complete physics journey from school basics to competitive mastery." },
+      { title: "Class 9 to JEE/NEET", body: "A planned physics path from school basics to competitive preparation." },
       { title: "Concept + Numerical", body: "Clear theory plus solved physics numericals." },
-      { title: "AI Physics Tutor", body: "Stuck on a numerical? Get step-by-step AI explanations 24×7." },
+      { title: "AI Physics Tutor", body: "Step-by-step AI explanations for physics numericals." },
     ],
     whyUs: [
-      "Courses from Class 9 to JEE/NEET",
-      "AI physics tutor for step-by-step help",
-      "Free demo class",
+      "Courses planned from Class 9 to JEE and NEET",
+      "Join the notify list to hear when enrolment opens",
     ],
     faqs: [
       {
-        q: "What is the best app for physics online classes?",
-        a: "SimpleLecture is an AI-powered platform for physics online classes covering Class 9-12, JEE and NEET with live + recorded lectures and AI doubt support.",
+        q: "When do the physics courses open?",
+        a: "The launch date has not been announced yet. Join the notify list to be told when enrolment opens.",
       },
     ],
-    ctaText: "Browse Physics Courses",
+    ctaText: "Get notified when it opens",
     relatedLinks: [
-      { label: "Class 12 Physics Online Classes", href: "/learn/class-12-physics-online-classes/" },
-      { label: "Class 11 Physics Online Classes", href: "/learn/class-11-physics-online-classes/" },
-      { label: "JEE Main 2026 Online Coaching", href: "/learn/jee-main-2026-online-coaching/" },
+      { label: "Class 12 Physics Online Course", href: "/learn/class-12-physics-online-classes/" },
+      { label: "Class 11 Physics Online Course", href: "/learn/class-11-physics-online-classes/" },
+      { label: "JEE Main 2027 Online Coaching", href: "/learn/jee-main-online-coaching/" },
     ],
   },
   {
     slug: "online-coaching-india",
+    comingSoon: false, // the platform is live with the SSLC Karnataka course; other courses are coming soon
     h1: "Online Coaching Platform in India for School & Competitive Exams",
-    title: "Best Online Coaching in India | JEE, NEET, CBSE Live Classes",
+    title: "Online Coaching in India | SimpleLecture",
     description:
-      "Online coaching platform for Indian students. Live classes, recorded lectures, AI doubt solver & mock tests for JEE, NEET, CBSE Class 9-12. Free demo.",
+      "SimpleLecture is an online coaching platform for Indian students. Karnataka SSLC is open now; more courses are coming soon.",
     keywords:
-      "best online coaching India, online coaching platform, online classes India, online tuition India, e-learning platform India, online education India, affordable online coaching",
+      "online coaching platform India, online classes India, online tuition India, e-learning platform India, online education India, affordable online coaching",
     heroSubtitle:
-      "Live classes, recorded lectures, AI tutor and mock tests in one platform.",
+      "AI-powered learning for Indian students. Karnataka SSLC is open now, and more courses are coming soon.",
     intro:
-      "SimpleLecture is an online coaching platform offering live interactive classes, HD recorded video lectures, full mock tests and a 24×7 AI tutor for CBSE, ICSE, JEE Main, JEE Advanced, NEET and foundation students. Designed for Indian learners, with Hindi and English options.",
+      "SimpleLecture is an AI-powered online coaching platform for Indian students. The Karnataka SSLC course is open for enrolment now. Courses for CBSE, JEE and NEET are coming soon, and their fees will be listed on the pricing page when they open.",
     features: [
-      { title: "Live + Recorded", body: "Attend live classes or watch recorded video lectures any time." },
-      { title: "AI Doubt Solver", body: "24×7 AI tutor for instant doubt clearing across subjects." },
-      { title: "Mock Tests & DPPs", body: "Full-length mock tests and daily practice problems with analytics." },
-      { title: "Clear Pricing", body: "Visit each course page for current fees and payment options." },
+      { title: "Karnataka SSLC: Open Now", body: "The SSLC Karnataka course is available for enrolment today." },
+      { title: "More Courses Coming Soon", body: "CBSE, JEE and NEET courses are being prepared." },
+      { title: "Clear Pricing", body: "Course fees, with GST shown, are on the pricing page." },
     ],
     whyUs: [
-      "Courses for CBSE, JEE, NEET and foundation students",
-      "Hindi + English medium",
-      "Free demo class",
-      "24×7 AI tutor for doubts",
+      "Karnataka SSLC open for enrolment now",
+      "CBSE, JEE and NEET courses coming soon",
     ],
     faqs: [
       {
-        q: "Which is the best online coaching platform in India?",
-        a: "SimpleLecture is an online coaching platform in India that combines live classes, recorded lectures, AI doubt support and a course library for JEE, NEET and CBSE.",
+        q: "Which courses are open for enrolment now?",
+        a: "The Karnataka SSLC course. Other courses are listed on the pricing page as coming soon.",
       },
     ],
-    ctaText: "Explore All Courses",
+    ctaCourseSlug: "class-10-sslc-karnataka",
+    ctaText: "View Karnataka SSLC course",
     relatedLinks: [
-      { label: "JEE Main 2026 Online Coaching", href: "/learn/jee-main-2026-online-coaching/" },
-      { label: "NEET 2026 Online Coaching", href: "/learn/neet-2026-online-coaching/" },
-      { label: "Physics Online Classes", href: "/learn/physics-online-classes/" },
+      { label: "Course prices", href: "/pricing/" },
+      { label: "JEE Main 2027 Online Coaching", href: "/learn/jee-main-online-coaching/" },
+      { label: "NEET 2027 Online Coaching", href: "/learn/neet-2027-online-coaching/" },
     ],
   },
 ];

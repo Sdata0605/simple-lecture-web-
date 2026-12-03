@@ -91,13 +91,16 @@ RewriteCond %{REQUEST_FILENAME} -d
 RewriteCond %{REQUEST_FILENAME}/index.html -f
 RewriteRule ^(.*)$ $1/index.html [L]
 
+# Old NEET 2026 landing URL: permanent redirect to the 2027 page.
+RewriteRule ^learn/neet-2026-online-coaching/?$ /learn/neet-2027-online-coaching/ [R=301,L]
+
 # /learn/:slug landing pages: only the slugs in src/lib/seo/landingPages.ts exist.
 # Any other /learn/ slug gets a real 404 status (the SPA would return 200 with
 # the homepage <meta robots>). Keep this list in sync with landingPages.ts.
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
 RewriteCond %{REQUEST_URI} ^/learn/
-RewriteCond %{REQUEST_URI} !^/learn/(jee-main-online-coaching|neet-2026-online-coaching|class-12-physics-online-classes|class-11-physics-online-classes|physics-online-classes|online-coaching-india)(/|$|%|\?) [NC]
+RewriteCond %{REQUEST_URI} !^/learn/(jee-main-online-coaching|neet-2027-online-coaching|class-12-physics-online-classes|class-11-physics-online-classes|physics-online-classes|online-coaching-india)(/|$|%|\?) [NC]
 RewriteRule . - [R=404,L]
 
 # Unknown paths: real file/dir missing AND not a known SPA route → 404.

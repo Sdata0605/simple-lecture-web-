@@ -46,7 +46,7 @@ const STATIC_PAGES: { path: string; lastmod: string }[] = [
 // The edge function cannot import from the frontend, so keep this list in sync by hand.
 const LANDING_SLUGS = [
   "jee-main-online-coaching",
-  "neet-2026-online-coaching",
+  "neet-2027-online-coaching",
   "class-12-physics-online-classes",
   "class-11-physics-online-classes",
   "physics-online-classes",

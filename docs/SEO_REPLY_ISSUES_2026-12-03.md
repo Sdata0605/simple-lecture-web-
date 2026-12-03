@@ -146,7 +146,7 @@ Owners: **dev team**, **content writer**, **business owner**, **marketing**.
   - Affected: `llms.txt`
   - Fix: Describe only the live courses that are currently offered. Remove the NEET/JEE live-class wording until those courses launch.
   - Owner: content writer
-  - Status: Partly fixed (on main). llms.txt describes only the live SSLC course (confirmed in the live DB). JEE/NEET landing pages still promise live classes; owner decision.
+  - Status: Completed in code (on main). llms.txt describes only the live SSLC course (confirmed in the live DB). The six /learn/ landing pages are now coming-soon copy with a test that blocks live, demo, 2026 and medium claims.
 
 ## MEDIUM — sitemap, performance, Kannada
 
@@ -192,7 +192,7 @@ Owners: **dev team**, **content writer**, **business owner**, **marketing**.
   - Affected: `/learn/neet-2026-online-coaching/` and the other NEET/JEE pages
   - Fix: Update the NEET/JEE pages to the 2027 cycle, or add noindex to them until those courses launch.
   - Owner: content writer
-  - Status: Open
+  - Status: Completed in code (on main). NEET page is now /learn/neet-2027-online-coaching with a 301 from the old 2026 URL; all coming-soon copy uses 2027. Sitemap change needs a deploy.
 
 - [ ] **L2. Google Search Console and Bing Webmaster Tools not verified; sitemap index not submitted**
   - Affected: both search consoles; sitemap index

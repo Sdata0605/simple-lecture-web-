@@ -85,7 +85,11 @@ const SeoLanding = () => {
                 {config.heroSubtitle}
               </p>
               <div className="flex flex-wrap gap-3 justify-center">
-                {config.ctaCourseSlug ? (
+                {config.comingSoon ? (
+                  <Button size="lg" asChild>
+                    <Link to="/contact/">{config.ctaText || "Get notified when it opens"} <ArrowRight className="ml-2 w-4 h-4" /></Link>
+                  </Button>
+                ) : config.ctaCourseSlug ? (
                   <Button size="lg" asChild>
                     <Link to={`/course/${config.ctaCourseSlug}/`}>
                       {config.ctaText || "Start Learning"} <ArrowRight className="ml-2 w-4 h-4" />
@@ -96,9 +100,6 @@ const SeoLanding = () => {
                     <Link to="/programs/">{config.ctaText || "Browse Courses"} <ArrowRight className="ml-2 w-4 h-4" /></Link>
                   </Button>
                 )}
-                <Button size="lg" variant="outline" asChild>
-                  <Link to="/contact/">Book Free Demo</Link>
-                </Button>
               </div>
             </div>
           </div>
@@ -176,7 +177,11 @@ const SeoLanding = () => {
               Join students already learning on SimpleLecture.
             </p>
             <div className="flex flex-wrap gap-3 justify-center">
-              {config.ctaCourseSlug ? (
+              {config.comingSoon ? (
+                <Button size="lg" asChild>
+                  <Link to="/contact/">{config.ctaText || "Get notified when it opens"}</Link>
+                </Button>
+              ) : config.ctaCourseSlug ? (
                 <Button size="lg" asChild>
                   <Link to={`/course/${config.ctaCourseSlug}/`}>
                     {config.ctaText || "Start Learning"}
@@ -187,9 +192,11 @@ const SeoLanding = () => {
                   <Link to="/programs/">Browse All Courses</Link>
                 </Button>
               )}
-              <Button size="lg" variant="outline" asChild>
-                <Link to="/auth?tab=signup">Create Free Account</Link>
-              </Button>
+              {!config.comingSoon && (
+                <Button size="lg" variant="outline" asChild>
+                  <Link to="/auth?tab=signup">Create Free Account</Link>
+                </Button>
+              )}
             </div>
           </div>
         </section>
