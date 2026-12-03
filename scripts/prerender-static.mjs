@@ -111,7 +111,7 @@ const ROUTES = [
       "Frequently Asked Questions",
     ],
     lead:
-      "AI-powered learning platform for SSLC, PUC, NEET, JEE and skill development. 24/7 AI tutors, mastery-based learning, ₹2,950/year.",
+      "AI-powered learning platform for SSLC, PUC, NEET, JEE and skill development. 24/7 AI tutors, mastery-based learning, affordable per-course prices.",
     jsonLd: [
       {
         "@context": "https://schema.org",
@@ -531,6 +531,7 @@ async function buildDynamicRoutes() {
         ...(ogImage ? { ogImage } : {}),
         canonical,
         h1: `${c.name} — Online Coaching`,
+        h2s: ["About this course"],
         lead: truncate(baseDesc, 240),
         jsonLd: [
           {
@@ -602,6 +603,8 @@ async function buildDynamicRoutes() {
     const posts = await sbFetch(
       "blog_posts?select=slug,title,meta_description,featured_image_url,created_at&status=eq.published&limit=5000"
     );
+    const blogListing = ROUTES.find((r) => r.path === "/blog");
+    if (blogListing) blogListing.h2s = posts.map((p) => p.title).filter(Boolean);
     for (const p of posts) {
       if (!p.slug) continue;
       const desc = truncate(p.meta_description || p.title, 158);

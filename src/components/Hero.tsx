@@ -9,6 +9,9 @@ import { openAskAI } from "@/lib/askAIStore";
 
 // Hero image is imported statically and rendered eagerly with fetchpriority high
 import heroBoardExams from "@/assets/hero-board-exams.webp";
+import heroBoardExams640 from "@/assets/hero-board-exams-640.webp";
+import heroBoardExams960 from "@/assets/hero-board-exams-960.webp";
+import heroBoardExams1280 from "@/assets/hero-board-exams-1280.webp";
 
 // Single static hero content (previously the first of three rotating slides)
 const heroContent = {
@@ -35,10 +38,9 @@ export const Hero = (_props: HeroProps) => {
     <section className="relative min-h-[80vh] md:min-h-[90vh] lg:min-h-screen flex items-center overflow-clip pb-8">
       {/* Background Image with Enhanced Overlays */}
       <div className="absolute inset-0">
-        {/* Only one source file exists (1600w). Add smaller webp variants to srcSet once they are generated. */}
         <img
           src={heroBoardExams}
-          srcSet={`${heroBoardExams} 1600w`}
+          srcSet={`${heroBoardExams640} 640w, ${heroBoardExams960} 960w, ${heroBoardExams1280} 1280w, ${heroBoardExams} 1600w`}
           sizes="100vw"
           alt={heroContent.title}
           width={1920}

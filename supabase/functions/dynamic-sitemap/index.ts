@@ -156,17 +156,17 @@ async function buildUrlset(supabase: ReturnType<typeof createClient>, part: Part
       const courses = await fetchAll((from, to) =>
         supabase
           .from("courses")
-          .select("slug, is_coming_soon, restricted_to_user_id")
+          .select("slug, is_coming_soon, restricted_to_user_id, updated_at")
           .eq("is_active", true)
           .order("sequence_order", { ascending: true })
           .order("id", { ascending: true })
           .range(from, to)
       );
-      // courses has no updated_at column (only created_at), so lastmod is omitted.
+      // lastmod uses courses.updated_at (kept current by a trigger; see migration 20261203120000).
       // Coming Soon courses (is_coming_soon = true) have no public course page to index.
       urls = courses
         .filter((c) => c.slug && !c.is_coming_soon && !c.restricted_to_user_id) // restricted courses are private
-        .map((c) => url(`${BASE_URL}/course/${c.slug}`, null));
+        .map((c) => url(`${BASE_URL}/course/${c.slug}`, dateOnly(c.updated_at)));
       break;
     }
     case "subjects": {
