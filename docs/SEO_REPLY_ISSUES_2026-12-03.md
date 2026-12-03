@@ -255,10 +255,15 @@ These are problems in the reply document, not on the website. Marketing (the rep
 
 ## Totals
 
-| Category | Count |
-|---|---|
-| Open | 20 |
-| Completed in code (not yet live) | 2 |
-| Needs owner input | 8 |
-| Done per the reply | 6 |
-| Needs internal check | 5 |
+Updated after the completion passes (see the Status lines above for the detail).
+
+| Category | Count | Items |
+|---|---|---|
+| Completed in code (on main; live once the frontend and .htaccess are deployed) | 17 | H1, H2, H3, H4, H5, H6, H7, H8, M1, M2, M4, M5, M6, M9, M10, M13, L1 |
+| Completed and live | 1 | M11 (courses lastmod deployed; static-page lastmod in the function) |
+| Partly done, needs a deploy and a decision | 1 | H9 (gate function deployed; .htaccess not yet on the server) |
+| Open | 1 | M16 (blocked until the Kannada page is live) |
+| Needs owner input | 8 | M3, M7, M8, M15, L2, L3, L4, L5 |
+| Measured or closed, no code change | 2 | M12, M14 |
+| Needs internal check | 5 | Notify-me emails, PYQ DB rule, parent reports, enroll prices, build status |
+| Reply-document issues | 3 | Section 7 duplicate, count table, section numbering |
