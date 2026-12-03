@@ -2,9 +2,9 @@
 // wa.me opens the chat in the WhatsApp app on a phone and in WhatsApp Web on a laptop.
 // The message is prefilled in the text box; the user only taps send.
 
-// TESTING NUMBER. Replace with the real support number before launch.
+// Support number for course inquiries (91 + 9087427477).
 // Country code + number, digits only (India: 91 + 10-digit number).
-export const SUPPORT_WHATSAPP_NUMBER = "917038997834";
+export const SUPPORT_WHATSAPP_NUMBER = "919087427477";
 
 export function buildWhatsAppInquiryUrl(courseName: string, number: string = SUPPORT_WHATSAPP_NUMBER): string {
   const name = courseName.trim() || "your";
