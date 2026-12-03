@@ -35,6 +35,7 @@ import { SmartHeader } from "@/components/SmartHeader";
 import { Footer } from "@/components/Footer";
 import { FreePreviewCard } from "@/components/course/FreePreviewCard";
 import { NotifyMeButton } from "@/components/course/NotifyMeButton";
+import { WhatsAppInquiryButton } from "@/components/course/WhatsAppInquiryButton";
 import { useCourseFreeAccess } from "@/hooks/useCourseFreeAccess";
 import { lazyWithRetry } from "@/lib/lazyWithRetry";
 
@@ -746,6 +747,9 @@ const ProgramDetail = () => {
                       </Link>
                     </Button>
                   )}
+                  <div className="mt-3">
+                    <WhatsAppInquiryButton courseName={course.name} size="sm" variant="secondary" />
+                  </div>
                 </div>
               </div>
 
@@ -939,6 +943,9 @@ const ProgramDetail = () => {
                       </Button>
                     </>
                   )}
+                  <div className="mt-3">
+                    <WhatsAppInquiryButton courseName={course.name} size="lg" className="w-full text-lg" />
+                  </div>
                 </CardContent>
               </Card>
 
@@ -1033,6 +1040,9 @@ const ProgramDetail = () => {
                 </Link>
               </Button>
             )}
+            <div className="mt-4 flex justify-center">
+              <WhatsAppInquiryButton courseName={course.name} size="lg" variant="secondary" className="text-lg px-8" />
+            </div>
           </div>
         </section>
       </main>
