@@ -54,6 +54,10 @@ describe("landing page copy", () => {
         }
       });
 
+      it("points Notify me at its course page, or at the course list", () => {
+        expect(p.notifyCourseSlug ?? "/programs/").toMatch(/^[a-z0-9-]+$|^\/programs\/$/);
+      });
+
       it("does not point at a purchase course", () => {
         expect(p.ctaCourseSlug).toBeUndefined();
       });

@@ -18,6 +18,8 @@ import { LANDING_PAGE_MAP } from "@/lib/seo/landingPages";
 const SeoLanding = () => {
   const { slug } = useParams<{ slug: string }>();
   const config = slug ? LANDING_PAGE_MAP[slug] : undefined;
+  // Coming-soon pages send visitors to their course page, where the Notify me button is.
+  const notifyHref = config?.notifyCourseSlug ? `/course/${config.notifyCourseSlug}/` : "/programs/";
 
   if (!config) {
     return <NotFound />;
@@ -87,7 +89,7 @@ const SeoLanding = () => {
               <div className="flex flex-wrap gap-3 justify-center">
                 {config.comingSoon ? (
                   <Button size="lg" asChild>
-                    <Link to="/contact/">{config.ctaText || "Get notified when it opens"} <ArrowRight className="ml-2 w-4 h-4" /></Link>
+                    <Link to={notifyHref}>{config.ctaText || "Get notified when it opens"} <ArrowRight className="ml-2 w-4 h-4" /></Link>
                   </Button>
                 ) : config.ctaCourseSlug ? (
                   <Button size="lg" asChild>
@@ -179,7 +181,7 @@ const SeoLanding = () => {
             <div className="flex flex-wrap gap-3 justify-center">
               {config.comingSoon ? (
                 <Button size="lg" asChild>
-                  <Link to="/contact/">{config.ctaText || "Get notified when it opens"}</Link>
+                  <Link to={notifyHref}>{config.ctaText || "Get notified when it opens"}</Link>
                 </Button>
               ) : config.ctaCourseSlug ? (
                 <Button size="lg" asChild>

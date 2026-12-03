@@ -15,6 +15,7 @@ export interface LandingFAQ {
 export interface LandingPageConfig {
   slug: string; // path under /learn, e.g. "jee-main-online-coaching"
   comingSoon: boolean; // true = show notify CTA, no purchase or demo buttons
+  notifyCourseSlug?: string; // DB course whose page has the Notify me button
   h1: string;
   title: string; // <60 chars for <title>
   description: string; // <160 chars for meta
@@ -33,6 +34,7 @@ export const LANDING_PAGES: LandingPageConfig[] = [
   {
     slug: "jee-main-online-coaching",
     comingSoon: true,
+    notifyCourseSlug: "jee-neet",
     h1: "JEE Main 2027 Online Coaching: Coming Soon",
     title: "JEE Main 2027 Online Course | Coming Soon | SimpleLecture",
     description:
@@ -77,6 +79,7 @@ export const LANDING_PAGES: LandingPageConfig[] = [
   {
     slug: "neet-2027-online-coaching",
     comingSoon: true,
+    notifyCourseSlug: "jee-neet",
     h1: "NEET 2027 Online Coaching: Coming Soon",
     title: "NEET 2027 Online Course | Coming Soon | SimpleLecture",
     description:
@@ -121,6 +124,7 @@ export const LANDING_PAGES: LandingPageConfig[] = [
   {
     slug: "class-12-physics-online-classes",
     comingSoon: true,
+    notifyCourseSlug: "cbse-class-12",
     h1: "Class 12 Physics Online Course: Coming Soon",
     title: "Class 12 Physics Online Course | Coming Soon | SimpleLecture",
     description:
@@ -157,6 +161,7 @@ export const LANDING_PAGES: LandingPageConfig[] = [
   {
     slug: "class-11-physics-online-classes",
     comingSoon: true,
+    notifyCourseSlug: "cbse-class-11",
     h1: "Class 11 Physics Online Course: Coming Soon",
     title: "Class 11 Physics Online Course | Coming Soon | SimpleLecture",
     description:
