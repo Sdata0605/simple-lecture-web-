@@ -27,7 +27,7 @@ export const Footer = () => {
             <div className="space-y-3 pt-4">
               <div className="flex items-center gap-3 text-sm">
                 <Phone className="w-4 h-4 text-primary" />
-                <a href="tel:+919900065021" className="hover:text-primary">+91 99000 65021</a>
+                <a href="tel:+917353021234" className="hover:text-primary">+91 73530 21234</a>
               </div>
               <div className="flex items-center gap-3 text-sm">
                 <Mail className="w-4 h-4 text-primary" />

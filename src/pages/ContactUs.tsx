@@ -61,7 +61,7 @@ const ContactUs = () => {
             {
               "@type": "ContactPoint",
               "contactType": "Customer Service",
-              "telephone": "+919900065021",
+              "telephone": "+917353021234",
               "email": "contact@simplelecture.com",
               "availableLanguage": ["English", "Hindi", "Kannada"],
               "areaServed": "IN",
@@ -129,10 +129,10 @@ const ContactUs = () => {
                   </CardHeader>
                   <CardContent>
                     <a 
-                      href="tel:+919900065021"
+                      href="tel:+917353021234"
                       className="text-primary hover:underline font-medium"
                     >
-                      +91 99000 65021
+                      +91 73530 21234
                     </a>
                   </CardContent>
                 </Card>
