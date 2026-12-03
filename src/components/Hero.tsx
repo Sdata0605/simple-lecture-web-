@@ -35,8 +35,11 @@ export const Hero = (_props: HeroProps) => {
     <section className="relative min-h-[80vh] md:min-h-[90vh] lg:min-h-screen flex items-center overflow-clip pb-8">
       {/* Background Image with Enhanced Overlays */}
       <div className="absolute inset-0">
+        {/* Only one source file exists (1600w). Add smaller webp variants to srcSet once they are generated. */}
         <img
           src={heroBoardExams}
+          srcSet={`${heroBoardExams} 1600w`}
+          sizes="100vw"
           alt={heroContent.title}
           width={1920}
           height={1080}

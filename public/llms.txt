@@ -1,6 +1,6 @@
 # SimpleLecture
 
-> India's AI-powered online learning platform. Live classes, recorded lectures, mock tests and a 24/7 AI doubt solver for NEET, JEE, CBSE, SSLC and PUC (source: SEO description in src/pages/Index.tsx).
+> India's AI-powered online learning platform with recorded lectures, mock tests and a 24/7 AI doubt solver. Live course: SSLC board exam preparation (Karnataka), with AI tutoring in Kannada, Hindi and English.
 
 Main website: https://simplelecture.com
 Sitemap index: https://simplelecture.com/sitemap.xml
@@ -13,8 +13,6 @@ Sitemap index: https://simplelecture.com/sitemap.xml
 
 ## Exam preparation landing pages
 
-- [JEE Main online coaching](https://simplelecture.com/learn/jee-main-online-coaching/)
-- [NEET 2026 online coaching](https://simplelecture.com/learn/neet-2026-online-coaching/)
 - [Class 12 physics online classes](https://simplelecture.com/learn/class-12-physics-online-classes/)
 - [Class 11 physics online classes](https://simplelecture.com/learn/class-11-physics-online-classes/)
 - [Physics online classes](https://simplelecture.com/learn/physics-online-classes/)
