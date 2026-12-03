@@ -42,25 +42,25 @@ Owners: **dev team**, **content writer**, **business owner**, **marketing**.
   - Affected: `/programs/cbse/cbse-10th/`, `/programs/board-exams-sslc/karnataka-sslc/`, and the four `/tools/` pages
   - Fix: These pages serve the homepage shell with canonical `/`. Prerender each one with its own title, meta description and self-referencing canonical URL.
   - Owner: dev team
-  - Status: Open
+  - Status: Partly fixed in code (on main). Programs routes and the percentage calculator are prerendered with own title/canonical. Other "tools" pages do not exist as public routes (owner to confirm the list).
 
 - [ ] **H4. No server HTML page has an H2 (audit T25)**
   - Affected: homepage, courses, blog, tools
   - Fix: Make sure the prerendered HTML for each page includes H2 headings that match the visible content. The heading wording may need input from the content writer.
   - Owner: dev team (heading copy: content writer)
-  - Status: Open
+  - Status: Partly fixed in code (on main). H2s added to home, programs and calculator. Course-level and blog pages have no H2 yet (blog needs a decision).
 
 - [ ] **H5. SSLC course server title shows the brand twice**
   - Affected: SSLC Karnataka course page (server HTML `<title>`)
   - Fix: The title currently reads "Class 10 SSLC Karnataka Course | SimpleLecture | SimpleLecture". Remove the duplicate brand suffix so the brand appears once.
   - Owner: dev team
-  - Status: Open
+  - Status: Fixed in code (on main). Built title is now "Class 10 SSLC Karnataka Course | SimpleLecture". The DB seo_title still contains the brand.
 
 - [ ] **H6. `/forum/` and `/explore/*` say index,follow in server HTML but noindex,nofollow when rendered**
   - Affected: `/forum/`, `/explore/*`
   - Fix: Add `noindex,nofollow` to the prerendered server HTML as well, so crawlers see it before any JavaScript runs.
   - Owner: dev team
-  - Status: Open
+  - Status: Fixed in code (on main). /forum/ and /explore/* prerendered with noindex, nofollow. Live check pending.
 
 ## HIGH PRIORITY — duplicate head tags
 
@@ -68,13 +68,13 @@ Owners: **dev team**, **content writer**, **business owner**, **marketing**.
   - Affected: homepage, course, blog, forum and tools pages; static tags in `index.html`
   - Fix: Remove the static meta description and `og:title` from `index.html`, or let Helmet replace them. Check the rendered HTML for exactly one of each tag.
   - Owner: dev team
-  - Status: Open
+  - Status: Fixed in code (on main). One description, one og:title per page (checked in built HTML and live DOM).
 
 - [ ] **H8. Meta keywords still present (audit T15)**
   - Affected: homepage, course pages, subject pages
   - Fix: Remove the meta keywords tag from all of these pages. Search engines ignore it, so it only adds stale markup.
   - Owner: dev team
-  - Status: Open
+  - Status: Fixed in code (on main). No meta keywords in any built page.
 
 ## HIGH PRIORITY — soft 404
 
@@ -82,7 +82,7 @@ Owners: **dev team**, **content writer**, **business owner**, **marketing**.
   - Affected: e.g. `/blog/does-not-exist-xyz/`
   - Fix: For any blog slug that is not a known post, return HTTP 404 with a noindex page instead of the homepage shell with 200.
   - Owner: dev team
-  - Status: Open
+  - Status: Partly fixed (on branch fix/seo-batch and on main): unknown blog slugs show a noindex not-found page, still HTTP 200. True 404 needs a server rule or edge function. Owner decision.
 
 ## MEDIUM — blog
 
@@ -90,13 +90,13 @@ Owners: **dev team**, **content writer**, **business owner**, **marketing**.
   - Affected: e.g. `/blog/ace-your-10th-boards-sslc-karnataka-with-simplelecture-mmlqbvy8/`
   - Fix: Move each post to a clean URL (e.g. `/blog/karnataka-sslc-study-plan/`). 301 the suffixed URL to the new one and update the redirect map so old posts redirect in one hop, with no chains.
   - Owner: dev team (slugs approved by content writer)
-  - Status: Open
+  - Status: Needs decision: needs database slug renames and redirect rule changes; content writer must approve new slugs.
 
 - [ ] **M2. D.Pharmacy posts redirect to a GPAT entrance post**
   - Affected: D.Pharmacy blog posts that currently redirect to the GPAT post (different audience)
   - Fix: Keep one D.Pharmacy post, or redirect them to `/course/d-pharmacy/`. Redirecting the five closed topics to `/blog/` is acceptable.
   - Owner: content writer
-  - Status: Open
+  - Status: Needs decision (content owner): redirect/keep choice for D.Pharmacy posts. Current rules are in public/.htaccess.
 
 - [ ] **M3. Blog bylines say "By SimpleLecture"**
   - Affected: all blog posts
@@ -110,19 +110,19 @@ Owners: **dev team**, **content writer**, **business owner**, **marketing**.
   - Affected: Organization JSON-LD (site-wide)
   - Fix: Drop the LocalBusiness type and use Organization.
   - Owner: dev team
-  - Status: Open
+  - Status: Fixed in code (on main). Homepage is Organization. Nested course provider objects still EducationalOrganization; owner to confirm.
 
 - [ ] **M5. Organization description still includes a price**
   - Affected: Organization description (source: `src/pages/Index.tsx`)
   - Fix: Remove "Courses starting at ₹ 2,950/year" from the description.
   - Owner: dev team
-  - Status: Open
+  - Status: Partly fixed (on main). Schema description no longer has the price. Visible homepage lead still says "₹2,950/year": owner decision.
 
 - [ ] **M6. GSTIN is in vatID, and the founding date is unconfirmed**
   - Affected: Organization JSON-LD
   - Fix: Move the GSTIN from `vatID` to `taxID`. The business owner must confirm the founding date before it is published.
   - Owner: dev team (schema); business owner (founding date)
-  - Status: Open
+  - Status: Fixed in code (on main). GSTIN is now taxID. Founding date untouched.
 
 - [ ] **M7. Phone number must be confirmed before publishing**
   - Affected: Organization schema, contact info and llms.txt; every page that shows the phone number
@@ -140,13 +140,13 @@ Owners: **dev team**, **content writer**, **business owner**, **marketing**.
   - Affected: `llms.txt`, text "(source: SEO description in src/pages/Index.tsx)"
   - Fix: Remove the internal source note from the file.
   - Owner: dev team
-  - Status: Open
+  - Status: Fixed in code (on main). Internal source note removed from llms.txt.
 
 - [ ] **M10. llms.txt describes NEET/JEE live classes**
   - Affected: `llms.txt`
   - Fix: Describe only the live courses that are currently offered. Remove the NEET/JEE live-class wording until those courses launch.
   - Owner: content writer
-  - Status: Open
+  - Status: Partly fixed (on main). llms.txt describes only the SSLC course. Live-course list needs owner confirmation; landing-page copy still promises live classes.
 
 ## MEDIUM — sitemap, performance, Kannada
 
@@ -154,25 +154,25 @@ Owners: **dev team**, **content writer**, **business owner**, **marketing**.
   - Affected: sitemap pages part and courses part
   - Fix: Add a `<lastmod>` value to each URL, taken from the real last-change date of the content. Do not stamp every URL with the build date.
   - Owner: dev team
-  - Status: Open
+  - Status: Not fixed: no real change-date column for courses or static pages. Needs schema or content-date decision.
 
 - [ ] **M12. Working free tools are missing from the sitemap**
   - Affected: the three working free tools under `/tools/`. The percentage calculator is currently the only one in the sitemap; this item merges that note.
   - Fix: Once the tool pages are prerendered (see H3), add all three to the sitemap with lastmod values.
   - Owner: dev team
-  - Status: Open
+  - Status: Nothing to add: the only public tool in the sitemap is already listed; the repo has no other public tool route.
 
 - [ ] **M13. Hero image needs srcset and sizes**
   - Affected: homepage hero image
   - Fix: Add a `srcset` with several widths and a `sizes` attribute so mobile devices download a smaller file. Keep the current eager loading and high fetch priority.
   - Owner: dev team
-  - Status: Open
+  - Status: Partly fixed (on main): sizes and srcset added, but only one 1600px source exists. Needs 640/960/1280px variants.
 
 - [ ] **M14. Icon size and JS total (231 KB) not re-measured**
   - Affected: icon assets; main JavaScript bundle (231 KB as reported)
   - Fix: Measure the icon file sizes and the total JavaScript transfer size on the production build, then record the new figures on this item.
   - Owner: dev team
-  - Status: Open
+  - Status: Measured: entry JS 226 KB gzipped; favicon.png 97 KB gzipped (candidate for resizing).
 
 - [ ] **M15. Ask AI Kannada answer contradicts the Kannada plans**
   - Affected: Ask AI answer text that says "Kannada is not provided"
