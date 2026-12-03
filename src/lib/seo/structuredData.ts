@@ -6,7 +6,7 @@ export const ORGANIZATION_ID = "https://simplelecture.com/#org";
 
 export const generateOrganizationSchema = () => ({
   "@context": "https://schema.org",
-  "@type": "EducationalOrganization",
+  "@type": "Organization",
   "@id": ORGANIZATION_ID,
   "name": "SimpleLecture",
   "description": "AI-powered learning platform for board exams, entrance tests, and skill development. Affordable per-course prices.",
@@ -17,7 +17,7 @@ export const generateOrganizationSchema = () => ({
   "legalName": "Krupa Knowledge Store Pvt Ltd (OPC)",
   "telephone": "+919900065021",
   "email": "contact@simplelecture.com",
-  "vatID": "29AAFCK7824C1ZH",
+  "taxID": "29AAFCK7824C1ZH",
   "address": {
     "@type": "PostalAddress",
     "streetAddress": "#201 RJ Manor, 1st Block, Koramangala",

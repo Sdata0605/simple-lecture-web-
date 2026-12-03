@@ -12,7 +12,7 @@
  * What it does:
  *   For each static route below, this script:
  *     1. Creates `dist/<route>/index.html` from the base shell.
- *     2. Rewrites <title>, the meta description / keywords / OG / Twitter
+ *     2. Rewrites <title>, the meta description / OG / Twitter
  *        tags, the canonical link, and injects a JSON-LD block.
  *     3. Drops a small <noscript> body fallback so crawlers without JS still
  *        see a meaningful H1 + paragraph.
@@ -46,8 +46,6 @@ const SHELL_PATH = join(DIST, "index.html");
 const SITE_URL = "https://simplelecture.com";
 const SITE_NAME = "SimpleLecture";
 const DEFAULT_OG = `${SITE_URL}/og-default.png`;
-const DEFAULT_KEYWORDS =
-  "AI tutoring, online learning, NEET, JEE, SSLC, PUC, board exams, entrance exams, India";
 
 // Supabase REST — used at build time to enumerate dynamic routes. Anon key is
 // publishable (also shipped in the client bundle), so embedding it here is safe.
@@ -84,7 +82,6 @@ function truncate(str, n = 155) {
  *   path: string,
  *   title: string,
  *   description: string,
- *   keywords?: string,
  *   ogImage?: string,
  *   ogType?: "website" | "article",
  *   h1: string,
@@ -100,25 +97,24 @@ const ROUTES = [
     title: "AI Learning for Board & Entrance Exams",
     description:
       "India's AI-powered learning platform with AI tutors. Live classes, recorded lectures, mock tests & 24/7 AI doubt solver for NEET, JEE, CBSE, SSLC & PUC.",
-    keywords: DEFAULT_KEYWORDS,
     h1: "AI Learning for Board & Entrance Exams",
     lead:
       "AI-powered learning platform for SSLC, PUC, NEET, JEE and skill development. 24/7 AI tutors, mastery-based learning, ₹2,950/year.",
     jsonLd: [
       {
         "@context": "https://schema.org",
-        "@type": ["EducationalOrganization", "LocalBusiness"],
+        "@type": "Organization",
         name: SITE_NAME,
         url: SITE_URL,
         logo: `${SITE_URL}/logo.png`,
         description:
-          "AI-powered learning platform for board exams, entrance tests, and skill development. Courses starting at ₹2,950/year.",
+          "AI-powered learning platform for board exams, entrance tests, and skill development. Affordable per-course prices.",
         foundingDate: "2024",
         areaServed: "IN",
         legalName: "Krupa Knowledge Store Pvt Ltd (OPC)",
         telephone: "+919900065021",
         email: "contact@simplelecture.com",
-        vatID: "29AAFCK7824C1ZH",
+        taxID: "29AAFCK7824C1ZH",
         sameAs: [
           "https://www.facebook.com/profile.php?id=61588319520885",
           "https://www.youtube.com/@simplelecture",
@@ -151,8 +147,6 @@ const ROUTES = [
     title: "All Programs",
     description:
       "Explore all SimpleLecture programs — SSLC, PUC, NEET, JEE, and skill courses with 24/7 AI tutors. Find the right course for your goal.",
-    keywords:
-      "online courses, SSLC, PUC, NEET, JEE, skill development, all programs",
     h1: "All Programs",
     lead:
       "Browse every SimpleLecture program in one place — board exams, entrance preparation, and skill courses, each with 24/7 AI tutors.",
@@ -162,7 +156,6 @@ const ROUTES = [
     title: "Blog – Educational Insights & Study Tips",
     description:
       "Expert educational insights, study tips, exam strategies and course guides. Stay updated with SimpleLecture's latest learning resources.",
-    keywords: "education blog, study tips, exam preparation, SimpleLecture",
     h1: "SimpleLecture Blog",
     lead:
       "Study tips, exam strategies, and course guides from the SimpleLecture team.",
@@ -347,6 +340,10 @@ function rewriteShell(shell, route) {
   const ogImage = route.ogImage ?? DEFAULT_OG;
 
   let html = shell;
+  // Pages whose SEOHead (react-helmet-async) renders these tags. Helmet only
+  // replaces existing tags that carry data-rh; any other copy stays and the
+  // page ends up with two descriptions / two og:title tags after JS runs.
+  const helmet = setsHelmetCanonical(route.path);
 
   // <title>…</title>
   html = html.replace(
@@ -355,11 +352,7 @@ function rewriteShell(shell, route) {
   );
 
   // meta name="description"
-  html = replaceMeta(html, "name", "description", route.description);
-  // meta name="keywords"
-  if (route.keywords) {
-    html = replaceMeta(html, "name", "keywords", route.keywords);
-  }
+  html = replaceMeta(html, "name", "description", route.description, helmet);
   // canonical link. Pages whose SEOHead always renders a canonical get
   // data-rh: react-helmet-async then replaces this tag with its own canonical
   // instead of adding a second one. Pages without a SEOHead canonical keep the
@@ -367,20 +360,20 @@ function rewriteShell(shell, route) {
   // manage and leave the page with no canonical at all.
   html = html.replace(
     /<link\s+rel="canonical"[^>]*>/i,
-    `<link rel="canonical" href="${escAttr(canonical)}"${setsHelmetCanonical(route.path) ? ' data-rh="true"' : ""} />`
+    `<link rel="canonical" href="${escAttr(canonical)}"${helmet ? ' data-rh="true"' : ""} />`
   );
 
   // OG tags
-  html = replaceMeta(html, "property", "og:title", title);
-  html = replaceMeta(html, "property", "og:description", route.description);
-  html = replaceMeta(html, "property", "og:type", ogType);
-  html = replaceMeta(html, "property", "og:url", canonical);
-  html = replaceMeta(html, "property", "og:image", ogImage);
+  html = replaceMeta(html, "property", "og:title", title, helmet);
+  html = replaceMeta(html, "property", "og:description", route.description, helmet);
+  html = replaceMeta(html, "property", "og:type", ogType, helmet);
+  html = replaceMeta(html, "property", "og:url", canonical, helmet);
+  html = replaceMeta(html, "property", "og:image", ogImage, helmet);
 
   // Twitter tags
-  html = replaceMeta(html, "name", "twitter:title", title);
-  html = replaceMeta(html, "name", "twitter:description", route.description);
-  html = replaceMeta(html, "name", "twitter:image", ogImage);
+  html = replaceMeta(html, "name", "twitter:title", title, helmet);
+  html = replaceMeta(html, "name", "twitter:description", route.description, helmet);
+  html = replaceMeta(html, "name", "twitter:image", ogImage, helmet);
 
   // Append JSON-LD just before </head>. We drop any existing JSON-LD block
   // first so duplicates don't appear (Vite's index.html ships one for the
@@ -426,13 +419,16 @@ function rewriteShell(shell, route) {
   return html;
 }
 
-/** Replace (or insert) a single <meta> tag matching attr=key. */
-function replaceMeta(html, attr, key, value) {
+/**
+ * Replace (or insert) a single <meta> tag matching attr=key. When `helmet` is
+ * true the tag gets data-rh so react-helmet-async replaces it, not duplicates it.
+ */
+function replaceMeta(html, attr, key, value, helmet = false) {
   const re = new RegExp(
     `<meta\\s+${attr}="${key.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\\\$&")}"[^>]*>`,
     "i"
   );
-  const tag = `<meta ${attr}="${key}" content="${escAttr(value)}" />`;
+  const tag = `<meta ${attr}="${key}" content="${escAttr(value)}"${helmet ? ' data-rh="true"' : ""} />`;
   if (re.test(html)) return html.replace(re, tag);
   // Not present in shell → insert before </head>.
   return html.replace(/<\/head>/i, `    ${tag}\n  </head>`);
@@ -447,7 +443,7 @@ async function buildDynamicRoutes() {
   // Courses → /course/:slug
   try {
     const courses = await sbFetch(
-      "courses?select=slug,name,short_description,thumbnail_url,seo_title,seo_description,seo_keywords,og_title,og_description,og_image_url,seo_canonical_url&is_active=eq.true&order=sequence_order.asc&limit=2000"
+      "courses?select=slug,name,short_description,thumbnail_url,seo_title,seo_description,og_title,og_description,og_image_url,seo_canonical_url&is_active=eq.true&order=sequence_order.asc&limit=2000"
     );
     for (const c of courses) {
       if (!c.slug) continue;
@@ -459,9 +455,6 @@ async function buildDynamicRoutes() {
       const title =
         (c.seo_title && String(c.seo_title).trim()) ||
         `${c.name} — Online Coaching & Live Classes`;
-      const keywords =
-        (c.seo_keywords && String(c.seo_keywords).trim()) ||
-        `${c.name}, ${c.name} online coaching, ${c.name} video lectures, ${c.name} mock test, SimpleLecture`;
       // Same rule as ProgramDetail.tsx: always /course/<slug>. The DB
       // seo_canonical_url override is intentionally ignored.
       const canonical = `${SITE_URL}/course/${c.slug}`;
@@ -473,7 +466,6 @@ async function buildDynamicRoutes() {
         path: `/course/${c.slug}`,
         title,
         description: desc,
-        keywords,
         ogType: "website",
         ...(ogImage ? { ogImage } : {}),
         canonical,
@@ -523,7 +515,6 @@ async function buildDynamicRoutes() {
         path: `/subject/${s.slug}`,
         title: `${s.name} Online Classes & Video Lectures`,
         description: truncate(desc, 158),
-        keywords: `${s.name} online classes, ${s.name} video lectures, ${s.name} notes, ${s.name} MCQ, SimpleLecture`,
         h1: `${s.name} Online Classes`,
         lead: desc,
         jsonLd: [
