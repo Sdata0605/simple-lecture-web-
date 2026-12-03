@@ -129,6 +129,7 @@ const PreviewRedirect = () => {
 };
 const MyCourses = lazyWithRetry(() => import("./pages/MyCourses"));
 const Programs = lazyWithRetry(() => import("./pages/Programs"));
+const Pricing = lazyWithRetry(() => import("./pages/Pricing"));
 const ProgramDetail = lazyWithRetry(() => import("./pages/ProgramDetail"));
 const ExploreByGoal = lazyWithRetry(() => import("./pages/ExploreByGoal"));
 const SubjectDetail = lazyWithRetry(() => import("./pages/SubjectDetail"));
@@ -411,6 +412,7 @@ const App = () => (
                 <Route path="/about" element={<AboutUs />} />
                 <Route path="/how-it-works" element={<HowItWorks />} />
                 <Route path="/ask-ai" element={<AskAI />} />
+                <Route path="/pricing" element={<Pricing />} />
                 <Route path="/tools/percentage-calculator" element={<PercentageCalculator />} />
                 <Route path="/educators" element={<Educators />} />
                 <Route path="/support" element={<Support />} />
