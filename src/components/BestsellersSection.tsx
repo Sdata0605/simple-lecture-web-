@@ -88,7 +88,7 @@ export const BestsellersSection = ({ featuredCoursesData }: BestsellersSectionPr
           <div className="space-y-6 text-white">
             <Badge className="bg-white/20 text-white border-white/30 backdrop-blur-sm">
               <Star className="w-4 h-4 mr-2 fill-white" />
-              Top Rated
+              Bestsellers
             </Badge>
             
             <h2 className="text-4xl md:text-5xl font-bold leading-tight">

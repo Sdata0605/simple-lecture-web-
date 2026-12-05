@@ -151,7 +151,7 @@ export function AskAIAssistant(props: AskAIAssistantProps) {
       <Gate
         icon={<Lock size={16} />}
         title="Enroll in a course to start"
-        text="Your personal AI teacher is included with your course. Add your own free Google Gemini keys to use it."
+        text="Your personal AI teacher is included with your course."
         action={{ label: "Browse courses", onClick: () => navigate("/programs/") }}
       />
     );
@@ -161,9 +161,9 @@ export function AskAIAssistant(props: AskAIAssistantProps) {
     body = (
       <Gate
         icon={<Lock size={16} />}
-        title="Add your Gemini key to start"
-        text="Your teacher uses your own free Google Gemini key. Save one in settings, then ask away."
-        action={{ label: "Add your key", onClick: () => setView("settings") }}
+        title="Finish setting up your AI teacher"
+        text="Open teacher settings to finish setup, then ask away."
+        action={{ label: "Open settings", onClick: () => setView("settings") }}
       />
     );
   } else if (subject) {
@@ -211,7 +211,7 @@ export function AskAIAssistant(props: AskAIAssistantProps) {
               type="button"
               className="aa-icon-btn"
               onClick={() => setView("settings")}
-              aria-label="Teacher settings: your Gemini keys, voice and teacher style"
+              aria-label="Teacher settings: your AI teacher keys, voice and teacher style"
               title="Teacher settings"
             >
               <Settings size={17} />

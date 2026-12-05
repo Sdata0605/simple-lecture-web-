@@ -14,6 +14,7 @@ import {
 import { V5Controls } from './V5Controls';
 import { V5KeyPoints } from './V5KeyPoints';
 import './v5-player.css';
+import brandLogo from '@/assets/website-logo.png';
 
 /** Order the player falls back through when the requested language has no merged video. */
 const V5_LANGUAGE_PREFERENCE: V5Language[] = ['english', 'kannada'];
@@ -132,20 +133,6 @@ export function V5Player({
     [presentation, jobId, language],
   );
   const source = sources[sourceIndex] || '';
-
-  // Light, tiled watermark over the video so leaked copies can be traced.
-  // Uses only the first 8 characters of the account id (no name or email).
-  const [watermarkTag, setWatermarkTag] = useState('PREVIEW');
-  useEffect(() => {
-    let cancelled = false;
-    supabase.auth.getUser().then(({ data }) => {
-      const id = data.user?.id;
-      if (!cancelled && id) setWatermarkTag(`ID ${id.slice(0, 8)}`);
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
 
   // A server that never answers raises no error, so move on to the next source if no data
   // arrives within the timeout. Data arriving (progress) counts as the server responding.
@@ -488,38 +475,25 @@ export function V5Player({
           src={source}
         />
 
+        {/* Single small brand mark in the corner of the video. No user id. */}
         <div
           aria-hidden="true"
           style={{
             position: 'absolute',
-            inset: 0,
+            right: 12,
+            bottom: 12,
             pointerEvents: 'none',
-            overflow: 'hidden',
-            display: 'flex',
-            flexWrap: 'wrap',
-            alignContent: 'space-evenly',
-            justifyContent: 'space-evenly',
             zIndex: 1,
+            color: 'rgba(255,255,255,0.35)',
+            fontSize: 20,
+            fontWeight: 600,
+            letterSpacing: '0.04em',
+            textShadow: '0 1px 2px rgba(0,0,0,0.35)',
+            userSelect: 'none',
+            whiteSpace: 'nowrap',
           }}
         >
-          {Array.from({ length: 12 }).map((_, index) => (
-            <span
-              key={index}
-              style={{
-                color: 'rgba(255,255,255,0.15)',
-                fontSize: 'clamp(12px, 1.6vw, 18px)',
-                fontWeight: 600,
-                letterSpacing: '0.08em',
-                textShadow: '0 1px 2px rgba(0,0,0,0.2)',
-                transform: 'rotate(-22deg)',
-                whiteSpace: 'nowrap',
-                padding: '28px 36px',
-                userSelect: 'none',
-              }}
-            >
-              SimpleLecture · {watermarkTag}
-            </span>
-          ))}
+          <img src={brandLogo} alt="SimpleLecture" style={{ height: 28, width: 'auto', display: 'block' }} />
         </div>
 
         <div className="v5-stage__shade" />

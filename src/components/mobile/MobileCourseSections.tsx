@@ -72,10 +72,6 @@ const CourseRow = forwardRef<HTMLDivElement, { courses?: FeaturedCourse[]; title
                       Coming Soon
                     </div>
                   )}
-                  {SHOW_COURSE_STATS && (<div className="absolute bottom-2 left-2 bg-black/60 text-white px-1.5 py-0.5 rounded text-[10px] font-medium flex items-center gap-0.5">
-                    <Star className="h-2.5 w-2.5 fill-yellow-400 text-yellow-400" />
-                    {course.rating?.toFixed(1) || "4.5"}
-                  </div>)}
                 </div>
                 <CardContent className="p-2">
                   <h3 className="font-medium text-foreground text-xs line-clamp-2 leading-tight whitespace-normal">

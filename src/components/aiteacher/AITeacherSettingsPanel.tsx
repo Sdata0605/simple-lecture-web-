@@ -241,7 +241,7 @@ export function AITeacherSettingsPanel({ onClose }: { onClose?: () => void }) {
       {planState === "inactive" && (
         <section className="rounded-2xl border border-amber-300 bg-amber-50/70 p-4 shadow-sm sm:p-5 dark:bg-amber-950/30">
           <p className="text-sm text-amber-950 dark:text-amber-100">
-            Enroll in a course to use your personal AI teacher with your own free Google Gemini keys.
+            Enroll in a course to use your personal AI teacher.
           </p>
         </section>
       )}
@@ -262,13 +262,13 @@ export function AITeacherSettingsPanel({ onClose }: { onClose?: () => void }) {
 
       <Section
         icon={KeyRound}
-        title="Your Gemini keys"
+        title="Your AI teacher keys"
         hint="Add up to 10 keys. If one runs out, the next is used automatically."
       >
         <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
           <span className="font-semibold">{count} of {settings.maxKeys} keys</span>
           <a href={GET_KEY_URL} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 hover:underline">
-            Get a free key <ExternalLink className="h-3.5 w-3.5" />
+            Setup guide <ExternalLink className="h-3.5 w-3.5" />
           </a>
         </div>
 
@@ -354,7 +354,7 @@ export function AITeacherSettingsPanel({ onClose }: { onClose?: () => void }) {
                       type="password"
                       autoComplete="off"
                       spellCheck={false}
-                      placeholder="New Gemini key (AIzaSy...)"
+                      placeholder="New AI teacher key"
                       value={replaceValue}
                       onChange={(e) => setReplaceValue(e.target.value)}
                       className="h-8 font-mono text-xs"
@@ -384,11 +384,11 @@ export function AITeacherSettingsPanel({ onClose }: { onClose?: () => void }) {
           />
           <div className="flex gap-2">
             <Input
-              aria-label="New Gemini key"
+              aria-label="New AI teacher key"
               type={showNewKey ? "text" : "password"}
               autoComplete="off"
               spellCheck={false}
-              placeholder="Paste your Gemini key (AIzaSy...)"
+              placeholder="Paste your AI teacher key"
               value={newKey}
               onChange={(e) => setNewKey(e.target.value)}
               className="h-9 bg-background font-mono text-xs"

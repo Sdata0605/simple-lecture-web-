@@ -11,64 +11,22 @@ interface Testimonial {
   course: string;
 }
 
-const testimonials: Testimonial[] = [
-  {
-    id: "1",
-    name: "Priya Sharma",
-    role: "10th SSLC",
-    rating: 5,
-    text: "I scored 95% in SSLC Science with SimpleLecture's AI tutors. The mastery-based approach ensured I was truly prepared. Best money I ever spent!",
-    course: "10th SSLC Complete",
-  },
-  {
-    id: "2",
-    name: "Rahul Kumar",
-    role: "10th SSLC",
-    rating: 5,
-    text: "The coaching that cost my brother ₹50,000 is here at a fraction of the price. I scored 94% in SSLC boards! The AI-generated MCQs were game-changers.",
-    course: "10th SSLC Complete",
-  },
-  {
-    id: "3",
-    name: "Ananya Reddy",
-    role: "10th SSLC",
-    rating: 5,
-    text: "From struggling with physics to scoring 98% in SSLC boards. The chapter-wise progression and AI tutor made learning so structured. My parents loved the progress reports too!",
-    course: "10th SSLC Complete",
-  },
-  {
-    id: "4",
-    name: "Arjun Patel",
-    role: "10th SSLC",
-    rating: 5,
-    text: "At an affordable price, this is 100x better than my ₹80,000 coaching. AI tutor was available 24/7 for SSLC prep, no traveling, and personalized attention. Highly recommended!",
-    course: "10th SSLC Complete",
-  },
-  {
-    id: "5",
-    name: "Deepika R.",
-    role: "10th SSLC",
-    rating: 5,
-    text: "The AI tutor explains in Kannada which helped me understand Physics better. Scored 90+ for the first time! SimpleLecture made SSLC board exams easy.",
-    course: "10th SSLC Complete",
-  },
-  {
-    id: "6",
-    name: "Vikram Singh",
-    role: "10th SSLC",
-    rating: 5,
-    text: "The adaptive learning path and AI-generated tests were perfect for SSLC board preparation. Building a strong foundation now. SimpleLecture is the future!",
-    course: "10th SSLC Complete",
-  },
-];
+/**
+ * Only add entries here once the student's details are verifiable and they have
+ * given consent to be quoted. Until then the section is hidden (see below).
+ */
+const testimonials: Testimonial[] = [];
 
 export const TestimonialsSection = () => {
+  // Hidden until there are verified, consented testimonials to show.
+  if (testimonials.length === 0) return null;
+
   return (
     <section className="py-20 bg-muted/30 relative overflow-hidden">
       {/* Background Pattern */}
       <div className="absolute top-0 left-0 w-64 h-64 bg-primary/5 rounded-full blur-3xl" />
       <div className="absolute bottom-0 right-0 w-96 h-96 bg-secondary/5 rounded-full blur-3xl" />
-      
+
       <div className="container mx-auto px-4 relative z-10">
         <div className="text-center mb-12">
           <Badge className="mb-4">Success Stories</Badge>
@@ -83,7 +41,7 @@ export const TestimonialsSection = () => {
         {/* Testimonials Grid */}
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
           {testimonials.map((testimonial) => (
-            <Card 
+            <Card
               key={testimonial.id}
               className="relative hover:shadow-hover transition-all duration-300 group overflow-hidden"
             >
@@ -123,16 +81,6 @@ export const TestimonialsSection = () => {
               </CardContent>
             </Card>
           ))}
-        </div>
-
-        {/* Stats Section */}
-        <div className="grid md:grid-cols-2 gap-6 max-w-4xl mx-auto mt-16">
-          <div className="text-center">
-            <div className="text-4xl font-bold bg-gradient-primary bg-clip-text text-transparent mb-2">
-              24/7
-            </div>
-            <p className="text-muted-foreground">AI Support</p>
-          </div>
         </div>
       </div>
     </section>

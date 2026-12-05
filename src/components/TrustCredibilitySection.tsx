@@ -10,7 +10,7 @@ export const TrustCredibilitySection = () => {
     <section className="py-12 bg-muted/30 border-y">
       <div className="container mx-auto px-4 text-center">
         <p className="text-sm font-semibold uppercase tracking-wider text-primary mb-4">
-          Backed by India's Top Educators
+          Built on Official Board Syllabi
         </p>
         <div className="flex flex-wrap items-center justify-center gap-4 md:gap-8 mb-6">
           {badges.map((badge) => {
@@ -24,7 +24,7 @@ export const TrustCredibilitySection = () => {
           })}
         </div>
         <p className="text-muted-foreground text-sm max-w-xl mx-auto">
-          Our AI tutors are trained on curriculum-aligned content reviewed by expert educators from across India. All learning material follows official board syllabi.
+          Our AI tutors and AI-generated lectures are built on curriculum-aligned content. All learning material follows official board syllabi.
         </p>
       </div>
     </section>

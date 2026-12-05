@@ -78,14 +78,6 @@ export const generateCourseSchema = (course: {
     },
     "inLanguage": languageCodes.length > 0 ? languageCodes : ["en"],
     "isAccessibleForFree": !isPaid,
-    ...(course.rating && course.studentCount && {
-      "aggregateRating": {
-        "@type": "AggregateRating",
-        "ratingValue": course.rating,
-        "bestRating": 5,
-        "ratingCount": course.studentCount
-      }
-    }),
     "hasCourseInstance": {
       "@type": "CourseInstance",
       "courseMode": "Online",

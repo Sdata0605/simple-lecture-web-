@@ -53,7 +53,7 @@ export function AITeacherGuideModal({
             </DialogTitle>
           </div>
           <DialogDescription className="text-xs sm:text-sm text-muted-foreground">
-            Everything you need to know about using your 1-to-1 AI Teacher and setting up your Google Gemini API key.
+            Everything you need to know about using your 1-to-1 AI Teacher and setting up your AI teacher access key.
           </DialogDescription>
         </DialogHeader>
 
@@ -165,7 +165,7 @@ export function AITeacherGuideModal({
               <div className="flex items-center justify-between">
                 <h3 className="font-bold text-sm text-foreground flex items-center gap-2">
                   <KeyRound className="h-4 w-4 text-emerald-700" />
-                  How to Get a Free Google Gemini API Key
+                  How to Set Up Your AI Teacher Key
                 </h3>
                 <a
                   href="https://aistudio.google.com/apikey"
@@ -192,7 +192,7 @@ export function AITeacherGuideModal({
                     >
                       aistudio.google.com/apikey
                     </a>{" "}
-                    and sign in with any personal Google / Gmail account (it's 100% free with no credit card required).
+                    and sign in with any personal Google / Gmail account (no credit card required).
                   </span>
                 </div>
 

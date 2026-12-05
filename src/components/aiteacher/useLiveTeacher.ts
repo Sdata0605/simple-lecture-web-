@@ -524,7 +524,7 @@ export function useLiveTeacher({
     if (!failedKeyId || failoverLeftRef.current <= 0) return false;
     failoverLeftRef.current -= 1;
     keyIdRef.current = null;
-    setNotice("Your Gemini key is over its limit or was refused. Switching to your next saved key...");
+    setNotice("Your AI teacher key is over its limit or was refused. Switching to your next saved key...");
     setStatusBoth("idle");
     void keysApi("reportFailure", { id: failedKeyId, error: reason.slice(0, 300) })
       .catch(() => { /* the reconnect still runs */ })

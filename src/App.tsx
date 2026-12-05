@@ -15,7 +15,6 @@ import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { useGoogleAnalytics } from "@/hooks/useGoogleAnalytics";
 import { useFacebookPixel } from "@/hooks/useFacebookPixel";
 import { useVisitorTracking } from "@/hooks/useVisitorTracking";
-import { SocialProofToast } from "@/components/SocialProofToast";
 import { RouteNoIndex } from "@/components/SEO";
 import { ScrollToTop } from "@/components/ScrollToTop";
 import { AIAssistantJobProvider } from "@/contexts/AIAssistantJobContext";
@@ -346,7 +345,6 @@ const App = () => (
             <RouteLogger />
             <VisitorTracker />
             <RouteNoIndex />
-            <SocialProofToast />
             <AIAssistantBackgroundUI />
             <AskAILayer />
             <ErrorBoundary>

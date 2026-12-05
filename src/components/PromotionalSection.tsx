@@ -52,7 +52,7 @@ export const PromotionalSection = () => {
               <div className="w-14 h-14 rounded-full bg-white/20 flex items-center justify-center mx-auto mb-4">
                 <TrendingUp className="w-7 h-7 text-white" />
               </div>
-              <h3 className="text-xl font-bold text-white mb-2">Proven Results</h3>
+              <h3 className="text-xl font-bold text-white mb-2">Expert-Led Content</h3>
               <p className="text-white/80">Students learning with AI tutors and expert-led content</p>
             </div>
           </div>

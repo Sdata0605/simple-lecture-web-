@@ -3,7 +3,7 @@ import { Sheet, SheetClose, SheetContent, SheetHeader, SheetTitle, SheetTrigger 
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { LayoutDashboard, BookOpen, Video, Trophy, MessageSquare, HelpCircle, User, LogOut, Menu, Newspaper, CalendarClock, Grid3X3, FileText, NotebookPen, GraduationCap } from "lucide-react";
+import { LayoutDashboard, BookOpen, MessageSquare, HelpCircle, User, LogOut, Menu, Newspaper, CalendarClock, Grid3X3, FileText, NotebookPen, GraduationCap } from "lucide-react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { queryClient } from "@/lib/queryClient";
 import { useUserProfile } from "@/hooks/useUserProfile";
@@ -19,11 +19,9 @@ const items: MenuItem[] = [
   { label: "Dashboard", icon: LayoutDashboard, to: "/dashboard" },
   { label: "Browse Courses", icon: Grid3X3, to: "/programs/" },
   { label: "My Courses", icon: BookOpen, to: "/my-courses" },
-  { label: "Live Classes", icon: Video, to: "/live" },
   { label: "Time Table", icon: CalendarClock, to: "/timetable" },
   { label: "My Tests", icon: FileText, to: "/my-tests" },
   { label: "My Notes", icon: NotebookPen, to: "/my-notes" },
-  { label: "My Rewards", icon: Trophy, to: "/my-rewards" },
   { label: "Forum", icon: MessageSquare, to: "/forum/" },
   { label: "Blog", icon: Newspaper, to: "/blog/" },
   { label: "Support", icon: HelpCircle, to: "/support/" },

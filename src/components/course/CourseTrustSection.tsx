@@ -17,7 +17,7 @@ export const CourseTrustSection = ({ rating, studentCount }: CourseTrustSectionP
     <section className="py-8 border-y bg-muted/30">
       <div className="text-center space-y-3">
         <p className="text-sm font-semibold uppercase tracking-wider text-primary">
-          Backed by India's Top Educators
+          Built on Official Board Syllabi
         </p>
         <div className="flex flex-wrap items-center justify-center gap-3">
           {badges.map((badge) => {
