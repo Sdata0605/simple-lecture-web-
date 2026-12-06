@@ -18,6 +18,7 @@ import { Brain, Sparkles, CreditCard, Eye, EyeOff, Video, Loader2, CheckCircle2,
 import { VideoSourceConfigCard } from "@/components/admin/settings/VideoSourceConfigCard";
 import { AITeacherSettingsCard } from "@/components/admin/AITeacherSettingsCard";
 import { AITeacherIndexCard } from "@/components/admin/AITeacherIndexCard";
+import { AppReleasesCard } from "@/components/admin/AppReleasesCard";
 import { useToast } from "@/hooks/use-toast";
 
 export default function Settings() {
@@ -853,6 +854,8 @@ export default function Settings() {
       <AITeacherSettingsCard />
 
       <AITeacherIndexCard />
+
+      <AppReleasesCard />
 
       <Card>
         <CardHeader>

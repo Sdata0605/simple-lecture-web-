@@ -216,6 +216,45 @@ export type Database = {
           },
         ]
       }
+      app_releases: {
+        Row: {
+          id: number
+          is_active: boolean
+          is_mandatory: boolean
+          message: string
+          platform: string
+          published_at: string
+          store_url: string | null
+          title: string
+          version_code: number
+          version_name: string
+        }
+        Insert: {
+          id?: number
+          is_active?: boolean
+          is_mandatory?: boolean
+          message?: string
+          platform: string
+          published_at?: string
+          store_url?: string | null
+          title?: string
+          version_code: number
+          version_name: string
+        }
+        Update: {
+          id?: number
+          is_active?: boolean
+          is_mandatory?: boolean
+          message?: string
+          platform?: string
+          published_at?: string
+          store_url?: string | null
+          title?: string
+          version_code?: number
+          version_name?: string
+        }
+        Relationships: []
+      }
       approvals: {
         Row: {
           approved_at: string | null
