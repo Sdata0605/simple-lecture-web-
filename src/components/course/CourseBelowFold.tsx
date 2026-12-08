@@ -20,11 +20,9 @@ interface CourseBelowFoldProps {
 }
 
 const features = [
-  { icon: Play, title: "Live Classes", description: "Interactive sessions with expert instructors" },
   { icon: FileText, title: "Study Materials", description: "Comprehensive notes and resources" },
   { icon: Target, title: "Practice Tests", description: "Regular assessments and mock tests" },
   { icon: HeadphonesIcon, title: "Doubt Support", description: "24/7 AI-powered doubt clearing" },
-  { icon: Award, title: "Certificates", description: "Get certified upon completion" },
   { icon: TrendingUp, title: "Progress Tracking", description: "Monitor your learning journey" },
 ];
 

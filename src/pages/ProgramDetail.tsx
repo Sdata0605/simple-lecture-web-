@@ -3,7 +3,7 @@ import { lazy, Suspense, useState, useMemo, useEffect } from "react";
 import { courseEventPrefix, onceKey, trackEvent } from "@/lib/analytics";
 import { Link, useParams, useNavigate } from "react-router-dom";
 import { goHome } from "@/lib/goHome";
-import { rewriteStorageUrl } from "@/lib/proxyUrl";
+import { rewriteStorageUrl, resizedStorageUrl, scaledStorageUrl } from "@/lib/proxyUrl";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { SEOHead } from "@/components/SEO";
@@ -295,13 +295,15 @@ const ProgramDetail = () => {
   const storageUrl = Array.isArray(ct) ? ct[0]?.storage_url : ct?.storage_url;
   const rawThumbnail = storageUrl || (course.thumbnail_url && !course.thumbnail_url.startsWith("data:") ? course.thumbnail_url : null);
   const bannerThumbnail = rewriteStorageUrl(rawThumbnail);
+  // Page-sized WebP (800px wide) instead of the full original PNG.
+  const bannerImage = scaledStorageUrl(rawThumbnail, 800);
 
   const canonicalCourseUrl = `https://simplelecture.com/course/${course.slug}`;
   const subjectListForMeta = subjects.slice(0, 3).map((s: any) => s.name).join(", ");
   const courseMetaDescription =
     course.short_description?.trim() ||
     `${course.name} — online coaching with live classes, recorded video lectures, AI doubt solver & mock tests${subjectListForMeta ? ` covering ${subjectListForMeta}` : ''}${course.price_inr ? `. Starting at ₹${course.price_inr.toLocaleString()}` : ''}${SHOW_COURSE_STATS && course.student_count ? `. Joined by ${course.student_count.toLocaleString()}+ students.` : '.'} Enroll today.`;
-  const courseSeoTitle = `${course.name} | Online Coaching & Live Classes`;
+  const courseSeoTitle = `${course.name} | Online Course with AI Tutor`;
   const courseKeywords = `${course.name}, ${course.name} online coaching, ${course.name} online classes, ${subjectListForMeta ? subjectListForMeta + ' online classes, ' : ''}online lectures, live classes, mock test series, AI doubt solver, video lectures, online learning India`;
 
   // ============ MOBILE LAYOUT ============
@@ -356,7 +358,7 @@ const ProgramDetail = () => {
             </div>
           ) : bannerThumbnail ? (
             <img
-              src={bannerThumbnail}
+              src={bannerImage!}
               alt={course.name}
               width={640}
               height={360}
@@ -438,7 +440,7 @@ const ProgramDetail = () => {
                         <div className="flex flex-col items-center text-center gap-2">
                           {rewriteStorageUrl(subject.thumbnail_url) ? (
                             <img
-                              src={`${rewriteStorageUrl(subject.thumbnail_url)!}?width=96&height=96&resize=cover&quality=75`}
+                              src={resizedStorageUrl(subject.thumbnail_url, 96, 96)!}
                               alt={subject.name}
                               width={48}
                               height={48}
@@ -769,7 +771,7 @@ const ProgramDetail = () => {
                 <div className="relative rounded-2xl overflow-hidden shadow-2xl border-4 border-white/20 aspect-video bg-gradient-to-br from-primary/20 to-accent/20">
                   <div className="absolute inset-0 bg-gradient-to-tr from-primary/50 to-transparent z-10" />
                   <img
-                    src={bannerThumbnail}
+                    src={bannerImage!}
                     alt={course.name}
                     width={640}
                     height={360}
@@ -819,7 +821,7 @@ const ProgramDetail = () => {
                                 {rewriteStorageUrl(subject.thumbnail_url) ? (
                                   <div className="relative">
                                     <img
-                                      src={rewriteStorageUrl(subject.thumbnail_url)!}
+                                      src={resizedStorageUrl(subject.thumbnail_url, 128, 128)!}
                                       alt={subject.name}
                                       width={64}
                                       height={64}

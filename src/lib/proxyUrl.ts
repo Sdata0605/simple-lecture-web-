@@ -24,3 +24,14 @@ export function resizedStorageUrl(url: string | null | undefined, width: number,
   // (Width alone keeps the original height and stretches the image in the card.)
   return `${base.replace(PUBLIC_OBJECT_PATH, RENDER_IMAGE_PATH)}?width=${width}&height=${height}&resize=cover&quality=75&format=webp`;
 }
+
+/**
+ * Like resizedStorageUrl, but scales to a width only, keeping the image's own aspect ratio.
+ * Use for banners and hero images that are not cropped to a fixed box.
+ */
+export function scaledStorageUrl(url: string | null | undefined, width: number): string | null {
+  const u = rewriteStorageUrl(url);
+  if (!u || !u.includes(PUBLIC_OBJECT_PATH)) return u;
+  const base = u.split("?")[0];
+  return `${base.replace(PUBLIC_OBJECT_PATH, RENDER_IMAGE_PATH)}?width=${width}&quality=75&format=webp`;
+}

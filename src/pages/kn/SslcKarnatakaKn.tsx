@@ -37,7 +37,7 @@ import { OfferBadge, OfferBanner, OfferPrice, AboutTheBatch, type OfferLabels } 
 import { FreePreviewCard } from "@/components/course/FreePreviewCard";
 import { isOfferLive, type BatchInfo } from "@/lib/offers";
 import { extractYouTubeVideoId, getYouTubeEmbedUrl } from "@/utils/videoUtils";
-import { rewriteStorageUrl } from "@/lib/proxyUrl";
+import { rewriteStorageUrl, resizedStorageUrl } from "@/lib/proxyUrl";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useCourseFreeAccess } from "@/hooks/useCourseFreeAccess";
 
@@ -584,7 +584,7 @@ const SslcKarnatakaKn = () => {
                       <div className="flex flex-col items-center text-center gap-2">
                         {rewriteStorageUrl(subject.thumbnail_url) ? (
                           <img
-                            src={`${rewriteStorageUrl(subject.thumbnail_url)!}?width=96&height=96&resize=cover&quality=75`}
+                            src={resizedStorageUrl(subject.thumbnail_url, 96, 96)!}
                             alt={subjectKn(subject.name)}
                             width={48}
                             height={48}
