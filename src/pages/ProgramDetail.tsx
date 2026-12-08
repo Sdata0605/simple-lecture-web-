@@ -80,8 +80,8 @@ const YouTubeFacade = ({ videoId, title, className }: { videoId: string; title: 
         className="w-full h-full object-cover"
         width={480}
         height={360}
-        loading="eager"
-        {...({ fetchpriority: 'high' } as any)}
+        loading="lazy" decoding="async"
+        
       />
       {/* Play button overlay */}
       <div className="absolute inset-0 flex items-center justify-center bg-black/20 group-hover:bg-black/30 transition-colors">
@@ -359,11 +359,13 @@ const ProgramDetail = () => {
           ) : bannerThumbnail ? (
             <img
               src={bannerImage!}
+              loading="lazy"
+              decoding="async"
               alt={course.name}
               width={640}
               height={360}
               className="w-full aspect-video rounded-xl object-cover shadow-md"
-              {...({ fetchpriority: 'high' } as any)}
+              
             />
           ) : null}
         </div>
@@ -772,11 +774,13 @@ const ProgramDetail = () => {
                   <div className="absolute inset-0 bg-gradient-to-tr from-primary/50 to-transparent z-10" />
                   <img
                     src={bannerImage!}
+              loading="lazy"
+              decoding="async"
                     alt={course.name}
                     width={640}
                     height={360}
                     className="w-full h-full object-contain"
-                    {...({ fetchpriority: 'high' } as any)}
+                    
                   />
                   <div className="absolute -bottom-4 -right-4 bg-white text-foreground rounded-xl p-4 shadow-xl z-20">
                     <Sparkles className="h-8 w-8 text-primary" />

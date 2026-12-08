@@ -323,7 +323,7 @@ const YouTubeFacade = ({ videoId, title, className }: { videoId: string; title: 
         className="w-full h-full object-cover"
         width={480}
         height={360}
-        loading="eager"
+        loading="lazy" decoding="async"
       />
       <div className="absolute inset-0 flex items-center justify-center bg-black/20 group-hover:bg-black/30 transition-colors">
         <div className="w-16 h-16 md:w-20 md:h-20 rounded-full bg-red-600 flex items-center justify-center shadow-xl group-hover:scale-110 transition-transform">
@@ -535,7 +535,7 @@ const SslcKarnatakaKn = () => {
               <YouTubeFacade videoId={videoId} title={`${T.courseName} ವೀಡಿಯೊ`} className="w-full h-full" />
             </div>
           ) : bannerThumbnail ? (
-            <img src={bannerThumbnail} alt={T.courseName} width={640} height={360} className="w-full aspect-video rounded-xl object-cover shadow-md" />
+            <img src={bannerThumbnail} alt={T.courseName} width={640} height={360} loading="lazy" decoding="async" className="w-full aspect-video rounded-xl object-cover shadow-md" />
           ) : null}
         </div>
 
@@ -835,7 +835,7 @@ const SslcKarnatakaKn = () => {
               ) : bannerThumbnail ? (
                 <div className="relative rounded-2xl overflow-hidden shadow-2xl border-4 border-white/20 aspect-video bg-gradient-to-br from-primary/20 to-accent/20">
                   <div className="absolute inset-0 bg-gradient-to-tr from-primary/50 to-transparent z-10" />
-                  <img src={bannerThumbnail} alt={T.courseName} width={640} height={360} className="w-full h-full object-contain" />
+                  <img src={bannerThumbnail} alt={T.courseName} width={640} height={360} loading="lazy" decoding="async" className="w-full h-full object-contain" />
                   <div className="absolute -bottom-4 -right-4 bg-white text-foreground rounded-xl p-4 shadow-xl z-20">
                     <Sparkles className="h-8 w-8 text-primary" />
                   </div>
