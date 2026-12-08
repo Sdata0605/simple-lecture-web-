@@ -33,6 +33,8 @@ import { useAdminPopularSubjectsPaginated } from "@/hooks/useAdminPopularSubject
 import { useDeleteSubject } from "@/hooks/useAdminPopularSubjects";
 import { useAdminCategories } from "@/hooks/useAdminCategories";
 import { useAdminCourses } from "@/hooks/useAdminCourses";
+import { useAuth } from "@/contexts/AuthContext";
+import { isLimitedAdminEmail } from "@/lib/limitedAdmin";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -46,6 +48,8 @@ import {
 
 export default function PopularSubjectsList() {
   const navigate = useNavigate();
+  const { user } = useAuth();
+  const isLimitedAdmin = isLimitedAdminEmail(user?.email);
   // Immediate state for responsive input
   const [searchInput, setSearchInput] = useState("");
   // Deferred value for API/filtering - prevents excessive re-renders
@@ -220,14 +224,16 @@ export default function PopularSubjectsList() {
                   </TableCell>
                   <TableCell className="text-right">
                     <div className="flex items-center justify-end gap-2">
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => navigate(`/admin/subjects/${subject.id}/edit`)}
-                      >
-                        <Sparkles className="h-3 w-3 mr-1" />
-                        Enhanced
-                      </Button>
+                      {!isLimitedAdmin && (
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => navigate(`/admin/subjects/${subject.id}/edit`)}
+                        >
+                          <Sparkles className="h-3 w-3 mr-1" />
+                          Enhanced
+                        </Button>
+                      )}
                       <Button
                         variant="ghost"
                         size="icon"
