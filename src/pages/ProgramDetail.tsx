@@ -316,7 +316,7 @@ const ProgramDetail = () => {
           keywords={courseKeywords}
           canonicalUrl={canonicalCourseUrl}
           ogImage={rewriteStorageUrl(storageUrl || (course.thumbnail_url && !course.thumbnail_url.startsWith("data:") ? course.thumbnail_url : null)) || undefined}
-          preloadImage={bannerThumbnail || undefined}
+          preloadImage={bannerImage || undefined}
           structuredData={courseStructuredData}
         />
         <CourseLanguageAlternates slug={course.slug} />
@@ -618,7 +618,7 @@ const ProgramDetail = () => {
         keywords={courseKeywords}
         canonicalUrl={canonicalCourseUrl}
         ogImage={rewriteStorageUrl(storageUrl || (course.thumbnail_url && !course.thumbnail_url.startsWith("data:") ? course.thumbnail_url : null)) || undefined}
-        preloadImage={bannerThumbnail || undefined}
+        preloadImage={bannerImage || undefined}
         structuredData={courseStructuredData}
       />
       <CourseLanguageAlternates slug={course.slug} />
