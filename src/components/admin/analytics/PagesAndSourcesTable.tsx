@@ -68,7 +68,7 @@ export const PagesAndSourcesTable = () => {
     queryFn: async () => {
       const since = getRangeStart(range);
       let q = (supabase as any).from('page_visits')
-        .select('page_path, referrer, visitor_ip, user_id, created_at')
+        .select('id, page_path, referrer, user_id, created_at')
         .order('created_at', { ascending: false })
         .limit(10000);
       if (since) q = q.gte('created_at', since);
@@ -89,7 +89,7 @@ export const PagesAndSourcesTable = () => {
         const { source, domain } = classifySource(v.referrer);
         sourceTotals[source]++;
 
-        const uKey = v.user_id || v.visitor_ip || `anon-${v.id}`;
+        const uKey = v.user_id || `anon-${v.id}`;
         uniqueKeys.add(uKey);
 
         let row = pageMap.get(path);
