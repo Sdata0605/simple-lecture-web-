@@ -27,9 +27,9 @@ export const generateOrganizationSchema = () => ({
     "addressCountry": "IN"
   },
   "sameAs": [
-    "https://www.facebook.com/profile.php?id=61588319520885",
+    "https://www.facebook.com/profile.php?id=61580990224897",
     "https://www.youtube.com/@simplelecture",
-    "https://www.instagram.com/simplelecture_1/"
+    "https://www.instagram.com/simplelecture.ai/"
   ],
   "contactPoint": {
     "@type": "ContactPoint",

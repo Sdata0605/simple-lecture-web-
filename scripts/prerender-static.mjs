@@ -128,9 +128,9 @@ const ROUTES = [
         email: "contact@simplelecture.com",
         taxID: "29AAFCK7824C1ZH",
         sameAs: [
-          "https://www.facebook.com/profile.php?id=61588319520885",
+          "https://www.facebook.com/profile.php?id=61580990224897",
           "https://www.youtube.com/@simplelecture",
-          "https://www.instagram.com/simplelecture_1/",
+          "https://www.instagram.com/simplelecture.ai/",
         ],
         address: {
           "@type": "PostalAddress",

@@ -44,9 +44,9 @@ export const Footer = () => {
                 GSTIN: 29AAFCK7824C1ZH
               </div>
               <div className="flex items-center gap-4 text-sm pt-2">
-                <a href="https://www.facebook.com/profile.php?id=61588319520885" target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-primary">Facebook</a>
+                <a href="https://www.facebook.com/profile.php?id=61580990224897" target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-primary">Facebook</a>
                 <a href="https://www.youtube.com/@simplelecture" target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-primary">YouTube</a>
-                <a href="https://www.instagram.com/simplelecture_1/" target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-primary">Instagram</a>
+                <a href="https://www.instagram.com/simplelecture.ai/" target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-primary">Instagram</a>
               </div>
             </div>
           </div>
