@@ -303,7 +303,7 @@ const ProgramDetail = () => {
   const courseMetaDescription =
     course.short_description?.trim() ||
     `${course.name} — online coaching with live classes, recorded video lectures, AI doubt solver & mock tests${subjectListForMeta ? ` covering ${subjectListForMeta}` : ''}${course.price_inr ? `. Starting at ₹${course.price_inr.toLocaleString()}` : ''}${SHOW_COURSE_STATS && course.student_count ? `. Joined by ${course.student_count.toLocaleString()}+ students.` : '.'} Enroll today.`;
-  const courseSeoTitle = `${course.name} | Online Course with AI Tutor`;
+  const courseSeoTitle = `${course.name} | AI-Guided Courses`;
   const courseKeywords = `${course.name}, ${course.name} online coaching, ${course.name} online classes, ${subjectListForMeta ? subjectListForMeta + ' online classes, ' : ''}online lectures, live classes, mock test series, AI doubt solver, video lectures, online learning India`;
 
   // ============ MOBILE LAYOUT ============
