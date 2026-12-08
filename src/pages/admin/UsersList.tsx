@@ -1,5 +1,7 @@
 import { useState } from "react";
-import { Plus, UserPlus } from "lucide-react";
+import { Download, Loader2, Plus, UserPlus } from "lucide-react";
+import { toast } from "sonner";
+import { downloadXlsx } from "@/lib/excelExport";
 import { ManualEnrollDialog } from "@/components/admin/students/ManualEnrollDialog";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -85,12 +87,142 @@ const useUnenrolledUsers = () => {
   });
 };
 
+const EXPORT_PAGE_SIZE = 500;
+
+type ExportFilters = {
+  search?: string;
+  course?: string;
+  status?: string;
+  enrollmentDateFrom?: string;
+  enrollmentDateTo?: string;
+};
+
+const formatExportDate = (value: string | null | undefined) => {
+  if (!value) return "";
+  try {
+    return format(new Date(value), "yyyy-MM-dd HH:mm");
+  } catch {
+    return "";
+  }
+};
+
+// Fetches every profile (paged with .range() so no row cap cuts results off),
+// then applies the same search/filter rules that useStudents uses for the table.
+const fetchStudentsForExport = async (filters: ExportFilters) => {
+  const profiles: any[] = [];
+  for (let from = 0; ; from += EXPORT_PAGE_SIZE) {
+    const { data, error } = await supabase
+      .from("profiles")
+      .select(`
+        id,
+        full_name,
+        phone_number,
+        created_at,
+        enrollments (
+          id,
+          course_id,
+          enrolled_at,
+          is_active,
+          courses (
+            id,
+            name
+          )
+        )
+      `)
+      .order("created_at", { ascending: false })
+      .order("id", { ascending: true })
+      .range(from, from + EXPORT_PAGE_SIZE - 1);
+
+    if (error) throw error;
+    const batch = (data || []) as any[];
+    profiles.push(...batch);
+    if (batch.length < EXPORT_PAGE_SIZE) break;
+  }
+
+  let students = profiles.map((profile) => {
+    const enrollments = profile.enrollments || [];
+    const courses = enrollments
+      .filter((e: any) => e.is_active && e.courses)
+      .map((e: any) => ({
+        id: e.courses.id as string,
+        name: e.courses.name as string,
+        enrolled_at: e.enrolled_at as string,
+      }));
+    const enrollmentDates = enrollments.map((e: any) => e.enrolled_at).filter(Boolean);
+    const enrollmentDate: string =
+      enrollmentDates.length > 0 ? enrollmentDates.sort()[0] : profile.created_at;
+
+    return {
+      full_name: (profile.full_name || "Unknown") as string,
+      phone: (profile.phone_number || "") as string,
+      registered_at: profile.created_at as string,
+      enrollment_date: enrollmentDate,
+      status: courses.length > 0 ? "active" : "inactive",
+      courses,
+    };
+  });
+
+  if (filters.search) {
+    const searchLower = filters.search.toLowerCase();
+    students = students.filter(
+      (s) => s.full_name.toLowerCase().includes(searchLower) || s.phone.includes(searchLower)
+    );
+  }
+  if (filters.course && filters.course !== "all") {
+    students = students.filter((s) => s.courses.some((c) => c.id === filters.course));
+  }
+  if (filters.status && filters.status !== "all") {
+    students = students.filter((s) => s.status === filters.status);
+  }
+  if (filters.enrollmentDateFrom) {
+    students = students.filter((s) => s.enrollment_date >= filters.enrollmentDateFrom!);
+  }
+  if (filters.enrollmentDateTo) {
+    students = students.filter((s) => s.enrollment_date <= filters.enrollmentDateTo!);
+  }
+
+  return students;
+};
+
 export default function UsersList() {
   const [filters, setFilters] = useState({});
   const [selectedStudentId, setSelectedStudentId] = useState<string | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
   const [activeTab, setActiveTab] = useState("enrolled");
   const [enrollDialogUser, setEnrollDialogUser] = useState<{ id: string; name: string } | null>(null);
+  const [isExporting, setIsExporting] = useState(false);
+
+  const handleExportStudents = async () => {
+    setIsExporting(true);
+    try {
+      const students = await fetchStudentsForExport(filters as ExportFilters);
+      const headers = [
+        "Name",
+        "Phone",
+        "Registered At",
+        "Enrollment Date",
+        "Status",
+        "Courses Purchased",
+      ];
+      const rows = students.map((s) => [
+        s.full_name,
+        s.phone,
+        formatExportDate(s.registered_at),
+        formatExportDate(s.enrollment_date),
+        s.status === "active" ? "Active" : "Inactive",
+        s.courses
+          .map((c) => `${c.name} (${formatExportDate(c.enrolled_at)})`)
+          .join("; "),
+      ]);
+      const today = format(new Date(), "yyyy-MM-dd");
+      downloadXlsx(`students-${today}.xlsx`, "Students", headers, rows);
+      toast.success(`Exported ${students.length} students`);
+    } catch (err: any) {
+      toast.error("Export failed: " + (err?.message || "Unknown error"));
+    } finally {
+      setIsExporting(false);
+    }
+  };
 
   const { data, isLoading } = useStudents({ ...filters, page: currentPage, limit: 20 });
   const { data: studentDetails, isLoading: isLoadingDetails } = useStudentDetails(
@@ -118,10 +250,20 @@ export default function UsersList() {
             Comprehensive view of all students with advanced analytics
           </p>
         </div>
-        <Button>
-          <Plus className="mr-2 h-4 w-4" />
-          Add Student
-        </Button>
+        <div className="flex items-center gap-2">
+          <Button variant="outline" onClick={handleExportStudents} disabled={isExporting}>
+            {isExporting ? (
+              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+            ) : (
+              <Download className="mr-2 h-4 w-4" />
+            )}
+            {isExporting ? "Exporting..." : "Export"}
+          </Button>
+          <Button>
+            <Plus className="mr-2 h-4 w-4" />
+            Add Student
+          </Button>
+        </div>
       </div>
 
       <StudentStatsCards />

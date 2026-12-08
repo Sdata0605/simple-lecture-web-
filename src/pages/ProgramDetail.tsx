@@ -53,7 +53,7 @@ const CourseDemoPlayer = lazyWithRetry(() =>
 );
 
 /** YouTube facade – shows thumbnail + play button, loads iframe on click */
-const YouTubeFacade = ({ videoId, title, className }: { videoId: string; title: string; className?: string }) => {
+const YouTubeFacade = ({ videoId, title, className, priority = false }: { videoId: string; title: string; className?: string; priority?: boolean }) => {
   const [loaded, setLoaded] = useState(false);
 
   if (loaded) {
@@ -80,8 +80,9 @@ const YouTubeFacade = ({ videoId, title, className }: { videoId: string; title: 
         className="w-full h-full object-cover"
         width={480}
         height={360}
-        loading="lazy" decoding="async"
-        
+        loading={priority ? "eager" : "lazy"}
+        fetchPriority={priority ? "high" : undefined}
+        decoding="async"
       />
       {/* Play button overlay */}
       <div className="absolute inset-0 flex items-center justify-center bg-black/20 group-hover:bg-black/30 transition-colors">
@@ -354,12 +355,13 @@ const ProgramDetail = () => {
         <div className="mx-4 mt-3">
           {videoId ? (
             <div className="aspect-video rounded-xl overflow-hidden shadow-md">
-              <YouTubeFacade videoId={videoId} title={`${course.name} video`} className="w-full h-full" />
+              <YouTubeFacade videoId={videoId} title={`${course.name} video`} className="w-full h-full" priority />
             </div>
           ) : bannerThumbnail ? (
             <img
               src={bannerImage!}
-              loading="lazy"
+              loading="eager"
+              fetchPriority="high"
               decoding="async"
               alt={course.name}
               width={640}
@@ -767,15 +769,16 @@ const ProgramDetail = () => {
               {/* Right Side - Video (facade) or Image */}
               {videoId ? (
                 <div className="relative rounded-2xl overflow-hidden shadow-2xl border-4 border-white/20 aspect-video">
-                  <YouTubeFacade videoId={videoId} title={`${course.name} promotional video`} className="absolute inset-0 w-full h-full" />
+                  <YouTubeFacade videoId={videoId} title={`${course.name} promotional video`} className="absolute inset-0 w-full h-full" priority />
                 </div>
               ) : bannerThumbnail ? (
                 <div className="relative rounded-2xl overflow-hidden shadow-2xl border-4 border-white/20 aspect-video bg-gradient-to-br from-primary/20 to-accent/20">
                   <div className="absolute inset-0 bg-gradient-to-tr from-primary/50 to-transparent z-10" />
                   <img
                     src={bannerImage!}
-              loading="lazy"
-              decoding="async"
+                    loading="eager"
+                    fetchPriority="high"
+                    decoding="async"
                     alt={course.name}
                     width={640}
                     height={360}
