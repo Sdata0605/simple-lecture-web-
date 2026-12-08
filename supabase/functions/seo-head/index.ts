@@ -176,7 +176,7 @@ function buildCourseMeta(course: any, path: string): RouteMeta {
     DEFAULT_OG;
   const title =
     (course.seo_title && String(course.seo_title).trim()) ||
-    `${course.name} — Online Coaching & Live Classes`;
+    `${course.name} | AI-Guided Courses`;
   const keywords =
     (course.seo_keywords && String(course.seo_keywords).trim()) ||
     `${course.name}, ${course.name} online coaching, ${course.name} video lectures, ${course.name} mock test, ${SITE_NAME}`;
@@ -189,7 +189,7 @@ function buildCourseMeta(course: any, path: string): RouteMeta {
     ogType: "website",
     ogTitle: (course.og_title && String(course.og_title).trim()) || undefined,
     ogDescription: (course.og_description && String(course.og_description).trim()) || undefined,
-    h1: `${course.name} — Online Coaching`,
+    h1: `${course.name} — AI-Guided Courses`,
     lead: truncate(baseDesc, 240),
     jsonLd: [
       {
