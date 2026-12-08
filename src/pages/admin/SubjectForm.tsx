@@ -269,10 +269,12 @@ export default function SubjectForm() {
               <List className="h-3.5 w-3.5 md:h-4 md:w-4" />
               <span className="text-[9px] md:text-sm truncate">Chapters</span>
             </TabsTrigger>
-            <TabsTrigger value="questions" disabled={!isEdit} className="gap-1 md:gap-2 px-1 md:px-3 py-2">
-              <Brain className="h-3.5 w-3.5 md:h-4 md:w-4" />
-              <span className="text-[9px] md:text-sm truncate">Question Bank</span>
-            </TabsTrigger>
+            {!isLimitedAdminEmail(user?.email) && (
+              <TabsTrigger value="questions" disabled={!isEdit} className="gap-1 md:gap-2 px-1 md:px-3 py-2">
+                <Brain className="h-3.5 w-3.5 md:h-4 md:w-4" />
+                <span className="text-[9px] md:text-sm truncate">Question Bank</span>
+              </TabsTrigger>
+            )}
             <TabsTrigger value="previous-year" disabled={!isEdit} className="gap-1 md:gap-2 px-1 md:px-3 py-2">
               <FileText className="h-3.5 w-3.5 md:h-4 md:w-4" />
               <span className="text-[9px] md:text-sm truncate">Questions</span>

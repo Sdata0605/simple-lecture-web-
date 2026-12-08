@@ -7,6 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Card, CardContent } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { LIMITED_ADMIN_HOME, isLimitedAdminEmail } from "@/lib/limitedAdmin";
 import {
   AlertDialog,
   AlertDialogContent,
@@ -251,6 +252,10 @@ const Auth = () => {
     };
 
     const redirectByRole = async (userId: string) => {
+      // Limited admin accounts go straight to the admin area after login
+      const { data: { user: authUser } } = await supabase.auth.getUser();
+      if (isLimitedAdminEmail(authUser?.email)) { navigate(LIMITED_ADMIN_HOME, { replace: true }); return; }
+
       const redirectTo = getRedirectParam();
       if (redirectTo) { navigate(redirectTo, { replace: true }); return; }
 

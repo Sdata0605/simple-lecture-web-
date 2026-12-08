@@ -18,16 +18,10 @@ const LIMITED_ADMIN_PATHS = [
   "/admin/courses",
   "/admin/popular-subjects",
   "/admin/subjects",
-  "/admin/question-bank",
-  "/admin/assignments",
   // Enrollments
   "/admin/users",
   "/admin/batches",
   "/admin/orders",
-  "/admin/promo-codes",
-  "/admin/parents",
-  "/admin/instructors",
-  "/admin/staff",
 ];
 
 export const isLimitedAdminEmail = (email?: string | null): boolean =>
@@ -39,4 +33,5 @@ export const isLimitedAdminPathAllowed = (pathname: string): boolean => {
   return LIMITED_ADMIN_PATHS.some((p) => path === p || path.startsWith(p + "/"));
 };
 
-export const LIMITED_ADMIN_HOME = "/admin/analytics";
+/** Where this account lands after login and on blocked pages: the admin area. */
+export const LIMITED_ADMIN_HOME = "/admin";

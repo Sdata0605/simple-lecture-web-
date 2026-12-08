@@ -78,8 +78,6 @@ export const LimitedAdminSidebar = ({ onLogout }: { onLogout: () => void }) => {
           <CollapsibleContent className={subListClass}>
             <NavLink to="/admin/courses" className={subItemClass}>Courses</NavLink>
             <NavLink to="/admin/popular-subjects" className={subItemClass}>Subjects</NavLink>
-            <NavLink to="/admin/question-bank" className={subItemClass}>Question Bank</NavLink>
-            <NavLink to="/admin/assignments" className={subItemClass}>Assignments</NavLink>
           </CollapsibleContent>
         </Collapsible>
 
@@ -95,10 +93,6 @@ export const LimitedAdminSidebar = ({ onLogout }: { onLogout: () => void }) => {
             <NavLink to="/admin/users" className={subItemClass}>Students</NavLink>
             <NavLink to="/admin/batches" className={subItemClass}>Batches</NavLink>
             <NavLink to="/admin/orders" className={subItemClass}>Orders</NavLink>
-            <NavLink to="/admin/promo-codes" className={subItemClass}>Promo Codes</NavLink>
-            <NavLink to="/admin/parents" className={subItemClass}>Parents</NavLink>
-            <NavLink to="/admin/instructors" className={subItemClass}>Instructors</NavLink>
-            <NavLink to="/admin/staff" className={subItemClass}>Staff</NavLink>
           </CollapsibleContent>
         </Collapsible>
 
