@@ -1,4 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
+import { logTrialActivity } from "@/lib/trialLeads";
 import type {
   AITextAnswerData,
   AITextAnswerResult,
@@ -14,6 +15,7 @@ interface Params {
 export async function fetchAITextAnswer(
   params: Params,
 ): Promise<AITextAnswerResult> {
+  logTrialActivity("ai_question", null, params.question);
   try {
     const { data, error } = await supabase.functions.invoke(
       "ai-text-answer-proxy",

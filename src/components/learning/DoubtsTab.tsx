@@ -78,6 +78,8 @@ interface DoubtsTabProps {
   previewLimit?: number;
   previewCourseId?: string;
   onPreviewQuotaExceeded?: () => void;
+  /** Preview only: returns true (and opens the sign-up dialog) when the visitor must sign in first. */
+  onRequireAuth?: () => boolean;
 }
 
 const SpeechRecognitionAPI =
@@ -94,6 +96,7 @@ export const DoubtsTab = ({
   previewLimit = 0,
   previewCourseId,
   onPreviewQuotaExceeded,
+  onRequireAuth,
 }: DoubtsTabProps) => {
   const previewKey = previewCourseId
     ? `preview-doubts-asks-${previewCourseId}`
@@ -320,6 +323,7 @@ export const DoubtsTab = ({
     }
 
     if (previewMode) {
+      if (onRequireAuth?.()) return;
       if (previewUsed >= previewLimit) {
         console.warn("[DoubtsTab][sendMessage] preview quota exceeded");
         onPreviewQuotaExceeded?.();

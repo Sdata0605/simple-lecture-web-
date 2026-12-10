@@ -9,6 +9,7 @@ export const LIMITED_ADMIN_EMAILS = ["admin@digital.marketing.com"];
 const LIMITED_ADMIN_PATHS = [
   "/admin/analytics",
   "/admin/sales-leads",
+  "/admin/trial-leads",
   "/admin/visitor-analytics",
   // Manage Category
   "/admin/categories",

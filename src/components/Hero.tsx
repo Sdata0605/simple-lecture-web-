@@ -1,3 +1,5 @@
+import { useAuth } from "@/contexts/AuthContext";
+import { FREE_TRIAL_COURSE_PATH, buildTrialSignupUrl } from "@/lib/trialLeads";
 import { Button } from "@/components/ui/button";
 import { CheckCircle2, ArrowRight, Sparkles } from "lucide-react";
 import { useNavigate, Link } from "react-router-dom";
@@ -31,6 +33,7 @@ interface HeroProps {
 
 export const Hero = (_props: HeroProps) => {
   const navigate = useNavigate();
+  const { isAuthenticated } = useAuth();
   // Everyone opens the AI Teacher overlay. It shows the enrollment or key step as needed.
   const onAITeacherClick = () => openAskAI();
 
@@ -126,9 +129,9 @@ export const Hero = (_props: HeroProps) => {
                   size="lg"
                   variant="outline"
                   className="border-white/30 bg-white/5 text-white hover:bg-white/10 text-base px-6 py-6 h-auto rounded-xl"
-                  onClick={() => navigate("/course/class-10-sslc-karnataka/learn/")}
+                  onClick={() => navigate(isAuthenticated ? FREE_TRIAL_COURSE_PATH : buildTrialSignupUrl())}
                 >
-                  Explore Free Lessons
+                  {isAuthenticated ? "Explore Free Lessons" : "Start Free Trial"}
                 </Button>
               </div>
 

@@ -1,3 +1,4 @@
+import { buildTrialSignupUrl } from "@/lib/trialLeads";
 import { signOutEverywhere } from "@/lib/signOut";
 import { Button } from "@/components/ui/button";
 import { Menu, Search, ChevronDown, Bell, User, LogOut, LayoutDashboard, X, Sparkles, GraduationCap } from "lucide-react";
@@ -265,6 +266,9 @@ export const Header = ({ minimal = false }: { minimal?: boolean } = {}) => {
                     </div>
                   </DropdownMenuContent>
                 </DropdownMenu>
+                <Link to={buildTrialSignupUrl()} data-testid="header-free-trial">
+                  <Button className="bg-gradient-to-r from-amber-400 to-orange-400 text-slate-950 font-semibold hover:from-amber-300 hover:to-orange-500">Free Trial</Button>
+                </Link>
                 <Link to="/auth?tab=login">
                   <Button variant="outline" className="border-primary text-primary hover:bg-primary/10">
                     Login
@@ -345,6 +349,9 @@ export const Header = ({ minimal = false }: { minimal?: boolean } = {}) => {
                   </Link>
                   <Link to="/contact/" className="text-sm font-medium hover:text-primary transition-colors" onClick={() => setIsMenuOpen(false)}>
                     Contact
+                  </Link>
+                  <Link to={buildTrialSignupUrl()} onClick={() => setIsMenuOpen(false)}>
+                    <Button className="w-full bg-gradient-to-r from-amber-400 to-orange-400 text-slate-950 font-semibold">Start Free Trial</Button>
                   </Link>
                   <div className="flex gap-2 pt-4">
                     <Link to="/auth?tab=login" className="flex-1" onClick={() => setIsMenuOpen(false)}>

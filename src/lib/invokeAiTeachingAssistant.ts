@@ -1,4 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
+import { logTrialActivity } from "@/lib/trialLeads";
 import { SUPABASE_DIRECT_URL, SUPABASE_PUBLISHABLE_KEY } from "@/lib/supabaseUrl";
 
 /**
@@ -32,6 +33,10 @@ export interface AiTeachingAssistantResult {
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export async function invokeAiTeachingAssistantDirect(body: any): Promise<AiTeachingAssistantResult> {
+  // Count real questions only (not the background topic-detection call).
+  if (body?.mode !== "detect_topic" && typeof body?.question === "string") {
+    logTrialActivity("ai_question", null, body.question);
+  }
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), TIMEOUT_MS);
 

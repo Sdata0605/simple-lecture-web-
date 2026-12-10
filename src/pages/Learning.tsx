@@ -63,6 +63,8 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { PurchaseRequiredDialog } from "@/components/course/PurchaseRequiredDialog";
 import { QuotaExhaustedDialog } from "@/components/course/QuotaExhaustedDialog";
+import PreviewAuthDialog from "@/components/learning/PreviewAuthDialog";
+import { buildTrialSignupUrl } from "@/lib/trialLeads";
 import { refreshLearningResults } from "@/lib/refreshLearningResults";
 
 
@@ -199,7 +201,15 @@ export default function Learning({
   const { data: currentUser } = useCurrentUser();
   const { isAuthenticated } = useAuth();
 
-  const requireAuthForTopic = (_topicId: string): boolean => false;
+  // Free preview: watching a lesson needs a (free) account, so every trial visitor becomes a lead.
+  const [authDialogOpen, setAuthDialogOpen] = useState(false);
+  const requireAuthForTopic = (_topicId: string): boolean => {
+    if (previewMode && !isAuthenticated) {
+      setAuthDialogOpen(true);
+      return true;
+    }
+    return false;
+  };
   const screenProtected = false; // TEMPORARILY DISABLED
 
   // Content protection: block right-click, copy, cut, paste, keyboard shortcuts
@@ -908,7 +918,7 @@ export default function Learning({
               
               <TabsContent value="dpp"><DPPTab subjectId={selectedSubjectId} topicId={selectedTopic?.id} chapterId={selectedTopic.chapter_id} onOpenInAITab={openCachedInAITab} /></TabsContent>
               <TabsContent value="my-results"><PaperTestResults subjectId={selectedSubjectId} subjectName={selectedSubject?.name} topicId={selectedTopic.id} chapterId={selectedTopic.chapter_id} onClearDoubt={handleClearDoubt} /></TabsContent>
-              <TabsContent value="doubts"><DoubtsTab subjectId={selectedSubjectId} subjectName={selectedSubject?.name} {...(previewMode && courseId ? { previewMode: true, previewCourseId: courseId, previewLimit: previewLimits?.doubts ?? 0, onPreviewQuotaExceeded: () => setQuotaDialog({ open: true, tab: "Doubts" }) } : {})} /></TabsContent>
+              <TabsContent value="doubts"><DoubtsTab subjectId={selectedSubjectId} subjectName={selectedSubject?.name} {...(previewMode && courseId ? { previewMode: true, previewCourseId: courseId, previewLimit: previewLimits?.doubts ?? 0, onPreviewQuotaExceeded: () => setQuotaDialog({ open: true, tab: "Doubts" }), onRequireAuth: () => requireAuthForTopic("doubts") } : {})} /></TabsContent>
               
               <TabsContent value="pyqs"><PYQsStudentTab subjectId={selectedSubjectId} allowedChapterIds={previewPyqChapterIds} /></TabsContent>
             </>
@@ -1012,7 +1022,7 @@ export default function Learning({
               <TabsContent value="assignments"><AssignmentViewer chapterId={selectedChapter.id} subjectId={selectedSubjectId ?? undefined} onOpenInAITab={openCachedInAITab} /></TabsContent>
               
               <TabsContent value="my-results"><PaperTestResults subjectId={selectedSubjectId} subjectName={selectedSubject?.name} chapterId={selectedChapter.id} onClearDoubt={handleClearDoubt} /></TabsContent>
-              <TabsContent value="doubts"><DoubtsTab subjectId={selectedSubjectId} subjectName={selectedSubject?.name} {...(previewMode && courseId ? { previewMode: true, previewCourseId: courseId, previewLimit: previewLimits?.doubts ?? 0, onPreviewQuotaExceeded: () => setQuotaDialog({ open: true, tab: "Doubts" }) } : {})} /></TabsContent>
+              <TabsContent value="doubts"><DoubtsTab subjectId={selectedSubjectId} subjectName={selectedSubject?.name} {...(previewMode && courseId ? { previewMode: true, previewCourseId: courseId, previewLimit: previewLimits?.doubts ?? 0, onPreviewQuotaExceeded: () => setQuotaDialog({ open: true, tab: "Doubts" }), onRequireAuth: () => requireAuthForTopic("doubts") } : {})} /></TabsContent>
               
               <TabsContent value="pyqs"><PYQsStudentTab subjectId={selectedSubjectId} allowedChapterIds={previewPyqChapterIds} /></TabsContent>
             </>
@@ -1061,6 +1071,11 @@ export default function Learning({
         open={lockOpen}
         onOpenChange={setLockOpen}
         courseSlug={courseSlugForBuy}
+      />
+      <PreviewAuthDialog
+        open={authDialogOpen}
+        onOpenChange={setAuthDialogOpen}
+        onSignUp={() => navigate(buildTrialSignupUrl(`${location.pathname}${location.search}`))}
       />
       <QuotaExhaustedDialog
         open={quotaDialog.open}

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { NavLink } from "react-router-dom";
-import { BarChart3, BookMarked, ChevronRight, Eye, Flame, FolderTree, LogOut, Star, Users } from "lucide-react";
+import { UserCheck, BarChart3, BookMarked, ChevronRight, Eye, Flame, FolderTree, LogOut, Star, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { cn } from "@/lib/utils";
@@ -95,6 +95,11 @@ export const LimitedAdminSidebar = ({ onLogout }: { onLogout: () => void }) => {
             <NavLink to="/admin/orders" className={subItemClass}>Orders</NavLink>
           </CollapsibleContent>
         </Collapsible>
+
+        <NavLink to="/admin/trial-leads" className={itemClass}>
+          <UserCheck className="h-4 w-4" />
+          <span>Leads</span>
+        </NavLink>
 
         <NavLink to="/admin/sales-leads" className={itemClass}>
           <Users className="h-4 w-4" />

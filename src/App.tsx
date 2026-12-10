@@ -10,6 +10,7 @@ import { HelmetProvider } from 'react-helmet-async';
 import { queryClient } from "@/lib/queryClient";
 import { supabase } from "@/integrations/supabase/client";
 import { AuthProvider } from "@/contexts/AuthContext";
+import { TrialLeadRegistrar } from "@/components/TrialLeadRegistrar";
 import { PageLoader } from "@/components/ui/page-loader";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { useGoogleAnalytics } from "@/hooks/useGoogleAnalytics";
@@ -249,6 +250,7 @@ const RecordingsManager = lazyWithRetry(() => import("./pages/admin/RecordingsMa
 const ForumModeration = lazyWithRetry(() => import("./pages/admin/ForumModeration"));
 const SupportDashboard = lazyWithRetry(() => import("./pages/admin/SupportDashboard"));
 const SalesLeads = lazyWithRetry(() => import("./pages/admin/SalesLeads"));
+const TrialLeads = lazyWithRetry(() => import("./pages/admin/TrialLeads"));
 const AdminAITeacher = lazyWithRetry(() => import("./pages/admin/AdminAITeacher"));
 
 // Checker pages
@@ -335,6 +337,7 @@ const App = () => (
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
         <AuthCacheManager />
+        <TrialLeadRegistrar />
         <TooltipProvider>
           <Toaster />
           <Sonner />
@@ -494,6 +497,7 @@ const App = () => (
                     <Route path="forum-moderation" element={<ForumModeration />} />
                     <Route path="support" element={<SupportDashboard />} />
                     <Route path="sales-leads" element={<SalesLeads />} />
+                    <Route path="trial-leads" element={<TrialLeads />} />
                     <Route path="content-audit" element={<ContentAudit />} />
                     <Route path="content-audit/subject/:subjectId" element={<ContentAuditSubject />} />
                     <Route path="content-audit/chapter/:chapterId" element={<ContentAuditChapter />} />

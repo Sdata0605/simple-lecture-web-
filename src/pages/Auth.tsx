@@ -8,6 +8,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Card, CardContent } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { LIMITED_ADMIN_HOME, isLimitedAdminEmail } from "@/lib/limitedAdmin";
+import { TRIAL_SOURCE, writePendingTrial } from "@/lib/trialLeads";
 import {
   AlertDialog,
   AlertDialogContent,
@@ -187,7 +188,29 @@ const Auth = () => {
     email: "",
     phone: "",
     acceptTerms: false,
+    marketingConsent: false,
   });
+  // Arrived through a free lesson / free trial entry point: this signup becomes a trial lead.
+  const isTrialSignup = searchParams.get("source") === TRIAL_SOURCE;
+  const consentOk = !isTrialSignup || signupData.marketingConsent;
+
+  useEffect(() => {
+    if (isTrialSignup) writePendingTrial({ source: TRIAL_SOURCE, consent: signupData.marketingConsent });
+  }, [isTrialSignup, signupData.marketingConsent]);
+
+  const consentCheckbox = (id: string) => (
+    <div className="flex items-start gap-2">
+      <Checkbox
+        id={id}
+        data-testid="marketing-consent"
+        checked={signupData.marketingConsent}
+        onCheckedChange={(checked) => setSignupData({ ...signupData, marketingConsent: checked as boolean })}
+      />
+      <Label htmlFor={id} className="text-sm text-muted-foreground leading-relaxed cursor-pointer">
+        I agree to receive messages from Simple Lecture (WhatsApp, SMS, email) about my account and courses{isTrialSignup ? " *" : ""}
+      </Label>
+    </div>
+  );
   const [signupOtp, setSignupOtp] = useState("");
   const [signupPassword, setSignupPassword] = useState("");
 
@@ -1201,7 +1224,9 @@ const Auth = () => {
                               </div>
 
 
-                              <Button type="submit" className="w-full h-11 text-base rounded-full md:rounded-md bg-gradient-to-r from-primary to-primary hover:from-primary hover:to-primary-dark md:from-primary md:to-primary md:hover:from-primary/90 md:hover:to-primary/90" disabled={!signupData.acceptTerms || loading || signupData.phone.length !== 10}>
+                              {consentCheckbox("consent-phone")}
+
+<Button type="submit" className="w-full h-11 text-base rounded-full md:rounded-md bg-gradient-to-r from-primary to-primary hover:from-primary hover:to-primary-dark md:from-primary md:to-primary md:hover:from-primary/90 md:hover:to-primary/90" disabled={!signupData.acceptTerms || !consentOk || loading || signupData.phone.length !== 10}>
                                 {loading ? <><Loader2 className="mr-2 h-5 w-5 animate-spin" />Sending OTP...</> : "Send OTP & Sign Up"}
                               </Button>
 
@@ -1289,7 +1314,9 @@ const Auth = () => {
                                 </Label>
                               </div>
 
-                              <Button type="submit" className="w-full h-11 text-base rounded-full md:rounded-md bg-gradient-to-r from-primary to-primary hover:from-primary hover:to-primary-dark md:from-primary md:to-primary md:hover:from-primary/90 md:hover:to-primary/90" disabled={!signupData.acceptTerms || loading || !signupData.email}>
+                              {consentCheckbox("consent-eotp")}
+
+<Button type="submit" className="w-full h-11 text-base rounded-full md:rounded-md bg-gradient-to-r from-primary to-primary hover:from-primary hover:to-primary-dark md:from-primary md:to-primary md:hover:from-primary/90 md:hover:to-primary/90" disabled={!signupData.acceptTerms || !consentOk || loading || !signupData.email}>
                                 {loading ? <><Loader2 className="mr-2 h-5 w-5 animate-spin" />Sending OTP...</> : "Send OTP to Email"}
                               </Button>
 
@@ -1345,6 +1372,26 @@ const Auth = () => {
                             </div>
                           </div>
 
+                          {isTrialSignup && (
+                            <div>
+                              <Label htmlFor="signup-phone-method">WhatsApp / Mobile Number *</Label>
+                              <div className="flex gap-2 mt-1">
+                                <div className="w-16 flex items-center justify-center bg-muted rounded-md border">
+                                  <span className="text-sm font-medium">+91</span>
+                                </div>
+                                <Input
+                                  id="signup-phone-method"
+                                  type="tel"
+                                  placeholder="9876543210"
+                                  maxLength={10}
+                                  value={signupData.phone}
+                                  onChange={(e) => setSignupData({ ...signupData, phone: e.target.value.replace(/\D/g, '') })}
+                                  required
+                                />
+                              </div>
+                            </div>
+                          )}
+
                           <div>
                             <Label htmlFor="signup-password">Password *</Label>
                             <div className="relative mt-1">
@@ -1373,7 +1420,9 @@ const Auth = () => {
                             </Label>
                           </div>
 
-                          <Button type="submit" className="w-full h-11 text-base rounded-full md:rounded-md bg-gradient-to-r from-primary to-primary hover:from-primary hover:to-primary-dark md:from-primary md:to-primary md:hover:from-primary/90 md:hover:to-primary/90" disabled={!signupData.acceptTerms || loading || !signupData.email || !signupPassword || signupPassword.length < 6}>
+                          {consentCheckbox("consent-pwd")}
+
+<Button type="submit" className="w-full h-11 text-base rounded-full md:rounded-md bg-gradient-to-r from-primary to-primary hover:from-primary hover:to-primary-dark md:from-primary md:to-primary md:hover:from-primary/90 md:hover:to-primary/90" disabled={!signupData.acceptTerms || !consentOk || loading || !signupData.email || !signupPassword || signupPassword.length < 6 || (isTrialSignup && signupData.phone.length !== 10)}>
                             {loading ? <><Loader2 className="mr-2 h-5 w-5 animate-spin" />Creating Account...</> : "Create Account"}
                           </Button>
 

@@ -13,9 +13,9 @@ export const PreviewAuthDialog: React.FC<PreviewAuthDialogProps> = ({ open, onOp
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Sign up to watch this lecture</DialogTitle>
+          <DialogTitle>Start your free trial</DialogTitle>
           <DialogDescription>
-            Create a free account to play this lecture. It only takes a few seconds.
+            Sign up for free to watch this lesson and ask the AI teacher your doubts. It only takes a minute.
           </DialogDescription>
         </DialogHeader>
         <DialogFooter className="gap-2 sm:gap-2">
@@ -23,7 +23,7 @@ export const PreviewAuthDialog: React.FC<PreviewAuthDialogProps> = ({ open, onOp
             Cancel
           </Button>
           <Button onClick={onSignUp}>
-            Sign up for free
+            Start free trial
           </Button>
         </DialogFooter>
       </DialogContent>

@@ -1,4 +1,5 @@
 import { teacherApi, TeacherApiError, type ChatResult } from "./aiTeacherApi";
+import { logTrialActivity } from "./trialLeads";
 import { personaPayload, type TeacherPrefs } from "./aiTeacherPrefs";
 
 const GEMINI = "https://generativelanguage.googleapis.com/v1beta/models";
@@ -67,6 +68,8 @@ export async function teacherChat(
     };
   }
 
+  // Free-trial tracking: counts as one AI question (does nothing for non-trial users).
+  if (question) logTrialActivity("ai_question", null, question);
   const common = { ...body, enrolledSubjects: enrolledList, persona: personaPayload(prefs) };
   return teacherApi<ChatResult>("chat", common);
 }

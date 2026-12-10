@@ -437,6 +437,9 @@ export const AdminSidebar = () => {
           {escalatedCount > 0 && (<Badge variant="destructive" className="ml-auto h-5 min-w-5 flex items-center justify-center text-xs">{escalatedCount}</Badge>)}
         </NavLink>
 
+        {/* Free-trial Leads */}
+        <NavLink to="/admin/trial-leads" className={({ isActive }) => cn("flex items-center gap-3 px-3 py-2.5 rounded-md transition-all text-sm font-medium", isActive ? "bg-sidebar-accent text-sidebar-accent-foreground" : "text-sidebar-foreground hover:bg-sidebar-accent/50")}><UserCheck className="h-4 w-4" /><span>Leads</span></NavLink>
+
         {/* Sales Leads */}
         <NavLink to="/admin/sales-leads" className={({ isActive }) => cn("flex items-center gap-3 px-3 py-2.5 rounded-md transition-all text-sm font-medium", isActive ? "bg-sidebar-accent text-sidebar-accent-foreground" : "text-sidebar-foreground hover:bg-sidebar-accent/50")}><Users className="h-4 w-4" /><span>Sales Leads</span></NavLink>
 

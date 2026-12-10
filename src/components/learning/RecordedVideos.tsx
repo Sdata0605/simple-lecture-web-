@@ -1,3 +1,4 @@
+import { logTrialActivity } from "@/lib/trialLeads";
 import React, { useState, useMemo, useRef, useCallback, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
@@ -618,6 +619,7 @@ export const RecordedVideos = ({
                     return true;
                   }
                   const lectureTitle = topicTitle || lecture.document_name || 'AI Lecture';
+                  logTrialActivity('video_view', lecture.id, lectureTitle);
                   lectureStartTimeRef.current = Date.now();
                   currentLectureTitleRef.current = lectureTitle;
                   setActiveAILanguage(selectedAILanguage);
@@ -654,6 +656,7 @@ export const RecordedVideos = ({
                     return true;
                   }
                   const lectureTitle = topicTitle || lecture.document_name || 'AI Lecture';
+                  logTrialActivity('video_view', lecture.id, lectureTitle);
                   lectureStartTimeRef.current = Date.now();
                   currentLectureTitleRef.current = lectureTitle;
                   setActiveAILanguage(selectedAILanguage);
@@ -692,6 +695,7 @@ export const RecordedVideos = ({
                 writePendingLecture({ courseId, topicId, chapterId, language: selectedAILanguage, legacy: true }, 'legacy-card');
                 return true;
               }
+              logTrialActivity('video_view', `legacy-${topicId}`, `${topicTitle} - AI Generated Lecture`);
               markWatched.mutate({
                 videoTitle: `${topicTitle} - AI Generated Lecture`,
                 subjectId,
@@ -711,6 +715,7 @@ export const RecordedVideos = ({
             onClick={() => {
               if (onRequireAuth?.()) return;
               // Mark as watched when clicked
+              logTrialActivity('video_view', video.id, video.video_name);
               markWatched.mutate({
                 videoTitle: video.video_name,
                 subjectId,
