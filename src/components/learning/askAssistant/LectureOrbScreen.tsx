@@ -201,13 +201,18 @@ export function LectureOrbScreen({ view, lesson, live, onOrbClick, onSend, onSen
             className="aa-input"
             value={typed}
             onChange={(event) => setTyped(event.target.value)}
-            placeholder={pendingImage ? "Add a note about the photo (optional)…" : "Prefer typing? Ask your question here…"}
+            placeholder={
+              pendingImage
+                ? "Add a note about the photo (optional)…"
+                : view.canType
+                  ? "Prefer typing? Ask your question here…"
+                  : "Type your question while your teacher connects…"
+            }
             aria-label="Type your question"
-            disabled={!view.canType}
             maxLength={500}
             enterKeyHint="send"
           />
-          <button type="submit" className="aa-send" disabled={(!typed.trim() && !pendingImage) || !view.canType || photoBusy} aria-label="Send question">
+          <button type="submit" className="aa-send" disabled={(!typed.trim() && !pendingImage) || photoBusy} aria-label="Send question">
             <Send size={17} />
           </button>
         </form>

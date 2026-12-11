@@ -240,7 +240,20 @@ const quizCard = (id: number): TranscriptItem => ({ kind: "quiz", id, quiz: { id
 
 describe("deriveLesson: the board the student sees", () => {
   it("is empty before the teacher shows anything", () => {
-    expect(deriveLesson([say("user", "why do plants need sunlight?")])).toEqual({ question: null, cards: [], explainCount: 0, hasTurn: false, math: false, spoken: [] });
+    expect(deriveLesson([say("user", "why do plants need sunlight?")])).toEqual({ question: null, cards: [], explainCount: 0, hasTurn: false, math: false, spoken: [], spokenAfter: [] });
+  });
+
+  it("remembers which card was newest when each spoken line was said", () => {
+    const lesson = deriveLesson([
+      say("user", "balance H2 plus O2 gives H2O"),
+      say("teacher", "Let us balance this equation."),
+      slide(1, "Step 1 · Identify atoms"),
+      say("teacher", "Let us start by listing the atoms."),
+      slide(2, "Step 2 · Balance oxygen"),
+      say("teacher", "Put a 2 in front of water."),
+    ]);
+    expect(lesson.spoken).toEqual(["Let us balance this equation.", "Let us start by listing the atoms.", "Put a 2 in front of water."]);
+    expect(lesson.spokenAfter).toEqual([null, 1, 2]);
   });
 
   it("keeps the teacher's plain-text answer so a text-only reply still reaches the board", () => {

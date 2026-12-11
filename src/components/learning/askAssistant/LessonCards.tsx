@@ -6,7 +6,7 @@
 import { Fragment, useState, type CSSProperties } from "react";
 import { CheckCircle2, Download, FileText, Send, XCircle } from "lucide-react";
 import type { LessonCard } from "@/lib/aiTeacherLecture";
-import { bulletKind, normalizeMathDelimiters, stripWhy, toInlineMathMarkdown, toMathMarkdown } from "@/lib/aiTeacherMath";
+import { bulletKind, hasMath, normalizeMathDelimiters, stripWhy, toInlineMathMarkdown, toMathMarkdown } from "@/lib/aiTeacherMath";
 import type { VisualData } from "@/components/aiteacher/Cards";
 import type { QuizItem } from "@/components/aiteacher/QuizCard";
 import { Markdown } from "@/components/aiteacher/Markdown";
@@ -68,7 +68,7 @@ export function CardBody({ item, actions, math = false }: { item: LessonCard; ac
         <ul className="lb-bullets">
           {bullets.map((bullet, i) => (
             <li key={i}>
-              <ChalkLine text={bullet} />
+              {hasMath(bullet) ? <Markdown>{toInlineMathMarkdown(bullet)}</Markdown> : <ChalkLine text={bullet} />}
             </li>
           ))}
         </ul>
@@ -290,10 +290,14 @@ function Quiz({ quiz, onAnswer }: { quiz: QuizItem; onAnswer: (optionIndex: numb
         })}
       </div>
       {answered && (
-        <p className={`lb-feedback${right ? " is-right" : " is-wrong"}`}>
-          {right ? "Correct!" : `Not quite. The correct answer is ${LETTERS[quiz.correctIndex]}.`}
-          {explanation ? <span> {explanation}</span> : null}
-        </p>
+        <div className={`lb-feedback${right ? " is-right" : " is-wrong"}`}>
+          <p>{right ? "Correct!" : `Not quite. The correct answer is ${LETTERS[quiz.correctIndex]}.`}</p>
+          {explanation ? (
+            <div className="lb-feedback__why">
+              <Markdown>{toInlineMathMarkdown(explanation)}</Markdown>
+            </div>
+          ) : null}
+        </div>
       )}
     </div>
   );

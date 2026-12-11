@@ -261,6 +261,12 @@ export interface Lesson {
   math: boolean;
   /** The teacher's plain-text answer to the latest question (no step cards), in the order it was given. */
   spoken: string[];
+  /**
+   * For each entry of `spoken` (same index): the id of the newest card on the board when the teacher said it,
+   * or null when it was said before any card. The teacher puts a step on the board and then explains it, so
+   * what was said after a card belongs under that card (see placeSpokenLines in lessonSpoken.ts).
+   */
+  spokenAfter: (number | null)[];
 }
 
 const STEP_TITLE = /^\s*step\s*(\d+)\s*[·:.)\-–—]*\s*(.*)$/i;
@@ -279,6 +285,7 @@ export function deriveLesson(transcript: TranscriptItem[]): Lesson {
   // The teacher's own written answer since the student's latest question. Shown on the board when the
   // teacher answers in plain text, so every answer appears on the board, not only the ones with cards.
   let spoken: string[] = [];
+  let spokenAfter: (number | null)[] = [];
 
   for (const item of transcript) {
     if (item.kind === "text") {
@@ -293,11 +300,15 @@ export function deriveLesson(transcript: TranscriptItem[]): Lesson {
             cards = [];
             explainCount = 0;
             spoken = [];
+            spokenAfter = [];
           }
         }
       } else if (item.role === "teacher") {
         const text = item.text.trim();
-        if (text) spoken.push(text);
+        if (text) {
+          spoken.push(text);
+          spokenAfter.push(cards.length ? cards[cards.length - 1].id : null);
+        }
       }
       continue;
     }
@@ -324,7 +335,7 @@ export function deriveLesson(transcript: TranscriptItem[]): Lesson {
   // A plain-text answer has no cards, so the question it answers is taken from the latest student question.
   if (cards.length === 0 && spoken.length > 0) question = pendingQuestion;
   const math = cards.some((c) => c.card.kind === "slide" && c.card.bullets.some(hasMath));
-  return { question, cards, explainCount, hasTurn: cards.some((c) => c.role === "turn"), math, spoken };
+  return { question, cards, explainCount, hasTurn: cards.some((c) => c.role === "turn"), math, spoken, spokenAfter };
 }
 
 /** One-tap requests under the orb; sent to the teacher without showing up as a question. */

@@ -34,6 +34,7 @@ const ROMANIZED_INDIC = new Set([
   "kuch", "kare", "jab", "tak", "sab", "apna", "apni", "apne", "wale", "wali", "kisi", "kaise", "kyun", "kyu",
   "illa", "iddu", "idu", "ide", "mattu", "aagi", "alli", "nalli", "yenu", "adu", "beku", "illi", "hage", "tumba",
   "nanna", "ninna", "avaru", "naavu", "neenu", "ondu", "enu", "madu", "maadi", "helu", "hege", "yaava",
+  "anta", "antha", "antu", "eeg", "eega", "namge", "namma", "madbeku", "madona", "madodu", "madidhre", "madu", "idakke", "idhralo", "adhrinda", "adhu", "adu", "agi", "agutte", "gotaguttte", "gotiddhevi", "gotaguttu", "iralakku", "bareyabahudu", "sikkuthe", "thappu", "navu", "illi", "alli", "edu", "ide", "madi", "modalu", "bekku", "beku", "agatte", "aagatte", "agutte", "maadona", "maadodu", "mado", "madido", "naanu", "nimma", "yake", "yaake", "nodu", "irutte", "irodu", "ittu", "idhu",
 ]);
 
 /** True when the text is Hindi/Kannada written in English letters: two or more such words, and a fair share of

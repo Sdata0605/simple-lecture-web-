@@ -848,8 +848,26 @@
   color: #ffb4c0;
 }
 
-.lb-feedback span {
+.lb-feedback p {
+  margin: 0;
+}
+
+.lb-feedback__why,
+.lb-feedback__why > div {
   color: var(--chalk-soft);
+  font-size: inherit;
+  line-height: inherit;
+}
+
+.lb-spoken > li > div {
+  font-size: inherit;
+  line-height: inherit;
+}
+
+/* What the teacher said about a step, written right under that step's own lines. */
+.lb-said {
+  margin-top: 14px;
+  padding: 0 2px 0 4px;
 }
 
 .lb-feel {

@@ -346,9 +346,20 @@ function LiveLecture({
     }
   };
 
+  // A question typed while the teacher is still connecting is kept and sent as soon as the call is live.
+  const pendingRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (live.status === "live" && pendingRef.current) {
+      const text = pendingRef.current;
+      pendingRef.current = null;
+      live.sendText(text);
+    }
+  }, [live.status, live.sendText]);
+
   // Typed text goes to the live call, or starts a new one that still carries the lecture context.
   const onSend = (text: string) => {
     if (live.status === "live") live.sendText(text);
+    else if (live.status === "connecting") pendingRef.current = text;
     else {
       live.reset();
       void live.connect(withFirstQuestion(opening, text));

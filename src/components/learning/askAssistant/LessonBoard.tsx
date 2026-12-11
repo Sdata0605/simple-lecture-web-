@@ -8,13 +8,17 @@
 // turn. Parts already on the board when it mounts, or once written, never replay. The board follows the
 // writing: the newest part scrolls into view, and so does each new line while the student is following along.
 // When the teacher answers in plain text with no cards (lesson.spoken), that answer is written on the board
-// instead, one chalk line per sentence, so every answer appears on the board; with cards it is not repeated.
+// instead, one chalk line per sentence, so every answer appears on the board. With cards, what the teacher says
+// is written directly under the step it explains (placeSpokenLines); anything said before the first step is
+// written above it. A line under a step that is still being written waits until the step's own lines are down.
 // Everything written on the board is English only (boardEnglish); the card bodies are cleaned in LessonCards.
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type AnimationEvent, type CSSProperties } from "react";
 import { Sparkles } from "lucide-react";
-import { isGreetingLine, type Lesson, type LessonCard } from "@/lib/aiTeacherLecture";
-import { boardEnglish } from "@/lib/boardText";
+import { type Lesson, type LessonCard } from "@/lib/aiTeacherLecture";
+import { onBoard, placeSpokenLines, type ChalkLine } from "@/lib/lessonSpoken";
 import { CardBody, type CardActions } from "./LessonCards";
+import { Markdown } from "@/components/aiteacher/Markdown";
+import { toInlineMathMarkdown } from "@/lib/aiTeacherMath";
 
 /** Chalk timing, kept in step with the lb-chalk-* rules in lesson-board.css. */
 const CHALK_BODY_START_MS = 700;
@@ -53,37 +57,6 @@ function heading(item: LessonCard): string {
   return item.label.replace(/^\s*step\s*\d+\s*[:.\-–—)]?\s*/i, "");
 }
 
-/** The English-only version of `text` for the board, or "" when nothing readable is left. */
-function onBoard(text: string): string {
-  const clean = boardEnglish(text);
-  return /[A-Za-z0-9]/.test(clean) ? clean : "";
-}
-
-interface ChalkLine {
-  key: string;
-  text: string;
-}
-
-/**
- * The teacher's plain-text answer (no step cards) as chalk lines: one line per sentence, English only, lines
- * with nothing English left skipped. Keys come from the position in the raw text, so they stay the same while
- * the answer streams in and only genuinely new sentences are written in.
- */
-function spokenLines(spoken: readonly string[]): ChalkLine[] {
-  const lines: ChalkLine[] = [];
-  spoken.forEach((entry, e) => {
-    entry.split(/\n+/).forEach((paragraph, p) => {
-      paragraph.split(/(?<=[.!?])\s+/).forEach((sentence, s) => {
-        // The greeting ("Namaste! What are you unsure about today?") is not part of the explanation.
-        if (isGreetingLine(sentence)) return;
-        const text = onBoard(sentence);
-        if (text) lines.push({ key: `${e}.${p}.${s}`, text });
-      });
-    });
-  });
-  return lines;
-}
-
 function prefersReducedMotion(): boolean {
   return typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
@@ -104,13 +77,14 @@ export function LessonBoard({ lesson, actions }: { lesson: Lesson; actions: Card
   const latest = cards.length ? cards[cards.length - 1].id : null;
   const boardRef = useRef<HTMLDivElement>(null);
 
-  // The teacher's full explanation (spoken text) is written on the board line by line: as the whole answer when
-  // there are no cards, and under the cards otherwise, so a short card never hides what the teacher said.
-  const lines = spokenLines(lesson.spoken);
+  // The teacher's explanation (spoken text) is written on the board line by line: as the whole answer when there
+  // are no cards, and under the step each line explains otherwise, so a short card never hides what was said.
+  const placed = placeSpokenLines(lesson.spoken, lesson.spokenAfter, cards.map((c) => c.id));
+  const lines = placed.all;
   const lastLine = lines.length ? lines[lines.length - 1].key : null;
-  const spokenList = () => (
-    <ul className="lb-bullets lb-spoken">
-      {lines.map((line) => {
+  const spokenList = (list: readonly ChalkLine[], extraClass = "") => (
+    <ul className={`lb-bullets lb-spoken${extraClass}`}>
+      {list.map((line) => {
         const delay = lineDelay.get(line.key) ?? -1;
         return (
           <li
@@ -119,7 +93,7 @@ export function LessonBoard({ lesson, actions }: { lesson: Lesson; actions: Card
             className={delay >= 0 ? "lb-chalk-line" : undefined}
             style={delay >= 0 ? ({ "--chalk-delay": `${delay}ms` } as CSSProperties) : undefined}
           >
-            {line.text}
+            <Markdown>{toInlineMathMarkdown(line.text)}</Markdown>
           </li>
         );
       })}
@@ -141,6 +115,10 @@ export function LessonBoard({ lesson, actions }: { lesson: Lesson; actions: Card
   const seen = seenRef.current;
   const [writing, setWriting] = useState<ReadonlySet<number>>(() => new Set());
   const timersRef = useRef(new Map<number, number>());
+  /** Per step being written: when (performance.now()) the next spoken line under it may start. */
+  const nextLineAtRef = useRef(new Map<number, number>());
+  /** Spoken lines already checked against their step's writing, so a delay is only ever set once. */
+  const checkedLinesRef = useRef(new Set<string>());
 
   /** Scrolls only the board panel (never the page) so that `el` is in view. */
   const reveal = useCallback((el: Element, align: "top" | "bottom") => {
@@ -197,6 +175,8 @@ export function LessonBoard({ lesson, actions }: { lesson: Lesson; actions: Card
         el.style.setProperty("--chalk-i", String(i));
       });
       const ms = CHALK_BODY_START_MS + units.length * CHALK_STAGGER_MS + CHALK_LINE_MS + 250;
+      // The teacher's explanation under this step starts once the step's own last line has begun.
+      nextLineAtRef.current.set(id, performance.now() + CHALK_BODY_START_MS + units.length * CHALK_STAGGER_MS);
       const timer = window.setTimeout(() => {
         timers.delete(id);
         setWriting((prev) => {
@@ -208,6 +188,31 @@ export function LessonBoard({ lesson, actions }: { lesson: Lesson; actions: Card
       timers.set(id, timer);
     });
   }, [writing]);
+
+  // A spoken line under a step that is still being written waits its turn: it is written after the step's own
+  // lines, and lines under the same step follow one another. Each line is checked once, when it first appears.
+  useLayoutEffect(() => {
+    const now = performance.now();
+    const checked = checkedLinesRef.current;
+    const nextLineAt = nextLineAtRef.current;
+    for (const line of lines) {
+      if (line.card === null || checked.has(line.key)) continue;
+      const delay = lineDelay.get(line.key) ?? -1;
+      if (delay < 0) {
+        checked.add(line.key);
+        continue;
+      }
+      const slot = nextLineAt.get(line.card);
+      if (slot === undefined) continue; // the step was on the board before; nothing to wait for
+      checked.add(line.key);
+      const start = Math.max(now + delay, slot);
+      nextLineAt.set(line.card, start + CHALK_STAGGER_MS);
+      const held = Math.round(start - now);
+      if (held <= delay) continue;
+      lineDelay.set(line.key, held);
+      boardRef.current?.querySelector<HTMLElement>(`[data-line="${line.key}"]`)?.style.setProperty("--chalk-delay", `${held}ms`);
+    }
+  });
 
   useEffect(() => {
     const timers = timersRef.current;
@@ -239,7 +244,7 @@ export function LessonBoard({ lesson, actions }: { lesson: Lesson; actions: Card
       <div ref={boardRef} className="lb-chalkboard lb-slate lb-slate--spoken" onAnimationStart={onAnimationStart}>
         {asked}
         <section className="lb-part lb-part--spoken" aria-label="The teacher's answer">
-          {spokenList()}
+          {spokenList(lines)}
         </section>
       </div>
     );
@@ -269,10 +274,17 @@ export function LessonBoard({ lesson, actions }: { lesson: Lesson; actions: Card
     >
       {asked}
 
+      {placed.lead.length > 0 && (
+        <section className="lb-part lb-part--spoken lb-part--lead" aria-label="The teacher's introduction">
+          {spokenList(placed.lead)}
+        </section>
+      )}
+
       {cards.map((item) => {
         const isLatest = item.id === latest;
         const isWriting = writing.has(item.id) || !seen.has(item.id);
         const headingText = onBoard(heading(item));
+        const said = placed.byCard.get(item.id);
         return (
           <section
             key={item.id}
@@ -288,18 +300,10 @@ export function LessonBoard({ lesson, actions }: { lesson: Lesson; actions: Card
             <div className="lb-part__body">
               <CardBody item={item} actions={actions} math={lesson.math} />
             </div>
+            {said && said.length > 0 && spokenList(said, " lb-said")}
           </section>
         );
       })}
-
-      {lines.length > 0 && (
-        <section className="lb-part lb-part--spoken lb-part--full" aria-label="The full explanation">
-          <h3 className="lb-part__title">
-            <span>Full explanation</span>
-          </h3>
-          {spokenList()}
-        </section>
-      )}
     </div>
   );
 }
