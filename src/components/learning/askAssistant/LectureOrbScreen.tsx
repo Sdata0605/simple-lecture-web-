@@ -8,11 +8,14 @@
 // It is the content of the `.aa-overlay` grid below the top bar.
 import { useEffect, useRef, useState, type Dispatch, type FormEvent } from "react";
 import { ImagePlus, Keyboard, Loader2, Mic, MicOff, Send, X } from "lucide-react";
-import { QUICK_REQUESTS, type Lesson, type LectureView } from "@/lib/aiTeacherLecture";
+import { isGreetingLine, QUICK_REQUESTS, type Lesson, type LectureView } from "@/lib/aiTeacherLecture";
 import { prepareQuestionImage, QuestionImageError } from "@/lib/aiTeacherImage";
 import type { useLiveTeacher } from "@/components/aiteacher/useLiveTeacher";
 import type { FocusEvent, FocusState } from "@/lib/askPresentationFocus";
+import { safeLocalStorage } from "@/lib/safeStorage";
 import { LessonBoard } from "./LessonBoard";
+
+const KEEP_OPEN_KEY = "aa-keep-typing-open";
 import type { CardActions } from "./LessonCards";
 import { RobotFace } from "./RobotFace";
 import "./ask-assistant.css";
@@ -46,12 +49,25 @@ export function LectureOrbScreen({ view, lesson, live, onOrbClick, onSend, onSen
 
   const [typed, setTyped] = useState("");
   // The board is up once there are step cards or a plain-text answer to write on it.
-  const hasBoard = lesson.cards.length > 0 || lesson.spoken.length > 0;
+  // The greeting ("Namaste! What are you unsure about today?") is not a lesson: it must not hide the panel and text box.
+  const hasBoard =
+    lesson.cards.length > 0 ||
+    lesson.spoken.some((entry) => entry.split(/(?<=[.!?])\s+/).some((sentence) => !isGreetingLine(sentence) && /[A-Za-z0-9]/.test(sentence)));
+
+  // The student can keep the teacher panel and text box open all the time (remembered on this device).
+  const [keepTypingOpen, setKeepTypingOpen] = useState(() => safeLocalStorage.getItem(KEEP_OPEN_KEY) === "1");
+  const toggleKeepTypingOpen = () => {
+    setKeepTypingOpen((on) => {
+      safeLocalStorage.setItem(KEEP_OPEN_KEY, on ? "0" : "1");
+      return !on;
+    });
+  };
 
   // A presentation starts when the first card arrives and ends when the lesson board is cleared.
+  // With "keep typing box open" on, the panel stays on screen and only the board changes.
   useEffect(() => {
-    dispatchFocus(hasBoard ? "PRESENTATION_START" : "PRESENTATION_END");
-  }, [hasBoard, dispatchFocus]);
+    dispatchFocus(hasBoard && !keepTypingOpen ? "PRESENTATION_START" : "PRESENTATION_END");
+  }, [hasBoard, keepTypingOpen, dispatchFocus]);
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
@@ -118,6 +134,15 @@ export function LectureOrbScreen({ view, lesson, live, onOrbClick, onSend, onSen
             Minimise
           </button>
         )}
+
+        <button
+          type="button"
+          className={`aa-keep-open${keepTypingOpen ? " is-on" : ""}`}
+          aria-pressed={keepTypingOpen}
+          onClick={toggleKeepTypingOpen}
+        >
+          {keepTypingOpen ? "Keep typing box open: on" : "Keep typing box open: off"}
+        </button>
 
         <div className="aa-orb-wrap">
           <button

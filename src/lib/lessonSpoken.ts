@@ -30,6 +30,26 @@ export function onBoard(text: string): string {
   return /[A-Za-z0-9]/.test(clean) ? clean : "";
 }
 
+/** Longest spoken line kept under a maths step; the working on the board carries the rest. */
+const MATHS_SPOKEN_MAX = 110;
+
+/**
+ * For a maths solution the board shows the working, so only one short spoken line is written under a step:
+ * the first sentence, cut at a word boundary. Other subjects keep every line (this is only used when
+ * lesson.math is true).
+ */
+export function briefForMaths(list: readonly ChalkLine[]): ChalkLine[] {
+  const first = list[0];
+  if (!first) return [];
+  if (first.text.length <= MATHS_SPOKEN_MAX) return [first];
+  // Do not cut inside inline maths: an odd number of $ before the cut means we are inside one.
+  let cut = first.text.lastIndexOf(" ", MATHS_SPOKEN_MAX);
+  if (cut < 40) cut = MATHS_SPOKEN_MAX;
+  const head = first.text.slice(0, cut);
+  if ((head.match(/\$/g) ?? []).length % 2 === 1) return [first];
+  return [{ ...first, text: head.replace(/[\s,;:]+$/, "") + "…" }];
+}
+
 /**
  * The teacher's spoken text as chalk lines (one per sentence, English only, greeting and empty lines skipped),
  * each placed under the card it was said after. `spokenAfter[i]` is the newest card id when `spoken[i]` was said;

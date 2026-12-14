@@ -35,16 +35,47 @@ export function hasMath(line: string): boolean {
   return toMathMarkdown(line).includes("$");
 }
 
-export type BulletKind = "equation" | "why" | "note";
+export type BulletKind = "formula" | "equation" | "why" | "note";
 
-/** An equation line (shown big, centered), the reason for a move ("Why: ..."), or ordinary text. */
+/** A bullet naming the rule used for a step: "Formula: ...", "Rule: ..." or "Identity: ...". */
+const FORMULA_LABEL = /^(formula|rule|identity)\s*:\s*/i;
+const WHY_LABEL = /^why\s*:\s*/i;
+
+/**
+ * The formula or rule used for a step ("Formula: $(a+b)^2 = a^2 + 2ab + b^2$", shown in a highlighted box), an
+ * equation line (shown big), the reason for a move ("Why: ..."), or ordinary text. The labels are checked on
+ * the raw line, so a label followed by bare LaTeX is not mistaken for a whole-line equation.
+ */
 export function bulletKind(line: string): BulletKind {
-  const text = toMathMarkdown(line);
-  if (/^why\s*:/i.test(text)) return "why";
-  return text.includes("$$") ? "equation" : "note";
+  const raw = line.trim();
+  if (FORMULA_LABEL.test(raw)) return "formula";
+  if (WHY_LABEL.test(raw)) return "why";
+  return toMathMarkdown(raw).includes("$$") ? "equation" : "note";
 }
 
 /** The reason text without its "Why:" label. */
 export function stripWhy(line: string): string {
-  return line.trim().replace(/^why\s*:\s*/i, "");
+  return line.trim().replace(WHY_LABEL, "");
+}
+
+/** The tip bullet split into its label (always "Tip" on the board) and the rule itself. */
+export function splitFormula(line: string): { label: string; body: string } {
+  const raw = line.trim();
+  const match = FORMULA_LABEL.exec(raw);
+  return { label: "Tip", body: match ? raw.slice(match[0].length) : raw };
+}
+
+/**
+ * The rule inside a formula box as inline Markdown. A bare identity with no $ and no words, such as
+ * "(a+b)^2 = a^2 + 2ab + b^2", is typeset as maths; a named rule ("Elimination: add the equations") stays text.
+ */
+export function formulaMarkdown(body: string): string {
+  const md = toInlineMathMarkdown(body);
+  if (md.includes("$")) return md;
+  return /[=^]/.test(md) && !/[A-Za-z]{3,}/.test(md) ? "$" + md.trim() + "$" : md;
+}
+
+/** True when the line is the final, boxed answer. */
+export function isBoxedAnswer(line: string): boolean {
+  return /\\boxed\s*\{/.test(line);
 }

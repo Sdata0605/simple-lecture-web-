@@ -6,7 +6,17 @@
 import { Fragment, useState, type CSSProperties } from "react";
 import { CheckCircle2, Download, FileText, Send, XCircle } from "lucide-react";
 import type { LessonCard } from "@/lib/aiTeacherLecture";
-import { bulletKind, hasMath, normalizeMathDelimiters, stripWhy, toInlineMathMarkdown, toMathMarkdown } from "@/lib/aiTeacherMath";
+import {
+  bulletKind,
+  formulaMarkdown,
+  hasMath,
+  isBoxedAnswer,
+  normalizeMathDelimiters,
+  splitFormula,
+  stripWhy,
+  toInlineMathMarkdown,
+  toMathMarkdown,
+} from "@/lib/aiTeacherMath";
 import type { VisualData } from "@/components/aiteacher/Cards";
 import type { QuizItem } from "@/components/aiteacher/QuizCard";
 import { Markdown } from "@/components/aiteacher/Markdown";
@@ -88,8 +98,12 @@ export function CardBody({ item, actions, math = false }: { item: LessonCard; ac
 // ---------------------------------------------------------------- maths working
 
 /**
- * One step of a worked solution: equation lines typeset and written in one after another, the reason for the
- * move ("Why: ...") as a note, and any other line as plain text. `--i` staggers the writing-in.
+ * One step of a worked solution, the way a teacher writes it: the formula or rule used in a highlighted box
+ * ("Formula: ..."), then each line of working typeset and written in one after another, then the reason for the
+ * move ("Why: ...") as a short note; any other line is plain text. `--i` staggers the writing-in.
+ * Cancelling is drawn by KaTeX's built-in \cancel{...} inside an equation (a red stroke that is animated across
+ * the term in lesson-board.css); ~~text~~ in a plain line is struck through the same way. A line with
+ * \boxed{...} is the final answer and is highlighted.
  */
 function Working({ bullets }: { bullets: string[] }) {
   return (
@@ -97,9 +111,18 @@ function Working({ bullets }: { bullets: string[] }) {
       {bullets.map((bullet, i) => {
         const style = { "--i": i } as CSSProperties;
         const kind = bulletKind(bullet);
+        if (kind === "formula") {
+          const { label, body } = splitFormula(bullet);
+          return (
+            <div key={i} className="lb-formula" style={style}>
+              <span>{label}</span>
+              <Markdown>{formulaMarkdown(body)}</Markdown>
+            </div>
+          );
+        }
         if (kind === "equation") {
           return (
-            <div key={i} className="lb-eq" style={style}>
+            <div key={i} className={`lb-eq${isBoxedAnswer(bullet) ? " lb-eq--answer" : ""}`} style={style}>
               <Markdown>{toMathMarkdown(bullet)}</Markdown>
             </div>
           );
@@ -108,7 +131,7 @@ function Working({ bullets }: { bullets: string[] }) {
           return (
             <div key={i} className="lb-why" style={style}>
               <span>Why</span>
-              <Markdown>{stripWhy(toMathMarkdown(bullet))}</Markdown>
+              <Markdown>{toInlineMathMarkdown(stripWhy(bullet))}</Markdown>
             </div>
           );
         }

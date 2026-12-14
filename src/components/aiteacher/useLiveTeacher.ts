@@ -16,7 +16,8 @@ import type { DocData } from "@/lib/aiTeacherExport";
 import type { QuizItem } from "./QuizCard";
 import type { VisualData } from "./Cards";
 import { ECHO_TAIL_MS, createEchoGate } from "./echoGate";
-import { createStepPacer, waitUntilIdle } from "./stepPacing";
+import { createStepPacer } from "./stepPacing";
+import { noteServerGap, setStateReporter, setTurnOpen, startStallWatch, stopStallWatch, touchServer, trace } from "@/lib/aiTeacherTrace";
 
 export type LiveStatus = "idle" | "connecting" | "live" | "ended" | "error";
 
@@ -178,6 +179,16 @@ export function useLiveTeacher({
   const toolChainRef = useRef<Promise<void>>(Promise.resolve());
   const speakTailRef = useRef<number | null>(null);
   const pacerRef = useRef(createStepPacer());
+  // Card pipeline (lesson mode). Each card starts a section: the teacher's voice and text for it are held until
+  // the card has been on screen, and cards appear one after another, each after the voice before it has finished.
+  // The teacher is answered at once, so it can prepare the next card while this one is showing.
+  const segRef = useRef(0);
+  const releasedSegRef = useRef(0);
+  const heldAudioRef = useRef<{ seg: number; b64: string }[]>([]);
+  const heldTextRef = useRef<{ seg: number; text: string }[]>([]);
+  const cardQueueRef = useRef<{ seg: number; card: CardInput; id: string }[]>([]);
+  const cardBusyRef = useRef(false);
+  const pumpRef = useRef<() => void>(() => {});
   const msgIdRef = useRef(1);
   const subjectRef = useRef(subject);
   subjectRef.current = subject;
@@ -240,6 +251,11 @@ export function useLiveTeacher({
     playingRef.current.forEach((s) => { try { s.onended = null; s.stop(); } catch { /* already stopped */ } });
     playingRef.current.clear();
     playNextRef.current = 0;
+    // Cards and held speech still waiting their turn belong to the speech that was just cut off.
+    cardQueueRef.current = [];
+    heldAudioRef.current = [];
+    heldTextRef.current = [];
+    releasedSegRef.current = segRef.current;
     clearSpeakTail();
     gateRef.current.playbackStopped(performance.now());
     setSpeaking(false);
@@ -273,6 +289,10 @@ export function useLiveTeacher({
     // Chunks follow each other exactly; only the first chunk of a stretch of speech gets a lead, so a chunk
     // that arrives a little late does not leave a gap.
     const startAt = playNextRef.current > ctx.currentTime ? playNextRef.current : ctx.currentTime + START_LEAD_S;
+    // The speech had run out before this chunk came: the teacher went silent for a moment.
+    if (playNextRef.current > 0 && playNextRef.current < ctx.currentTime) {
+      trace("audio:ran-dry", { silentForMs: Math.round((ctx.currentTime - playNextRef.current) * 1000) });
+    }
     if (debugOn() && playNextRef.current <= ctx.currentTime) console.debug("[teacher] speech starts", { lead: START_LEAD_S, queued: playingRef.current.size });
     src.start(startAt);
     const playSeconds = buf.duration / rate;
@@ -284,9 +304,43 @@ export function useLiveTeacher({
     setSpeaking(true);
     src.onended = () => {
       playingRef.current.delete(src);
-      if (playingRef.current.size === 0) playbackDrained();
+      if (playingRef.current.size === 0) {
+        playbackDrained();
+        pumpRef.current(); // the voice before the next card has finished
+      }
     };
   }, [clearSpeakTail, playbackDrained]);
+
+  /** Plays the held voice and text of a section, now that its card has been shown. */
+  const releaseSegment = (seg: number) => {
+    releasedSegRef.current = Math.max(releasedSegRef.current, seg);
+    const audio = heldAudioRef.current.filter((c) => c.seg <= seg);
+    heldAudioRef.current = heldAudioRef.current.filter((c) => c.seg > seg);
+    audio.forEach((c) => enqueueAudio(c.b64));
+    const text = heldTextRef.current.filter((c) => c.seg <= seg);
+    heldTextRef.current = heldTextRef.current.filter((c) => c.seg > seg);
+    text.forEach((c) => appendTranscript("teacher", c.text));
+  };
+
+  /** Shows the next queued card once the voice before it has finished, and holds it for its reading time. */
+  const pumpCards = () => {
+    if (cardBusyRef.current || playingRef.current.size > 0) return;
+    let next = cardQueueRef.current.shift();
+    // A card the student cut off before it showed is dropped; its voice goes with the next card.
+    while (next && cancelledRef.current.delete(next.id)) next = cardQueueRef.current.shift();
+    if (!next) return;
+    cardBusyRef.current = true;
+    const bullets = (next.card as { bullets?: unknown[] }).bullets?.length ?? 0;
+    trace("card:shown", { seg: next.seg, queued: cardQueueRef.current.length });
+    pushCard(next.card);
+    const holdMs = Math.min(4000, 1200 + bullets * 350);
+    window.setTimeout(() => {
+      cardBusyRef.current = false;
+      releaseSegment(next.seg);
+      pumpRef.current();
+    }, holdMs);
+  };
+  pumpRef.current = pumpCards;
 
   /** The student taps to break in: the teacher stops now and the mic opens. */
   const interrupt = useCallback(() => {
@@ -300,24 +354,20 @@ export function useLiveTeacher({
     // While the teacher waits for its cards the mic stays closed (a noise now would cut the lesson off).
     for (let i = 0; i < calls.length; i++) gateRef.current.toolStarted(performance.now());
     const stale = () => epoch !== epochRef.current || statusRef.current !== "live";
+    const shownSegs = new Set<number>();
     for (const fc of calls) {
       const args = fc.args ?? {};
+      // A card in a lesson: it is queued (not awaited), so the teacher can answer at once and prepare the next card.
+      // It shows when the voice before it has finished (see pumpCards).
+      const seg: number | undefined = fc.seg;
+      const show = (card: CardInput) => {
+        if (seg === undefined) { pushCard(card); return; }
+        shownSegs.add(seg);
+        cardQueueRef.current.push({ seg, card, id: String(fc.id ?? "") });
+        pumpRef.current();
+      };
       try {
-        // A lesson in steps: keep the board and the voice together (see stepPacing.ts).
-        if (keepGoingRef.current && PACED_TOOLS.has(fc.name)) {
-          if (fc.name === "present_slide" || fc.name === "show_visual") {
-            const verdict = pacerRef.current.request(String(args.title ?? ""));
-            if (!verdict.allow) {
-              responses.push({ id: fc.id, name: fc.name, response: { status: "not_shown", instruction: verdict.instruction ?? "Explain the previous step aloud first." } });
-              continue;
-            }
-          }
-          // The teacher's speech is generated faster than it plays: show the card once the voice has caught up.
-          await waitUntilIdle({ isIdle: () => playingRef.current.size === 0, isAborted: () => stale() || cancelledRef.current.has(fc.id) });
-          // The student cut the teacher off while the card waited: the server dropped this call, so showing the
-          // card or answering it now would only start a second, unwanted turn.
-          if (cancelledRef.current.delete(fc.id) || stale()) continue;
-        }
+        if (stale()) continue;
         if (fc.name === "search_notes") {
           const sub = subjectRef.current;
           if (!sub) {
@@ -391,7 +441,7 @@ export function useLiveTeacher({
           }
         } else if (fc.name === "present_slide") {
           const bullets = (Array.isArray(args.bullets) ? args.bullets : []).map(String).slice(0, 7);
-          pushCard({ kind: "slide", title: String(args.title ?? ""), bullets });
+          show({ kind: "slide", title: String(args.title ?? ""), bullets });
           pacerRef.current.shown(); responses.push({ id: fc.id, name: fc.name, response: keepGoingRef.current ? { status: "shown", instruction: KEEP_GOING } : { status: "shown" } });
         } else if (fc.name === "show_quiz") {
           const options = (Array.isArray(args.options) ? args.options : []).map(String).slice(0, 6);
@@ -400,7 +450,7 @@ export function useLiveTeacher({
             responses.push({ id: fc.id, name: fc.name, response: { status: "error", message: "Provide 2-6 options and a valid correct_index." } });
           } else {
             const quiz: QuizItem = { id: `q${Date.now()}`, question: String(args.question ?? ""), options, correctIndex, explanation: args.explanation ? String(args.explanation) : null };
-            pushCard({ kind: "quiz", quiz });
+            show({ kind: "quiz", quiz });
             responses.push({ id: fc.id, name: fc.name, response: { status: "shown", note: "Wait for the student's answer; the system will tell you their choice." } });
           }
         } else if (fc.name === "show_visual") {
@@ -414,7 +464,7 @@ export function useLiveTeacher({
           if (!kinds.includes(args.kind) || items.length < 2) {
             responses.push({ id: fc.id, name: fc.name, response: { status: "error", message: "Use a valid kind and at least 2 items." } });
           } else {
-            pushCard({ kind: "visual", visual: { kind: args.kind, title: String(args.title ?? "").slice(0, 100), items, caption: args.caption ? String(args.caption).slice(0, 200) : undefined } });
+            show({ kind: "visual", visual: { kind: args.kind, title: String(args.title ?? "").slice(0, 100), items, caption: args.caption ? String(args.caption).slice(0, 200) : undefined } });
             pacerRef.current.shown(); responses.push({ id: fc.id, name: fc.name, response: keepGoingRef.current ? { status: "shown", instruction: KEEP_GOING } : { status: "shown", note: "The visual is on the student's screen. Describe it in a few words." } });
           }
         } else if (fc.name === "ask_big_question") {
@@ -422,11 +472,11 @@ export function useLiveTeacher({
           if (!q) {
             responses.push({ id: fc.id, name: fc.name, response: { status: "error", message: "A question is required." } });
           } else {
-            pushCard({ kind: "bigq", question: q, hint: args.hint ? String(args.hint).slice(0, 200) : undefined });
+            show({ kind: "bigq", question: q, hint: args.hint ? String(args.hint).slice(0, 200) : undefined });
             responses.push({ id: fc.id, name: fc.name, response: { status: "shown", note: "Ask the question aloud, then wait for the student's spoken or typed answer. Judge it against your model answer." } });
           }
         } else if (fc.name === "check_understanding") {
-          pushCard({ kind: "understand", topic: args.topic ? String(args.topic).slice(0, 80) : undefined });
+          show({ kind: "understand", topic: args.topic ? String(args.topic).slice(0, 80) : undefined });
           responses.push({ id: fc.id, name: fc.name, response: { status: "shown", note: "Ask them aloud if they understood, then wait for their tap or answer." } });
         } else if (fc.name === "create_document") {
           const strs = (v: unknown, n: number) => (Array.isArray(v) ? v : []).slice(0, n).map((x) => String(x).slice(0, 400));
@@ -443,7 +493,7 @@ export function useLiveTeacher({
             responses.push({ id: fc.id, name: fc.name, response: { status: "error", message: "Provide at least one section with a heading." } });
           } else {
             const format = ["pdf", "word", "both"].includes(args.format) ? args.format : "both";
-            pushCard({ kind: "document", format, doc: { title: String(args.title ?? "Study notes").slice(0, 120), sections, mcqs, big_questions: big } });
+            show({ kind: "document", format, doc: { title: String(args.title ?? "Study notes").slice(0, 120), sections, mcqs, big_questions: big } });
             responses.push({ id: fc.id, name: fc.name, response: { status: "created", note: "The notes are ready on the student's screen. Tell them they can download them from the card." } });
           }
         } else {
@@ -453,10 +503,15 @@ export function useLiveTeacher({
         responses.push({ id: fc.id, name: fc.name, response: { status: "error", message: errMsg(e).slice(0, 120) } });
       }
     }
+    // A card that did not reach the board (invalid, or cancelled) must not hold its voice back for ever.
+    for (const fc of calls) {
+      if (fc.seg !== undefined && !shownSegs.has(fc.seg) && cardQueueRef.current.length === 0 && !cardBusyRef.current) releaseSegment(fc.seg);
+    }
+    pumpRef.current();
     for (let i = 0; i < calls.length; i++) gateRef.current.toolFinished(performance.now());
     if (stale() || responses.length === 0) return;
     try { sessionRef.current?.sendToolResponse({ functionResponses: responses }); } catch { /* session closed */ }
-  }, [pushCard]);
+  }, [pushCard, enqueueAudio, appendTranscript]);
 
   // ---------------------------------------------------------------- teardown
   const cleanup = useCallback(() => {
@@ -506,6 +561,8 @@ export function useLiveTeacher({
       gateRef.current.interrupt(performance.now());
     }
     if (debugOn()) console.debug("[teacher] text sent", { silent: !!opts?.silent, bargeIn: opts?.bargeIn !== false, text: t.slice(0, 60) });
+    trace("question:sent", { chars: t.length, silent: !!opts?.silent });
+    setTurnOpen(true);
     sessionRef.current.sendRealtimeInput({ text: t });
   }, [closeOpenBubbles, stopPlayback]);
 
@@ -538,6 +595,15 @@ export function useLiveTeacher({
   const connect = useCallback(async (firstMessage?: string, isRetry = false) => {
     if (statusRef.current === "connecting" || statusRef.current === "live") return;
     setError(null); setNotice(null); setStatusBoth("connecting");
+    trace("connect:start", { retry: isRetry });
+    setStateReporter(() => ({
+      status: statusRef.current,
+      queuedSpeech: playingRef.current.size,
+      secondsOfSpeechLeft: Math.max(0, Number((playNextRef.current - (playCtxRef.current?.currentTime ?? 0)).toFixed(1))),
+      keepGoing: keepGoingRef.current,
+    }));
+    // Audio chunks received in the current teacher turn (for the timing log).
+    let turnAudioChunks = 0;
     if (firstMessage) pendingTextRef.current = firstMessage;
     if (!isRetry) failoverLeftRef.current = keyBudget();
     const epoch = ++epochRef.current;
@@ -596,37 +662,62 @@ export function useLiveTeacher({
           tools: s.tools as any,
         },
         callbacks: {
-          onopen: () => { if (!stale()) setStatusBoth("live"); },
+          onopen: () => { trace("socket:open"); touchServer(); startStallWatch(); if (!stale()) setStatusBoth("live"); },
           onmessage: (m: any) => {
             if (stale()) return; // a late message from a connection that has been replaced or closed
+            noteServerGap();
+            touchServer();
             const sc = m.serverContent;
             if (sc?.modelTurn?.parts) {
-              for (const p of sc.modelTurn.parts) if (p.inlineData?.data) enqueueAudio(p.inlineData.data);
+              for (const p of sc.modelTurn.parts) if (p.inlineData?.data) {
+                turnAudioChunks++;
+                if (turnAudioChunks === 1) { trace("audio:first-chunk"); setTurnOpen(true); }
+                // In a lesson the voice of a section waits until its card is on the board (see pumpCards).
+                if (keepGoingRef.current && segRef.current > releasedSegRef.current) heldAudioRef.current.push({ seg: segRef.current, b64: p.inlineData.data });
+                else enqueueAudio(p.inlineData.data);
+              }
             }
             if (sc?.interrupted) {
               if (debugOn()) console.debug("[teacher] server interrupted the teacher");
+              trace("teacher:interrupted", { audioChunks: turnAudioChunks });
+              turnAudioChunks = 0;
+              setTurnOpen(false);
               stopPlayback();
               gateRef.current.turnEnded();
             }
             if (sc?.inputTranscription?.text) appendTranscript("user", sc.inputTranscription.text);
-            if (sc?.outputTranscription?.text) appendTranscript("teacher", sc.outputTranscription.text);
-            if (sc?.turnComplete) { closeOpenBubbles(); gateRef.current.turnEnded(); setTurnsCompleted((n) => n + 1); }
+            if (sc?.outputTranscription?.text) {
+              if (keepGoingRef.current && segRef.current > releasedSegRef.current) heldTextRef.current.push({ seg: segRef.current, text: sc.outputTranscription.text });
+              else appendTranscript("teacher", sc.outputTranscription.text);
+            }
+            if (sc?.turnComplete) {
+              trace("turn:complete", { audioChunks: turnAudioChunks });
+              turnAudioChunks = 0;
+              setTurnOpen(false);
+              closeOpenBubbles(); gateRef.current.turnEnded(); setTurnsCompleted((n) => n + 1);
+            }
             if (m.toolCallCancellation?.ids?.length) for (const id of m.toolCallCancellation.ids) cancelledRef.current.add(String(id));
             if (m.toolCall?.functionCalls?.length) {
               // One call at a time, in the order the teacher made them (a second card must not overtake the first).
-              const calls = m.toolCall.functionCalls;
+              // Each card starts a new section: its voice and text are tagged with it (see pumpCards).
+              const calls = m.toolCall.functionCalls.map((c: any) => ({ ...c, seg: keepGoingRef.current && PACED_TOOLS.has(c.name) ? ++segRef.current : undefined }));
+              trace("tool:received", { names: calls.map((c: any) => c.name) });
+              setTurnOpen(true);
               toolChainRef.current = toolChainRef.current.then(() => handleToolCalls(calls, epoch)).catch(() => {});
             }
             if (m.goAway) setNotice("This session is about to end. You can start a new class right after.");
           },
           onerror: (e: any) => {
             if (stale()) return;
+            trace("socket:error", { message: String(e?.message ?? "").slice(0, 120) });
             lastSocketError = String(e?.message ?? "");
             setError(e?.message || "The voice connection had a problem.");
           },
           onclose: (e: any) => {
             // Closing the old connection (a restart, or leaving the screen) must not tear down the new one.
             if (stale()) return;
+            stopStallWatch();
+            trace("socket:close", { code: e?.code, reason: String(e?.reason ?? "").slice(0, 120) });
             const wasLive = statusRef.current === "live";
             const reason = String(e?.reason || lastSocketError || "");
             cleanup();

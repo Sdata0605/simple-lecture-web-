@@ -752,6 +752,99 @@
   font-size: 15px;
 }
 
+/* "Formula: ..." / "Rule: ..." / "Identity: ...": the rule used for the step, in a yellow chalk box. */
+.lb-formula {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  width: fit-content;
+  max-width: 100%;
+  padding: 6px 12px;
+  border: 1.5px dashed rgba(255, 229, 138, 0.75);
+  border-radius: 10px 14px 9px 13px;
+  background: rgba(255, 229, 138, 0.08);
+  color: var(--chalk);
+  font-size: 17px;
+  line-height: 1.5;
+  overflow-x: auto;
+}
+
+.lb-formula > span {
+  flex: none;
+  color: var(--chalk-yellow);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.lb-formula > div {
+  font-size: inherit;
+  line-height: inherit;
+}
+
+.lb-formula .katex {
+  font-size: 1.15em;
+}
+
+/* The final answer (a line with \boxed{...}): highlighted, with a soft yellow glow behind the box. */
+.lb-eq--answer .fbox {
+  background: rgba(255, 229, 138, 0.12);
+  box-shadow: 0 0 14px rgba(255, 229, 138, 0.25);
+}
+
+/* Cancelling. \cancel{...} in an equation is drawn by KaTeX as an SVG <line> over the term (the only KaTeX
+   feature that uses <line>); it is coloured red chalk and drawn across, after the line itself is written
+   (--i is the line's index, matching the writing-in delay). Without :has() support the stroke just shows. */
+.lb-work .katex svg line {
+  stroke: #ff9a8a;
+}
+
+.lb-work .katex svg:has(line) {
+  animation: lb-cancel 520ms ease-out both;
+  animation-delay: calc(1350ms + var(--i, 0) * 420ms);
+}
+
+/* ~~text~~ in a plain line: struck through with the same drawn-across stroke. */
+.lb-work del {
+  text-decoration: none;
+  background: linear-gradient(#ff9a8a, #ff9a8a) no-repeat 0 55% / 0% 2px;
+  animation: lb-strike 520ms ease-out both;
+  animation-delay: calc(1350ms + var(--i, 0) * 420ms);
+}
+
+@keyframes lb-cancel {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes lb-strike {
+  from {
+    background-size: 0% 2px;
+    opacity: 1;
+  }
+  to {
+    background-size: 100% 2px;
+    opacity: 0.75;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lb-work .katex svg:has(line) {
+    animation: none;
+  }
+
+  .lb-work del {
+    animation: none;
+    background-size: 100% 2px;
+  }
+}
+
 /* ------------------------------------------------ questions for the student, written on the board */
 
 .aa-board--chalk .lb-question {
@@ -1204,6 +1297,32 @@
 }
 
 .aa-minimise:focus-visible {
+  outline: 2px solid var(--aa-mint);
+  outline-offset: 2px;
+}
+
+/* Keeps the teacher panel and text box on screen while the lesson board is shown. */
+.aa-keep-open {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 1;
+  height: 30px;
+  padding: 0 12px;
+  border: 1px solid var(--aa-line);
+  border-radius: 999px;
+  color: var(--aa-muted);
+  background: rgba(255, 255, 255, 0.05);
+  font: 600 12px/1 "Aptos", "Segoe UI", sans-serif;
+  cursor: pointer;
+}
+
+.aa-keep-open.is-on {
+  border-color: rgba(124, 224, 195, 0.55);
+  color: var(--aa-mint);
+}
+
+.aa-keep-open:focus-visible {
   outline: 2px solid var(--aa-mint);
   outline-offset: 2px;
 }

@@ -1,7 +1,18 @@
+import { useState } from "react";
 import { Sparkles, ArrowRight, CheckCircle2, Clock } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import "./offers.css";
 import { useLiveOffers } from "@/hooks/useLiveOffers";
+import { useCourseEnrollment } from "@/hooks/useCourseEnrollment";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import {
   getBatchIcon,
   getOfferContent,
@@ -91,6 +102,7 @@ export function OfferBanner({
 }: {
   course:
     | (OfferFields & {
+        id?: string;
         name?: string;
         slug?: string;
         price_inr?: number | null;
@@ -108,10 +120,20 @@ export function OfferBanner({
   content?: Partial<ReturnType<typeof getOfferContent>>;
   labels?: OfferLabels;
 }) {
+  const navigate = useNavigate();
+  const [alreadyBoughtOpen, setAlreadyBoughtOpen] = useState(false);
+  const enrolled = useCourseEnrollment(course?.slug);
   if (!isOfferLive(course)) return null;
   const content = { ...getOfferContent(course), ...(contentOverride ?? {}) };
   const t = { ...EN_LABELS, ...(labels ?? {}) };
   const href = to ?? (course?.slug ? `/course/${course.slug}/` : "/programs/");
+  const ctaClass = "offer-gold offer-glow inline-flex items-center justify-center gap-2 rounded-xl px-6 py-3.5 text-base font-extrabold shadow-lg transition-transform motion-safe:hover:scale-[1.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-transparent";
+  const ctaInner = (
+    <span className="offer-bounce inline-flex items-center gap-2">
+      {content.banner_cta}
+      <ArrowRight className="h-5 w-5" aria-hidden="true" />
+    </span>
+  );
   const savings = getSavings(price ?? course?.price_inr, originalPrice ?? course?.original_price_inr);
   return (
     <section
@@ -165,17 +187,44 @@ export function OfferBanner({
               </div>
             </div>
           )}
-          <Link
-            to={href}
-            className="offer-gold offer-glow inline-flex items-center justify-center gap-2 rounded-xl px-6 py-3.5 text-base font-extrabold shadow-lg transition-transform motion-safe:hover:scale-[1.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-transparent"
-          >
-            <span className="offer-bounce inline-flex items-center gap-2">
-              {content.banner_cta}
-              <ArrowRight className="h-5 w-5" aria-hidden="true" />
-            </span>
-          </Link>
+          {enrolled && course?.id ? (
+            <button type="button" className={ctaClass} onClick={() => setAlreadyBoughtOpen(true)}>
+              {ctaInner}
+            </button>
+          ) : (
+            <Link to={href} className={ctaClass}>
+              {ctaInner}
+            </Link>
+          )}
         </div>
       </div>
+
+      {/* Shown instead of the enroll page when the student already bought this course. */}
+      <Dialog open={alreadyBoughtOpen} onOpenChange={setAlreadyBoughtOpen}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <CheckCircle2 className="h-5 w-5 text-green-600" aria-hidden="true" />
+              You have already purchased this course
+            </DialogTitle>
+            <DialogDescription>
+              {course?.name ? `${course.name} is already in your account.` : "This course is already in your account."} Start learning now.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="gap-2 sm:gap-2">
+            <Button variant="outline" onClick={() => setAlreadyBoughtOpen(false)}>Close</Button>
+            <Button
+              className="bg-green-500 hover:bg-green-600 text-white"
+              onClick={() => {
+                setAlreadyBoughtOpen(false);
+                navigate(`/learning/${course?.id}`);
+              }}
+            >
+              Start learning
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </section>
   );
 }

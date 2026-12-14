@@ -15,7 +15,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type AnimationEvent, type CSSProperties } from "react";
 import { Sparkles } from "lucide-react";
 import { type Lesson, type LessonCard } from "@/lib/aiTeacherLecture";
-import { onBoard, placeSpokenLines, type ChalkLine } from "@/lib/lessonSpoken";
+import { briefForMaths, onBoard, placeSpokenLines, type ChalkLine } from "@/lib/lessonSpoken";
 import { CardBody, type CardActions } from "./LessonCards";
 import { Markdown } from "@/components/aiteacher/Markdown";
 import { toInlineMathMarkdown } from "@/lib/aiTeacherMath";
@@ -276,7 +276,7 @@ export function LessonBoard({ lesson, actions }: { lesson: Lesson; actions: Card
 
       {placed.lead.length > 0 && (
         <section className="lb-part lb-part--spoken lb-part--lead" aria-label="The teacher's introduction">
-          {spokenList(placed.lead)}
+          {spokenList(lesson.math ? briefForMaths(placed.lead) : placed.lead)}
         </section>
       )}
 
@@ -284,7 +284,9 @@ export function LessonBoard({ lesson, actions }: { lesson: Lesson; actions: Card
         const isLatest = item.id === latest;
         const isWriting = writing.has(item.id) || !seen.has(item.id);
         const headingText = onBoard(heading(item));
-        const said = placed.byCard.get(item.id);
+        // A maths step keeps only one short spoken line under it: the working on the board explains the rest.
+        const saidAll = placed.byCard.get(item.id);
+        const said = saidAll && lesson.math ? briefForMaths(saidAll) : saidAll;
         return (
           <section
             key={item.id}

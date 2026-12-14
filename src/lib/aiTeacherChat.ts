@@ -1,6 +1,7 @@
 import { teacherApi, TeacherApiError, type ChatResult } from "./aiTeacherApi";
 import { logTrialActivity } from "./trialLeads";
 import { personaPayload, type TeacherPrefs } from "./aiTeacherPrefs";
+import { trace } from "./aiTeacherTrace";
 
 const GEMINI = "https://generativelanguage.googleapis.com/v1beta/models";
 
@@ -71,7 +72,18 @@ export async function teacherChat(
   // Free-trial tracking: counts as one AI question (does nothing for non-trial users).
   if (question) logTrialActivity("ai_question", null, question);
   const common = { ...body, enrolledSubjects: enrolledList, persona: personaPayload(prefs) };
-  return teacherApi<ChatResult>("chat", common);
+  // Timing for the answer server call (a long worked solution can take a while here).
+  const startedAt = performance.now();
+  const kind = body.image ? "photo" : "text";
+  trace("answer:request", { kind, chars: question.length });
+  try {
+    const result = await teacherApi<ChatResult>("chat", common);
+    trace("answer:received", { kind, ms: Math.round(performance.now() - startedAt), chars: (result.answer ?? "").length });
+    return result;
+  } catch (e) {
+    trace("answer:failed", { kind, ms: Math.round(performance.now() - startedAt), message: String((e as Error)?.message ?? "").slice(0, 120) });
+    throw e;
+  }
 }
 
 /**
