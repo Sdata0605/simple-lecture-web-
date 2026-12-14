@@ -4,6 +4,7 @@ import { Link, useNavigate } from "react-router-dom";
 import "./offers.css";
 import { useLiveOffers } from "@/hooks/useLiveOffers";
 import { useCourseEnrollment } from "@/hooks/useCourseEnrollment";
+import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -123,10 +124,15 @@ export function OfferBanner({
   const navigate = useNavigate();
   const [alreadyBoughtOpen, setAlreadyBoughtOpen] = useState(false);
   const enrolled = useCourseEnrollment(course?.slug);
+  const { isAuthenticated } = useAuth();
   if (!isOfferLive(course)) return null;
   const content = { ...getOfferContent(course), ...(contentOverride ?? {}) };
   const t = { ...EN_LABELS, ...(labels ?? {}) };
-  const href = to ?? (course?.slug ? `/course/${course.slug}/` : "/programs/");
+  // Enroll links: a logged-out visitor signs up first, and the account returns them to the enroll page.
+  // Other links (for example the course page from the home page) are used as they are.
+  const target = to ?? (course?.slug ? `/enroll/${course.slug}` : "/programs/");
+  const needsSignup = !isAuthenticated && target.startsWith("/enroll/");
+  const href = needsSignup ? `/auth?tab=signup&redirect=${encodeURIComponent(target)}` : target;
   const ctaClass = "offer-gold offer-glow inline-flex items-center justify-center gap-2 rounded-xl px-6 py-3.5 text-base font-extrabold shadow-lg transition-transform motion-safe:hover:scale-[1.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-transparent";
   const ctaInner = (
     <span className="offer-bounce inline-flex items-center gap-2">
@@ -413,7 +419,7 @@ export function HomeOfferBanner({ className = "" }: { className?: string }) {
   if (!live) return null;
   return (
     <div className={`container mx-auto px-4 pb-8 ${className}`}>
-      <OfferBanner course={live} />
+      <OfferBanner course={live} to={live.slug ? `/course/${live.slug}/` : "/programs/"} />
     </div>
   );
 }
