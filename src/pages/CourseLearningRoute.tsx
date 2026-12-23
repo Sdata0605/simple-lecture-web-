@@ -9,6 +9,7 @@ import { useAuthReady, useLearningCourse } from "@/hooks/useLearningCourse";
 import { useIsChecker } from "@/hooks/useIsChecker";
 import { NO_SUBJECT_SEGMENT, buildLearningPath, tabFromSlug } from "@/lib/learningUrls";
 import Learning from "./Learning";
+import { useAutoFreeEnroll } from "@/hooks/useFreeAccess";
 
 interface CourseBySlug {
   id: string;
@@ -64,7 +65,13 @@ function CourseLearningRouteInner() {
   const { isChecker, isLoading: checkerLoading } = useIsChecker();
   const { data: owned, isLoading: ownedLoading } = useLearningCourse(userId ? course?.id : undefined);
 
-  const deciding = courseLoading || !authReady || (!!userId && (checkerLoading || ownedLoading));
+  const { pending: freeEnrolling } = useAutoFreeEnroll(
+    course?.id,
+    !!userId && !checkerLoading && !ownedLoading && !isChecker && !owned?.isEnrolled,
+  );
+
+  const deciding =
+    courseLoading || !authReady || freeEnrolling || (!!userId && (checkerLoading || ownedLoading));
 
   if (deciding) {
     return (

@@ -1,7 +1,9 @@
 import { useState, useEffect, useRef } from 'react';
 import { OfferBadge } from "@/components/offers/OfferComponents";
 import { isOfferLive, type BatchInfo } from "@/lib/offers";
-import { useParams, useNavigate, Link } from 'react-router-dom';
+import { useParams, useNavigate, Link, Navigate } from 'react-router-dom';
+import { useFreeAccessCourse } from '@/hooks/useFreeAccess';
+import { FREE_ACCESS_SLUG, freeAccessHref } from '@/lib/freeAccess';
 import { NotifyMeButton } from '@/components/course/NotifyMeButton';
 import { SUPABASE_URL } from '@/lib/supabaseUrl';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -44,6 +46,7 @@ declare global {
 
 const Enroll = () => {
   const { courseSlug } = useParams<{ courseSlug: string }>();
+  const { data: freeCourse } = useFreeAccessCourse();
   const navigate = useNavigate();
   const { data: userData, isLoading: userLoading } = useCurrentUser();
   const { isAuthenticated, isLoading: authLoading, user: authUser } = useAuth();
@@ -381,6 +384,11 @@ const Enroll = () => {
       setIsProcessing(false);
     }
   };
+
+  // Nothing to pay while the course is free: go straight to the lessons (or sign-up).
+  if (freeCourse && !authLoading && courseSlug === FREE_ACCESS_SLUG) {
+    return <Navigate to={freeAccessHref(isAuthenticated)} replace />;
+  }
 
   if (isLoading) {
     return (

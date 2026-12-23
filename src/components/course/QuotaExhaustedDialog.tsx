@@ -10,6 +10,9 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Sparkles } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import { useAuth } from "@/contexts/AuthContext";
+import { useFreeAccessCourse } from "@/hooks/useFreeAccess";
+import { FREE_ACCESS_SLUG, freeAccessHref } from "@/lib/freeAccess";
 
 interface Props {
   open: boolean;
@@ -20,6 +23,9 @@ interface Props {
 
 export function QuotaExhaustedDialog({ open, onOpenChange, courseSlug, tab }: Props) {
   const navigate = useNavigate();
+  const { user } = useAuth();
+  const { data: freeCourse } = useFreeAccessCourse();
+  const isFree = !!freeCourse && courseSlug === FREE_ACCESS_SLUG;
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
       <AlertDialogContent>
@@ -31,13 +37,15 @@ export function QuotaExhaustedDialog({ open, onOpenChange, courseSlug, tab }: Pr
             You've used all your free {tab} questions
           </AlertDialogTitle>
           <AlertDialogDescription className="text-center">
-            To ask more questions and clear your doubts, please purchase the course.
+            {isFree
+              ? "This course is free right now. Get free access to keep asking."
+              : "To ask more questions and clear your doubts, please purchase the course."}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter className="sm:justify-center gap-2">
           <AlertDialogCancel>Close</AlertDialogCancel>
-          <AlertDialogAction onClick={() => navigate(`/course/${courseSlug}/`)}>
-            Buy course
+          <AlertDialogAction onClick={() => navigate(isFree ? freeAccessHref(!!user) : `/course/${courseSlug}/`)}>
+            {isFree ? "Get free access" : "Buy course"}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

@@ -17,10 +17,12 @@ Deno.serve(async (req) => {
 
   let job_id: string | number | null = null;
   let external_job_id: string | null = null;
+  let server_ip: string | null = null;
   try {
     const b = await req.json();
     job_id = b?.job_id ?? null;
     external_job_id = b?.external_job_id ?? null;
+    server_ip = typeof b?.server_ip === "string" ? b.server_ip : null;
   } catch { return j(400, { error: "bad json" }); }
 
   const admin = createClient(
@@ -39,8 +41,14 @@ Deno.serve(async (req) => {
   }
   if (!row) return j(404, { error: "job not found" });
 
-  const url = `${RENDER_HOST}/video/${row.external_job_id}/presentation.json`;
-  const res = await fetch(url);
+  // Try the CDN copy first; fall back to the render server origin (port 5006),
+  // which is where the freshest presentation.json (with re-rendered Vimeo links) lives.
+  let url = `${RENDER_HOST}/video/${row.external_job_id}/presentation.json`;
+  let res = await fetch(url);
+  if (!res.ok && server_ip && /^[0-9.]+$/.test(server_ip)) {
+    url = `http://${server_ip}:5006/player/jobs/${row.external_job_id}/presentation.json`;
+    res = await fetch(url);
+  }
   if (!res.ok) return j(502, { error: `cdn_${res.status}`, url });
   const payload = await res.json();
   const secs = Array.isArray(payload?.sections) ? payload.sections : [];
@@ -56,6 +64,8 @@ Deno.serve(async (req) => {
     ok: true,
     job_id: row.id,
     external_job_id: row.external_job_id,
+    source: url,
+    final_video_url: payload?.final_video_url ?? null,
     sections: secs.length,
     section_ids: secs.map((s: any) => s?.section_id),
   });

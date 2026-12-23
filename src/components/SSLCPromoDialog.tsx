@@ -12,12 +12,15 @@ import { GraduationCap, Sparkles, BookOpen, Clock } from "lucide-react";
 import { safeSessionStorage } from "@/lib/safeStorage";
 import { useAuth } from "@/contexts/AuthContext";
 import { buildTrialSignupUrl } from "@/lib/trialLeads";
+import { useFreeAccessCourse } from "@/hooks/useFreeAccess";
+import { freeAccessHref } from "@/lib/freeAccess";
 
 /** Home-page pop-up: invites visitors who are not signed in to start the free trial. */
 export const SSLCPromoDialog = () => {
   const [open, setOpen] = useState(false);
   const navigate = useNavigate();
   const { user, isLoading } = useAuth();
+  const { data: freeCourse } = useFreeAccessCourse();
 
   const sessionKey = "free-trial-popup-dismissed";
 
@@ -35,7 +38,7 @@ export const SSLCPromoDialog = () => {
 
   const handleJoin = () => {
     handleDismiss();
-    navigate(buildTrialSignupUrl());
+    navigate(freeCourse ? freeAccessHref(false) : buildTrialSignupUrl());
   };
 
   return (
@@ -46,16 +49,20 @@ export const SSLCPromoDialog = () => {
             <GraduationCap className="h-4 w-4 text-primary" />
           </div>
           <DialogTitle className="text-base font-bold tracking-tight">
-            Start your FREE trial 🎓
+            {freeCourse ? "SSLC course is FREE 🎓" : "Start your FREE trial 🎓"}
           </DialogTitle>
           <DialogDescription className="text-xs text-muted-foreground leading-relaxed">
-            Try <span className="font-semibold text-foreground">free lessons and the AI teacher</span> — no payment needed.
+            {freeCourse ? "Get " : "Try "}
+            <span className="font-semibold text-foreground">
+              {freeCourse ? "every chapter and the AI teacher" : "free lessons and the AI teacher"}
+            </span>{" "}
+            — no payment needed.
           </DialogDescription>
         </DialogHeader>
 
         <div className="grid gap-1.5 py-1.5">
           {[
-            { icon: BookOpen, text: "Free video lessons" },
+            { icon: BookOpen, text: freeCourse ? "All chapters unlocked" : "Free video lessons" },
             { icon: Sparkles, text: "Ask the AI teacher your doubts" },
             { icon: Clock, text: "Sign up in under a minute" },
           ].map(({ icon: Icon, text }) => (
@@ -70,7 +77,7 @@ export const SSLCPromoDialog = () => {
           onClick={handleJoin}
           className="w-full mt-1 bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-xs h-9 rounded-xl shadow-lg"
         >
-          Sign up for Free Trial →
+          {freeCourse ? "Sign up free →" : "Sign up for Free Trial →"}
         </Button>
       </DialogContent>
     </Dialog>

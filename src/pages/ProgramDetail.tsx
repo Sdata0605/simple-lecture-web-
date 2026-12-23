@@ -28,6 +28,8 @@ import { extractYouTubeVideoId, getYouTubeEmbedUrl } from "@/utils/videoUtils";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { OfferBadge, OfferBanner, OfferPrice, AboutTheBatch } from "@/components/offers/OfferComponents";
 import { isOfferLive } from "@/lib/offers";
+import { FreeAccessBanner } from "@/components/offers/FreeAccessBanner";
+import { FREE_ACCESS_SLUG } from "@/lib/freeAccess";
 import { BottomNav } from "@/components/mobile/BottomNav";
 import { generateCourseSchema, generateBreadcrumbSchema, generateFAQSchema } from "@/lib/seo/structuredData";
 import { stripMarkdown } from "@/lib/stripMarkdown";
@@ -325,6 +327,7 @@ const ProgramDetail = () => {
         {/* Exam offer banner (only while the offer is live) */}
         <div className="px-4 pb-3 pt-3">
           <OfferBanner course={course} />
+          {slug === FREE_ACCESS_SLUG && <FreeAccessBanner className="py-3" />}
         </div>
 
         {/* Mobile Header */}
@@ -643,6 +646,7 @@ const ProgramDetail = () => {
         {/* Exam offer banner (only while the offer is live) */}
         <div className="container mx-auto px-4 pb-4 pt-4">
           <OfferBanner course={course} />
+          {slug === FREE_ACCESS_SLUG && <FreeAccessBanner className="py-3" />}
         </div>
 
         {/* Hero Section with Gradient */}

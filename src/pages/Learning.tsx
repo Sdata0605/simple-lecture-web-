@@ -63,6 +63,8 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { PurchaseRequiredDialog } from "@/components/course/PurchaseRequiredDialog";
 import { QuotaExhaustedDialog } from "@/components/course/QuotaExhaustedDialog";
+import { useFreeAccessCourse } from "@/hooks/useFreeAccess";
+import { freeAccessHref } from "@/lib/freeAccess";
 import PreviewAuthDialog from "@/components/learning/PreviewAuthDialog";
 import { buildTrialSignupUrl } from "@/lib/trialLeads";
 import { refreshLearningResults } from "@/lib/refreshLearningResults";
@@ -342,6 +344,7 @@ export default function Learning({
 
   // Free-access (preview) chapters + per-course quota
   const { data: freeRows } = useCourseFreeAccess(previewMode ? courseId : undefined);
+  const { data: freeCourse } = useFreeAccessCourse();
   const { data: previewLimits } = useCourseFreePreviewLimits(previewMode ? courseId : undefined);
   const unlockedChapterIds = useMemo(() => {
     const s = new Set<string>();
@@ -1040,6 +1043,7 @@ export default function Learning({
   };
 
   const courseSlugForBuy = previewCourseSlug || (course as any)?.slug || "";
+  const isFreeCourse = !!freeCourse && freeCourse.id === courseId;
   const previewBanner = previewMode ? (
     <div className="sticky top-0 z-50 bg-card border-b">
       <div className="flex items-center justify-between gap-2 px-3 py-2 sm:px-4">
@@ -1058,8 +1062,8 @@ export default function Learning({
         {previewCourseComingSoon ? (
           <Badge className="shrink-0 bg-amber-500 text-white text-[10px] sm:text-xs">Coming Soon</Badge>
         ) : (
-          <Button size="sm" className="text-xs sm:text-sm h-8 shrink-0" onClick={() => safeNavigate(courseSlugForBuy ? `/course/${courseSlugForBuy}/` : "/programs/")}>
-            Buy course
+          <Button size="sm" className="text-xs sm:text-sm h-8 shrink-0" onClick={() => safeNavigate(isFreeCourse ? freeAccessHref(isAuthenticated) : courseSlugForBuy ? `/course/${courseSlugForBuy}/` : "/programs/")}>
+            {isFreeCourse ? "Get free access" : "Buy course"}
           </Button>
         )}
       </div>

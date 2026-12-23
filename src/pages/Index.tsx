@@ -13,6 +13,7 @@ import { lazyWithRetry } from "@/lib/lazyWithRetry";
 import { SmartHeader } from "@/components/SmartHeader";
 import { Hero } from "@/components/Hero";
 import { HomeOfferBanner } from "@/components/offers/OfferComponents";
+import { FreeAccessBanner } from "@/components/offers/FreeAccessBanner";
 import { DeferUntilVisible } from "@/components/DeferUntilVisible";
 import heroBoardExams from "@/assets/hero-board-exams.webp";
 
@@ -82,6 +83,7 @@ const Index = () => {
           canonicalUrl="https://simplelecture.com/"
           structuredData={structuredData}
         />
+        <FreeAccessBanner className="pt-3 pb-4" />
         <HomeOfferBanner className="pt-3" />
         <MobileHomeContent />
         <BottomNav />
@@ -104,6 +106,7 @@ const Index = () => {
       <div className="min-h-screen bg-background">
         <SmartHeader />
         <main>
+          <FreeAccessBanner className="pt-6 pb-8" />
           <HomeOfferBanner className="pt-6" />
           <Hero heroVideoSettings={homepageData?.heroVideoSettings} />
           <Suspense fallback={null}>
